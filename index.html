@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pizza Party · The 5 PM Escape</title>
+<!--OFL-->
+<style>
+@font-face{font-family:Lilita;src:url(data:font/woff2;base64,/*FONT*/) format('woff2');font-display:block}
+*{box-sizing:border-box;touch-action:none;-webkit-tap-highlight-color:transparent;user-select:none}
+body{margin:0;display:grid;place-content:center;height:100dvh;background:#171326;color:#fff8e9;font:16px Lilita,sans-serif;overflow:hidden}
+main{width:min(100vw,177.7778dvh);aspect-ratio:16/9;position:relative;container-type:inline-size;overflow:hidden;background:#322346;isolation:isolate}
+canvas{width:100%;height:100%;display:block}
+[hidden]{display:none!important}
+button{cursor:pointer;font:inherit;color:inherit;display:flex;align-items:center;justify-content:center;transition:filter .15s,scale .15s;padding:0}
+button:focus-visible{outline:.28cqw solid white;outline-offset:.2cqw}
+button:active{scale:.945}
+@media(hover:hover){button:hover{filter:brightness(1.15);scale:1.04}}
+nav{position:absolute;display:flex;top:1.55cqw;right:1.65cqw;gap:.48cqw;z-index:6}
+nav button,.pad button{border-radius:50%;background:linear-gradient(#53375e,#281731);border:.18cqw solid #91618d;box-shadow:inset 0 .11cqw .1cqw #ffffff48,0 .22cqw .32cqw #24112b48;width:4.05cqw;aspect-ratio:1}
+svg{width:54%;height:54%;fill:currentColor;overflow:visible}
+.primary{background:linear-gradient(#ffe471 5%,#ffb324 80%);color:#3b213d;font-size:2.35cqw;padding:0 2.2cqw;border-radius:4cqw;height:5cqw;gap:.85cqw;border:.25cqw solid #45203e;box-shadow:inset 0 .22cqw .08cqw #fff8bb, inset 0 -.35cqw .1cqw #f18b21,0 .28cqw .1cqw #402043,0 .48cqw .55cqw #180f2b40;text-shadow:0 .1cqw #ffed92}
+.primary svg{width:1.6cqw}
+#intro{position:absolute;inset:auto 0 0;display:flex;align-items:center;justify-content:center;gap:2.7cqw;height:8.35cqw;background:linear-gradient(transparent,#10213744)}
+#practice{background:linear-gradient(#573661,#311d42);color:#fff7d5;font-size:1.76cqw;padding:0 1.5cqw;border:.2cqw solid #ffc053;border-radius:3cqw;height:4.35cqw;box-shadow:0 .25cqw .4cqw #26103566}
+.hint{display:flex;align-items:center;justify-content:end;gap:.42cqw;font-size:1.57cqw;text-shadow:0 .1cqw .25cqw #26152f;width:17cqw}
+.hint:last-child{justify-content:start}
+kbd{display:grid;place-items:center;background:linear-gradient(#fffef9,#f4ead9);color:#392344;border:.15cqw solid #392344;border-radius:.6cqw;min-width:2.55cqw;padding:0 .52cqw;height:2.5cqw;font:1.38cqw Lilita;box-shadow:0 .18cqw .14cqw #331b37aa;text-shadow:none;margin-right:.12cqw}
+kbd svg{width:1.26cqw;height:1.26cqw}
+#veil{position:absolute;inset:0;background:#28193eb3;display:grid;place-content:center;z-index:4}
+article{color:#392342;text-align:center;background:linear-gradient(#fffdf3,#fff1d6);padding:2.6cqw 3.6cqw 2.45cqw;min-width:38cqw;border:.32cqw solid #452449;border-radius:2cqw;box-shadow:0 .7cqw 1.6cqw #150d2d66;transform:rotate(-1deg)}
+h1{font:4cqw/1 Lilita;margin:0 0 1.2cqw}
+p{margin:.4cqw 0;font:1.6cqw/1.4 Lilita}
+#details{margin:1.5cqw auto;border-block:.14cqw dashed #c49976;padding:1cqw 0;font-size:1.5cqw;display:grid;gap:.6cqw}
+#details div{display:flex;justify-content:space-between;gap:3cqw}
+article button{margin:1.4cqw auto 0}
+.options{display:flex;justify-content:center;gap:2cqw}
+.options button{margin-inline:0;background:none;border:none;font-size:1.5cqw;color:#734360;text-decoration:underline;text-underline-offset:.24cqw}
+.pad{display:none;position:absolute;inset:auto 2cqw 1.3cqw;pointer-events:none;gap:1.1cqw}
+.pad button{pointer-events:auto;width:8cqw;border-color:#fff9dcab;background:#30203ce0}
+.pad button:last-child{margin-left:auto;color:#392342;background:#ffcb41}
+.pad button.down{scale:.91;filter:brightness(1.4)}
+#tip,#mobile,#phoneToast{display:none}
+#load{position:absolute;inset:0;display:grid;place-items:center;font-size:2.5cqw;background:#312045;color:#fff8e9;z-index:8}
+.hint,#mobile{background:#152941e6;color:#fff8e9;border-radius:1cqw;padding:.5cqw 1cqw;width:auto}
+.sr{position:absolute;left:-10000px}
+@media(pointer:coarse),(max-width:800px){
+main[data-mode=play] .pad{display:flex}
+.hint{display:none}#mobile{display:block;font-size:1.87cqw;text-shadow:0 .1cqw .18cqw #291932}
+.primary{height:6cqw;font-size:2.8cqw}
+.options button{font-size:2cqw}nav button{width:5.4cqw}nav{gap:.25cqw;top:.95cqw}
+}
+@media(orientation:portrait){
+#tip{display:block;text-align:center;font-size:clamp(14px,4vw,22px);width:100%;position:fixed;bottom:calc(50dvh + 28.125vw + 18px);color:#ffdf8a;background:#171326;z-index:-1}
+body:has(main:not([data-mode=ready])) #tip{display:none}
+main[data-mode=play] .pad{position:fixed;bottom:5dvh;left:4vw;right:4vw;gap:3vw}
+.pad button{width:clamp(50px,19vw,110px)}
+nav button{width:46px}nav{position:fixed;top:2dvh;right:4vw;gap:8px}
+#intro{position:fixed;top:calc(50dvh + 28.125vw + 12px);height:auto;bottom:auto;flex-direction:column-reverse;gap:12px;background:none}
+#mobile{font-size:18px;background:#171326;color:#fff8e9;padding:0}
+#practice{font-size:19px;height:44px;border-radius:26px;padding:0 18px;order:-1}
+.primary{font-size:24px;min-height:50px;padding:0 24px;border-radius:32px;gap:10px}
+.primary svg{width:18px}
+#veil{position:fixed;background:#23172ed9}
+article{width:min(92vw,460px);padding:22px 16px;transform:none;border-radius:18px}
+h1{font-size:clamp(25px,7.6vw,37px);margin-bottom:12px}
+p,#details{font-size:clamp(14px,4vw,18px)}
+#details{margin:15px 0;padding:15px 0;gap:10px}
+.options button{font-size:17px;min-height:44px}
+#phoneToast:not(:empty){position:fixed;display:block;width:100%;bottom:calc(50dvh + 28.125vw + 12px);left:0;text-align:center;font-size:clamp(15px,4.5vw,22px);color:#ffe98c;background:#171326}
+}
+</style>
+<main data-mode="ready" aria-label="Pizza Party, a platform game">
+<canvas width="1600" height="900" aria-label="Reach the lift and defeat the CEO. Use arrow keys or A and D to move, hold Space to jump higher, Escape to pause."></canvas>
+<div id="intro">
+<span class="hint"><kbd><svg viewBox="0 0 24 24"><path d="M11 1 0 12l11 11 3-3-6-6h16v-4H8l6-6z"/></svg></kbd><kbd><svg viewBox="0 0 24 24"><path d="m13 1 11 11-11 11-3-3 6-6H0v-4h16l-6-6z"/></svg></kbd> Move</span>
+<button class="primary" id="start"><svg viewBox="0 0 24 24"><path d="M4 3Q4 0 7 2L22 11Q24 12 22 13L7 22Q4 24 4 21Z"/></svg>Clock in</button>
+<button id="practice" title="Practise the final fight">Boss practice</button>
+<span class="hint"><kbd>Space</kbd> Jump</span><span id="mobile">Beat the CEO by 5 PM</span>
+</div>
+<div id="veil" hidden><article role="dialog" aria-labelledby="title">
+<h1 id="title"></h1><p id="line"></p><div id="details"></div>
+<button class="primary" id="again"></button>
+<div class="options"><button id="reset">Restart level</button><button id="home">Title screen</button></div>
+</article></div>
+<nav>
+<button id="sound" title="Mute (M)" aria-label="Mute"><svg viewBox="0 0 24 24"><path d="M1 8H6L13 2V22L6 16H1Z"/><path id="waves" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" d="M16 8Q20 12 16 16M19 4Q27 12 19 20"/></svg></button>
+<button id="pause" title="Pause (P)" aria-label="Pause" hidden><svg viewBox="0 0 24 24"><path d="M4 3H10V21H4ZM14 3H20V21H14Z"/></svg></button>
+<button id="full" title="Full screen (F)" aria-label="Full screen"><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" d="M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15"/></svg></button>
+</nav>
+<div class="pad"><button aria-label="Move left" data-key="left"><svg viewBox="0 0 24 24"><path d="M11 1 0 12l11 11 3-3-6-6h16v-4H8l6-6z"/></svg></button><button aria-label="Move right" data-key="right"><svg viewBox="0 0 24 24"><path d="m13 1 11 11-11 11-3-3 6-6H0v-4h16l-6-6z"/></svg></button><button aria-label="Jump" data-key="jump"><svg viewBox="0 0 24 24"><path d="M1 12 12 1l11 11-4 4-4-5v12H9V11l-4 5z"/></svg></button></div>
+<div id="load">Loading the office…</div>
+<div id="phoneToast"></div>
+<div id="status" class="sr" role="status"></div>
+</main>
+<div id="tip">Turn your phone sideways for a bigger view.</div>
+<script>
+'use strict';
+/*GAME*/
+</script>
+</html>
