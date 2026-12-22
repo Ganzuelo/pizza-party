@@ -12,12 +12,13 @@ const url=require('url').pathToFileURL(require('path').resolve(process.argv[2]||
   const snap=async n=>{await p.evaluate(()=>render());await p.screenshot({path:'boss-'+device+'-'+n+'.png'})}
   const advance=n=>p.evaluate(n=>{for(let i=0;i<n&&mode==='play';i++)tick(step)},n)
   await snap('start')
-  await p.click('#start')
+  await p.click('#start');await snap('cast');await p.click('#anita')
+  assert(await p.evaluate(()=>player1==='anita'&&art.idle===cast.anita.idle))
   assert.equal(await p.evaluate(()=>mode),'play')
   await advance(12);await snap('office')
   await p.click('#pause');await p.click('#home')
   assert.equal(await p.evaluate(()=>mode),'ready')
-  await p.click('#practice')
+  await p.click('#practice');await p.click('#max')
   await advance(320)
   await snap('fight')
   await p.click('#pause');await snap('pause');await p.click('#again')
@@ -54,11 +55,13 @@ const url=require('url').pathToFileURL(require('path').resolve(process.argv[2]||
    await p.click('#reset')
    assert(await p.evaluate(()=>!boss&&mode==='play'&&hero.x===318))
    console.log(await p.evaluate(()=>{
-    muted=true;respawn(end);t=58;slices=47;checkpoint=16280;tick(step)
+    muted=true;respawn(end);t=deadline-2;slices=47;checkpoint=flags.at(-1);hero.immune=0;tick(step)
+    if(mode!=='clear')throw Error('kitchen exit missed')
+    leaveLevel();if(!boss)throw Error('no boss after level 3')
     for(let i=0;i<2700&&mode==='play';i++)tick(step)
     if(mode!=='lost')throw Error('boss did not kill idle player')
     resume()
-    if(!boss||boss.practice||hero.hp!==3||boss.hits!==0||slices!==47||t<60)throw Error('checkpoint lost')
+    if(!boss||boss.practice||hero.hp!==3||boss.hits!==0||slices!==47||t<deadline)throw Error('checkpoint lost')
     return 'Full level boss retry preserves clock and slices'
    }))
   }

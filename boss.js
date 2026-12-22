@@ -70,7 +70,7 @@ function bossStep(dt){
    shake=less?0:.14;note(225,.23,.27,0,'triangle',47)
    if(b.hits===3){
     phase('defeat')
-    if(!b.practice&&(!best||best>t)){best=t;storage.set('ceo-time',t)}
+    if(!b.practice&&(!best||best>t)){best=t;storage.set('ceo-time-2',t)}
     hero.on=true;hero.y=ground;hero.vx=hero.vy=hero.immune=0;hero.dir=1
     for(const x of [250,740,1260])burst(x,485,43,['#ffcc29','#ff5674','#80ffdb','#fffdf2'],475)
     jingle([523,659,784,1047,784,1047],.125)

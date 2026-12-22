@@ -10,7 +10,7 @@ const url=require('url').pathToFileURL(require('path').resolve(process.argv[2]||
   await p.goto(url);await p.waitForSelector('#load',{state:'hidden',timeout:8000})
   await p.evaluate(()=>{window.requestAnimationFrame=()=>{};muted=true})
   await p.waitForTimeout(100)
-  await p.click('#start')
+  await p.click('#start');await p.click('#max')
   const snap=async n=>{await p.evaluate(()=>render());await p.screenshot({path:'idle-'+device+'-'+n+'.png'})}
   const advance=seconds=>p.evaluate(seconds=>{for(let i=0;i<Math.round(seconds/step)&&mode==='play';i++)tick(step);render()},seconds)
   await p.evaluate(()=>{nextAside=2;hero.rest.blink=3})

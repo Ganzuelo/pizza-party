@@ -1,10 +1,17 @@
 // Resting behaviour runs on the simulation clock so it freezes on pause.
-const asides=[
+const maxLines=[
  ['This is a simulation…'],
  ['Another day in paradise.'],
  ['If I work hard enough,','they’ll see it and give me','a promotion.']
 ]
-let nextAside=Math.floor(Math.random()*asides.length)
+const anitaLines=[
+ ['I’m acting my wage.'],
+ ['That sounds like a','leadership problem.'],
+ ['I automated this','six months ago.'],
+ ['My resignation letter','is in drafts.'],
+ ['Weird. My landlord','doesn’t accept pizza.']
+]
+let asides=maxLines,nextAside=0
 function restPose(wait=12){
  return {wait,blink:rand(2.4,4.6),age:0,lines:null,still:false}
 }

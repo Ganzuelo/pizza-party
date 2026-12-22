@@ -1,16 +1,19 @@
 const $=s=>document.querySelector(s), game=$('main'), screenEl=$('canvas'), c=screenEl.getContext('2d',{alpha:false})
-const W=1600,H=900,ground=720,end=17150,step=1/120, art={}
+const W=1600,H=900,ground=720,step=1/120, art={}
+// Seconds on the clock before 5 PM. buildLevel() in level.js sets end and the room edges.
+const deadline=120
+let end=0
 const rooms=[
- {name:'Open-Plan Plains',start:0,stop:5400},
- {name:'Meeting Room',start:5400,stop:11380},
- {name:'Office Kitchen',start:11380,stop:end+350}
+ {name:'Open-Plan Plains',start:0,stop:0},
+ {name:'Meeting Room',start:0,stop:0},
+ {name:'Office Kitchen',start:0,stop:0}
 ]
 const roomAt=x=>x<rooms[1].start?0:x<rooms[2].start?1:2
 let chairs,pots
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), abs=Math.abs, sin=Math.sin
 const rand=(a,b)=>a+Math.random()*(b-a)
 const storage={get(k){try{return +localStorage.getItem('meets-v1-'+k)||0}catch{return 0}},set(k,v){try{localStorage.setItem('meets-v1-'+k,v)}catch{}}}
-let mode='ready', t=0, anim=0, camera=0, hero, platforms, gaps, foes, loot, flags, particles, slices, coffees, stomps, checkpoint, shake, toast, toastTime, best=storage.get('ceo-time'), total, safe, passed, ready=false
+let mode='ready', t=0, anim=0, camera=0, hero, platforms, gaps, foes, loot, flags, particles, slices, coffees, stomps, checkpoint, shake, toast, toastTime, best=storage.get('ceo-time-2'), total, safe, passed, ready=false
 const keys=new Set(), held=new Map()
 const down=k=>keys.has(k)||[...held.values()].includes(k)
 let ac, master, muted=!!storage.get('muted'), beat=0, nextBeat=0
@@ -58,79 +61,22 @@ function setup(){
  boss=null
  hero={x:318,y:ground,vx:0,vy:0,dir:1,hp:3,on:true,support:null,coyote:.11,buffer:0,immune:0,boost:0,lock:0,stride:0}
  hero.rest=restPose()
+ fxReset();resultsReset()
  t=camera=coffees=stomps=slices=shake=toastTime=checkpoint=passed=beat=0;safe=318
- particles=[];loot=[];foes=[]
- // Landable surfaces in world pixels. The far-left edge and top are independent
- // of the artwork so a moving platform carries its rider and pickups together.
- platforms=[
- [460,387,355],[1040,446,357],[1660,493,331],[2160,351,325],
- [3010,504,340],[3520,360,376],[4230,487,350,62],
- [4940,469,360],[5620,439,332],[6090,313,311],[6640,465,346],
- [7330,473,370,68],[7860,348,325],[8180,389,246],
- [4580,350,285],[10010,311,320],[10380,470,362,75],
- [11010,401,340],[11575,471,315],[12280,334,318],[12790,416,349],
- [13610,483,355,80],[14160,364,310],[14880,485,340],
- [15430,397,361,48],[16020,468,354],[16500,334,329]
- ].map(([x,y,w,travel=0],i)=>({x,y,w,travel,base:x,rest:y,id:i,dx:0,dy:0,
-    room:roomAt(x),lift:({8:57,10:87,11:73,16:83})[i]||0,
-    fragile:[18,20,21,23,24,26].includes(i),trigger:null,falling:false}))
- gaps=[[2250,2500],[3650,3900],[5050,5320]]
- chairs=[[5970,189,345],[7330,258,475],[10520,340,540]].map(([x,range,speed])=>
-  ({x,home:x,range,speed,dir:-1,hit:null}))
- pots=[12060,13265,14515,15760].map((x,i)=>({x,phase:i*.83,heat:0,warning:false}))
- flags=[2750,5480,8230,10040,11450,13500,14990,16280]
- function enemy(x,range,kind=0,platform=-1,speed=102){
-  const p=platforms[platform],y=p?p.y:ground
-  foes.push({x,y,range,kind,p,origin:x,dir:-1,h:kind?162:215,speed,dead:false,squashedAt:null,phase:x*.21})
- }
- enemy(893,192);enemy(1240,86,1,1);enemy(1850,152,1);enemy(3100,202)
- enemy(3360,106,1);enemy(4440,202,1);enemy(4740,130)
- enemy(6230,70,1,9);enemy(7970,75,0,12)
- // A run of short patrols allows chained bounces without touching the desk.
- enemy(8670,28,0,-1,47);enemy(9170,26,1,-1,52);enemy(9670,27,0,-1,49)
- enemy(11165,110,1);enemy(12420,82,0,19);enemy(12630,190,1)
- enemy(13910,185,1);enemy(15090,131);enemy(16185,80,1,25);enemy(16640,221)
- function item(x,y,type='pizza',p=null){loot.push({x,y,type,p,taken:false})}
- function trail(x,y,spacing,offsets,p=null){
-  offsets.forEach((dy,i)=>item(x+(i-(offsets.length-1)/2)*spacing,y+dy,'pizza',p))
- }
- platforms.forEach((p,i)=>{
-  const mid=p.x+p.w/2
-  if([0,4,8,17,20,24].includes(i))item(p.x+p.w*.42,p.y-100,'coffee',p)
-  else if([2,6,22].includes(i))trail(mid,p.y-81,105,[0,-51,-102],p)
-  else if([3,10,18,26].includes(i))trail(mid,p.y-81,105,[-38,-68,-38],p)
-  else if([5,11,16,23].includes(i))trail(mid,p.y-74,105,[-74,0],p)
-  else if(i===7)trail(mid,p.y-82,97,[0,0,0,0],p)
-  else if(i===13)trail(mid,p.y-76,105,[0,-68],p)
-  else if(i===14)trail(mid,p.y-76,104,[-100,-50,0],p)
-  else if(i===15)trail(mid,p.y-82,103,[0,-38,0],p)
- })
- trail(891,262,111,[40,0,40])
- // Low jumps, high routes, and a pair of airborne trails over the patrols.
- trail(2375,535,105,[82,19,0,19,82])
- trail(3775,548,114,[62,0,62])
- trail(5416,628,95,[-68,0])
- trail(6400,577,108,[39,-10,-55,-10,39])
- trail(7155,292,100,[0,-60])
- trail(10150,612,114,[-24,-58,-24])
- trail(12058,296,101,[70,0])
- trail(13336,278,105,[0,62])
- trail(14638,326,104,[-76,0,103,176,244])
- trail(15865,315,104,[-98,0,90])
- trail(8920,262,100,[72,0,72]);trail(9420,262,100,[72,0,72])
- for(const x of [1450,1550,2630,4000,6770,8070,9860,10920,13730,16030])item(x,631)
- trail(16860,596,95,[-73,0,35,35])
- total=loot.filter(o=>o.type==='pizza').length
+ particles=[]
+ buildLevel()
 }
 function tell(str,dur=1.85){toast=str;toastTime=dur;$('#status').textContent=str}
 function clearInput(){keys.clear();held.clear();document.querySelectorAll('.down').forEach(b=>b.classList.remove('down'));hero.buffer=0}
 function state(next){
  mode=next;game.dataset.mode=mode;clearInput()
- $('#intro').hidden=mode!=='ready';$('#pause').hidden=mode!=='play';$('#veil').hidden=['play','ready'].includes(mode)
+ $('#intro').hidden=mode!=='ready';$('#pause').hidden=mode!=='play';$('#veil').hidden=['play','ready','select','clear'].includes(mode);$('#cast').hidden=mode!=='select'
+ $('#results').hidden=true
+ if(mode==='select'){choosePlayer(player1);return}
  if($('#veil').hidden){document.activeElement?.blur();return}
  const won=mode==='won',pause=mode==='paused',lost=mode==='lost'
  $('#title').textContent=pause?'On a break':lost?'Burnout!':'Sprint complete!'
- $('#line').textContent=pause?'Take the lift and beat the CEO by 5 PM.':lost?'HR put your burnout in the backlog.':t<=60?'The CEO gets a bonus. You get one slice.':'Overtime approved. Payment in crusts.'
+ $('#line').textContent=pause?'Level '+(level+1)+' of 4. Beat the CEO by 5 PM.':lost?'HR put your burnout in the backlog.':t<=deadline?'The CEO gets a bonus. You get one slice.':'Overtime approved. Payment in crusts.'
  const tip=[['Binders','Jump over desk gaps'],['Chairs','Bounce off the backrest'],['Pizza boxes','Jump before they drop']][roomAt(hero.x)]
  let stats=pause?[['Move','Arrows or A / D'],['Jump','Space, W or Up'],tip,['8 slices','Recover one heart'],['Espresso','Charge through enemies'],['Pause / Sound','P / M']]:
  [['Pizza slices',slices+' / '+total],['Enemies flattened',stomps],['Double espressos',coffees],['Time',t.toFixed(1)+' s'],...(won?[['Best time',best.toFixed(1)+' s'],['Pay rise',slices===total?'1.51%':'1.5%']]:[])]
@@ -150,7 +96,7 @@ function state(next){
  if(lost&&boss)$('#again').textContent='Retry boss'
  else if(lost&&!checkpoint)$('#again').textContent='Try again'
  else if(won&&boss?.practice)$('#again').textContent='Practise again'
- $('#reset').textContent=boss?.practice?'Play full level':'Restart level'
+ $('#reset').textContent=boss?.practice?'Play full game':boss?'Restart game':'Restart level'
  $('#reset').hidden=!boss?.practice&&(won||lost&&!checkpoint)
  $('#again').focus({preventScroll:true})
 }
@@ -170,7 +116,7 @@ function pause(){if(mode==='play')state('paused');else if(mode==='paused')resume
 function respawn(x){
  hero.rest=restPose()
  Object.assign(hero,{x,y:ground,vx:0,vy:0,on:true,support:null,lock:0,immune:2,boost:0,dir:1})
- safe=x;camera=clamp(x-480,0,end+350-W);particles=[]
+ safe=x;level=roomAt(x);camera=clamp(x-480,rooms[level].start,rooms[level].stop-W);particles=[]
 }
 const less=matchMedia('(prefers-reduced-motion: reduce)').matches
 function burst(x,y,n,colors=['#ffe255','#ff9665','#fff'],speed=315){
@@ -191,6 +137,7 @@ function hurt(pit=false,reason='That could’ve been an email.'){
 function gapAt(x,edge=0){return gaps.some(([a,b])=>x>a-edge&&x<b+edge)}
 function flatten(e){
  e.dead=true;e.squashedAt=t;stomps++
+ fxStomp(e)
  // The first compressed pose meets the player's shoes. Launch immediately.
  hero.y=e.y-e.h*.81
  hero.vy=down('jump')?-1300:-950
@@ -204,13 +151,14 @@ function moveRoomProps(dt){
   const lastY=p.y,age=p.trigger===null?0:t-p.trigger
   const x=p.base+sin(t*2.25)*p.travel
   p.dx=x-p.x;p.x=x
-  p.y=p.rest+p.lift*sin(2.75*t+p.id)
+  p.y=p.rest+p.lift*sin(p.rate*t+p.phase)
   p.falling=age>.6
   if(p.falling){
    p.y+=1600*(age-.6)**2
    if(hero.support===p){hero.support=null;hero.on=false}
    if(age>2.1){p.trigger=null;p.falling=false;p.y=p.rest}
   }
+  if(hero.support===p&&!signedOff(p)){hero.support=null;hero.on=false}
   p.dy=p.trigger===null&&!p.lift?0:p.y-lastY
  }
  for(const a of chairs){
@@ -249,8 +197,8 @@ function checkRoomHazards(old){
 function tick(dt){
  const h=hero
  if(boss&&boss.stage==='defeat'){anim+=dt;bossStep(dt);updateParticles(dt);return}
- t+=dt;anim+=dt;music();shake=Math.max(0,shake-dt);toastTime-=dt
- if(!boss&&t>=60&&t-dt<60)tell('Unpaid overtime starts now',3)
+ t+=dt;anim+=dt;wipeTick(dt);fxTick(dt);music();shake=Math.max(0,shake-dt);toastTime-=dt
+ if(!boss&&t>=deadline&&t-dt<deadline)tell('Unpaid overtime starts now',3)
  if(!boss)moveRoomProps(dt)
  for(const e of foes){
   if(e.dead)continue
@@ -270,13 +218,13 @@ function tick(dt){
   note(332,.25,.14,0,'triangle',890);burst(h.x,h.y-12,6,['#fffde0'],110)
  }
  let old=h.y
- h.x=clamp(h.x+h.vx*dt,68,boss?1110:end)
+ h.x=boss?clamp(h.x+h.vx*dt,68,1110):clamp(h.x+h.vx*dt,rooms[level].start+68,level<2?finishes[level]:end)
  h.vy+=dt*(h.vy<0&&!down('jump')&&h.vy < -700?5670:3210)
  h.y+=dt*h.vy
  h.on=false;h.support=null
  if(h.vy>=0){
   for(const p of platforms){
-   if(!p.falling&&h.x>p.x-24&&h.x<p.x+p.w+24&&(p===lastSupport||old<=p.y-p.dy)&&h.y>=p.y){
+   if(!p.falling&&signedOff(p)&&h.x>p.x-24&&h.x<p.x+p.w+24&&(p===lastSupport||old<=p.y-p.dy)&&h.y>=p.y){
     h.y=p.y;h.support=p;h.on=true
     if(p.fragile&&p.trigger===null){
      p.trigger=t;note(365,.14,.11,0,'triangle',202)
@@ -287,7 +235,7 @@ function tick(dt){
    const pit=gaps.find(([l,r])=>h.x>l+21&&h.x<r-21)
    if(pit){
     // Even if we took the high route, retry this gap from a short run-up.
-    safe=h.vx>=0?pit[0]-235:pit[1]+235
+    safe=pit[2]??(h.vx>=0?pit[0]-235:Math.min(pit[1]+235,finishes[level]-60))
    }else{h.y=ground;h.on=true}
   }
   if(h.on){
@@ -301,6 +249,7 @@ function tick(dt){
   h.stride+=dt*abs(h.vx)/296
   if(!less&&Math.random()<dt*12)burst(h.x-h.dir*72,h.y-8,1,['#fff2de'],56)
  }
+ if(!boss)updateButtons()
  updateIdle(dt)
  if(boss){bossStep(dt);updateParticles(dt);return}
  for(const o of loot){
@@ -334,12 +283,13 @@ function tick(dt){
  }
  if(h.x>flags[passed]&&h.y<=ground){
   checkpoint=flags[passed++];jingle([523,784])
-  if(toastTime<=0||passed===2||passed===5||passed===8)tell(['Sprint started. Due yesterday.','Jump on rolling chairs!','Daily stand-up. Keep bouncing!','Ride the laptops!','Jump the pots. Watch for steam!','Pizza boxes give way!','Velocity up. Pay unchanged.','The CEO wants a sprint review.'][passed-1],1.9)
+  const [line,important]=flagLines[passed-1]
+  if(toastTime<=0||important)tell(line,1.9)
  }
- if(h.x>=end-35&&h.y===ground){
-  enterSuite(false);return
+ if(h.x>=finishes[level]&&(level<2?h.y<=ground:h.y===ground)){
+  finishLevel();return
  }
- camera+=(clamp(h.x-480,0,end+350-W)-camera)*(1-Math.exp(-dt*10))
+ camera+=(clamp(h.x-480,rooms[level].start,rooms[level].stop-W)-camera)*(1-Math.exp(-dt*10))
  updateParticles(dt)
 }
 function updateParticles(dt){
@@ -351,6 +301,39 @@ function updateParticles(dt){
 function layer(w,h,paint){
  const el=document.createElement('canvas');el.width=w;el.height=h;const ctx=el.getContext('2d')
  ctx.imageSmoothingQuality='high';paint(ctx);return el
+}
+const cast={}
+let player1='max',pending=null
+function chooseCast(next){
+ if(!ready)return
+ audio();pending=next;state('select')
+}
+function pickCast(id){
+ if(mode!=='select')return
+ choosePlayer(id);pending()
+}
+function drawCast(){
+ background();desk()
+ c.fillStyle='#28193ea6';c.fillRect(0,0,W,H)
+ for(const id of ['max','anita']){
+  const el=$('#'+id+' canvas'),g=el.getContext('2d'),closed=!less&&(anim+(id==='max'?1.2:2.9))%(id==='max'?3.7:4.3)<.15
+  const img=closed?cast[id].shut:cast[id].stare
+  // Both hold the deadpan stare. The highlighted one breathes a little.
+  const h=460*(id===player1&&!less?1+.008*sin(anim*2.7):1),w=460*img.width/img.height
+  g.clearRect(0,0,el.width,el.height)
+  g.fillStyle='#48203940';g.beginPath();g.ellipse(el.width/2,520,150,16,0,0,7);g.fill()
+  g.drawImage(img,el.width/2-w/2,522-h,w,h)
+ }
+}
+function choosePlayer(id){
+ if(!['ready','select'].includes(mode)||!cast[id])return
+ player1=id
+ Object.assign(art,cast[id])
+ asides=id==='anita'?anitaLines:maxLines
+ nextAside=Math.floor(Math.random()*asides.length)
+ for(const name of Object.keys(cast))$('#'+name).setAttribute('aria-pressed',String(name===id))
+ storage.set('anita',Number(id==='anita'))
+ if(mode==='select')$('#'+id).focus({preventScroll:true})
 }
 function prepare(){
  const crop=(img,x,y,w,h,size=384)=>layer(Math.round(w*size/h),size,g=>g.drawImage(img,x,y,w,h,0,0,Math.round(w*size/h),size))
@@ -368,8 +351,37 @@ function prepare(){
  art.run=crop(art.poses,31,637,523,577)
  art.air=crop(art.poses,720,628,450,606)
  for(const k of ['hero','scope','manager','coffee'])art[k]=crop(art[k],0,0,1254,1254,448)
+ // Only swap the artwork and dialogue. Both characters share one controller.
+ cast.max={title:art.title,hero:art.hero,idle:art.idle,step:art.step,run:art.run,air:art.air,
+  blink:art.blink,glance:art.glance,stare:art.stare,talk:art.talk}
+ const fox=art.anitaPoses,faces=art.anitaIdle
+ cast.anita={
+  title:art.anitaTitle,hero:crop(art.anita,0,0,1254,1254,448),
+  idle:crop(fox,37,15,513,595),step:crop(fox,636,17,546,590),
+  run:crop(fox,19,650,536,565),air:crop(fox,704,629,474,623),
+  blink:crop(faces,19,10,519,603),glance:crop(faces,632,10,519,603),
+  stare:crop(faces,19,637,519,603),talk:crop(faces,632,637,519,603)
+ }
+ // Closed lids laid over each front-facing stare, for blinks on the select screen.
+ const shut=(stare,x,y,h,row)=>layer(stare.width,stare.height,g=>{
+  const k=stare.height/h
+  g.drawImage(stare,0,0);g.drawImage(art.blinks,0,row*140,260,140,x*k,y*k,260*k,140*k)
+ })
+ cast.max.shut=shut(cast.max.stare,199,103,600,0)
+ cast.anita.shut=shut(cast.anita.stare,191,103,603,1)
+ for(const id of ['max','anita']){
+  const b=$('#'+id)
+  b.onclick=()=>pickCast(id)
+  b.onpointerenter=b.onfocus=()=>{if(mode==='select'&&player1!==id)choosePlayer(id)}
+ }
  art.back=crop(art.office,0,0,1672,725,694)
  art.desk=crop(art.office,172,725,1328,216,206)
+ // Mirrored tile with the poster turned back so its text still reads.
+ art.backMirror=layer(art.back.width,694,g=>{
+  const w=art.back.width
+  g.translate(w,0);g.scale(-1,1);g.drawImage(art.back,0,0);g.setTransform(1,0,0,1,0,0)
+  g.drawImage(art.back,99,226,132,191,w-231,226,132,191)
+ })
  art.walls=[art.back,crop(art.meeting,0,0,2172,546,694),crop(art.kitchen,0,0,2172,554,694)]
  art.counters=[art.desk,crop(art.meeting,0,546,2172,178,206),crop(art.kitchen,0,554,2172,170,206)]
  art.chair=crop(art.props,99,23,456,613,360)
@@ -380,6 +392,7 @@ function prepare(){
   g.beginPath();g.roundRect(0,1,382,76,8);g.clip();g.drawImage(art.binders,x,y,390,79,0,0,390,79)
  }))
  art.pizza=crop(art.pizza,106,12,1078,1230,204)
+ fxPrepare()
  // Each row of the atlas is a separate, hand-posed reaction and final pose.
  art.squash=[
   [crop(art.squash,30,48,686,454,256),crop(art.squash,746,198,753,286,144)],
@@ -416,10 +429,11 @@ function background(){
   const wall=art.walls[i],w=wall.width
   c.save();c.beginPath();c.rect(r.start-cam,0,r.stop-r.start,H);c.clip()
   if(i===0){
-   const x=-Math.floor(cam*.207)
-   c.drawImage(wall,x,0)
-   c.save();c.translate(x+w*2,0);c.scale(-1,1)
-   c.drawImage(wall,0,0);c.restore()
+   // Alternate mirrored copies so the join never shows, however long the room is.
+   const pan=Math.floor(cam*.207)
+   for(let n=Math.floor(pan/w);n*w<pan+W;n++){
+    c.drawImage(n%2?art.backMirror:wall,n*w-pan,0)
+   }
   }else{
    // Pan each single uninterrupted vista from its first to its last pixel.
    const x=Math.round((r.start-cam)*(w-W)/(r.stop-r.start-W))
@@ -430,15 +444,6 @@ function background(){
   c.fillRect(0,694,W,206)
   c.fillStyle='#12092c22';c.fillRect(0,694,W,11)
   c.restore()
- }
- for(const r of rooms.slice(1)){
-  const x=r.start-cam
-  if(x<-50||x>W+50)continue
-  const f=c.createLinearGradient(x-39,0,x+39,0)
-  ;['#392b49','#785078','#e8b680','#714862','#382548'].forEach((col,i)=>f.addColorStop(i/4,col))
-  box(x-39,-10,78,H+12,3,f)
-  box(x-51,0,102,77,7,'#3f2a49')
-  box(x-51,648,102,62,7,'#3f2a49')
  }
 }
 function desk(){
@@ -464,10 +469,14 @@ function desk(){
     c.fillStyle='#ffcb36';c.beginPath();c.moveTo(x,695+i*20);c.lineTo(x+46,695+i*20+8);c.lineTo(x+46,704+i*20+8);c.lineTo(x,704+i*20);c.fill()
    }
   }
-  label('BUDGET CUT', (l+r)/2,791,28,'#ff9878')
+  const signs=Math.max(1,Math.round((r-l)/600))
+  for(let n=0;n<signs;n++){
+  const mid=l+(r-l)*(n+.5)/signs
+  label('BUDGET CUT',mid,791,28,'#ff9878')
   for(let i=0;i<3;i++){
    c.strokeStyle='rgba(255,141,113,'+(.56+.32*sin(anim*4-i))+')';c.lineWidth=6
-   let x=(l+r)/2,y=820+i*21;c.beginPath();c.moveTo(x-17,y);c.lineTo(x,y+10);c.lineTo(x+17,y);c.stroke()
+   let x=mid,y=820+i*21;c.beginPath();c.moveTo(x-17,y);c.lineTo(x,y+10);c.lineTo(x+17,y);c.stroke()
+  }
   }
  }
 }
@@ -558,6 +567,7 @@ function drawPot(p){
 function drawPlatform(p){
  if(!p.room){c.drawImage(art.books[p.id%2],p.x,p.y-2,p.w,p.w*.204);return}
  if(p.y>H)return
+ if(!signedOff(p)){drawGhost(p);return}
  c.save()
  if(p.trigger!==null){
   const age=t-p.trigger
@@ -578,6 +588,7 @@ function objects(){
   if(p.x>camera+W||p.x+p.w<camera)continue
   drawPlatform(p)
  }
+ for(const b of buttons)if(abs(b.x-camera-W/2)<W/2+100)drawButton(b)
  for(const [i,x] of flags.entries()){
   if(x<camera-65||x>camera+W+65)continue
   let on=i<passed;shadow(x,ground,69);box(x-29,ground-17,58,19,8,'#553652')
@@ -588,6 +599,7 @@ function objects(){
   else{c.strokeStyle='#fff7c2';c.lineWidth=10;c.beginPath();c.moveTo(x+25,ground-186);c.lineTo(x+42,ground-171);c.lineTo(x+68,ground-202);c.stroke()}
  }
  if(camera+W>end-400)elevator()
+ for(const i of [0,1])if(i===level)drawFinish(i)
  for(const a of chairs)if(abs(a.x-camera-W/2)<W/2+260)drawChair(a)
  for(const p of pots)if(abs(p.x-camera-W/2)<W/2+110)drawPot(p)
  for(const o of loot){
@@ -608,8 +620,7 @@ function objects(){
  for(const e of foes){
   if(e.x<camera-170||e.x>camera+W+170)continue
   if(e.dead){if(e.squashedAt!==null)drawSquash(e);continue}
-  const h=e.h,hop=mode==='ready'?0:abs(sin(e.phase))*(e.kind?17:7)
-  shadow(e.x,e.y,h*.52);sprite(e.kind?art.scope:art.manager,e.x,e.y-hop,h,-e.dir)
+  fxFoe(e)
  }
 }
 function player(){
@@ -617,7 +628,7 @@ function player(){
  if(!gapAt(x))shadow(x,ground,Math.max(53,119-(ground-y)*.13))
  if(h.support)shadow(x,y,98)
  if(h.immune&&Math.floor(h.immune*12)%2)c.globalAlpha=.48
- const img=!h.on?art.air:run?[art.run,art.step,art.hero,art.step][Math.floor(phase)]:idleFrame(h.rest)
+ const img=!h.on?art.air:run?[art.run,art.step,art.hero,art.step][Math.floor(phase)]:clear?clearFrame():idleFrame(h.rest)
  let height=img===art.hero?222:img===art.run?226:img===art.air?227:218
  if(h.boost>0){
   const g=c.createRadialGradient(x,y-116,50,x,y-116,163);g.addColorStop(0,'#ffff81');g.addColorStop(1,'#ff9d1800')
@@ -627,7 +638,7 @@ function player(){
    box(x-h.dir*(60+d)-21,y-38-i*19,55,7,4,'#ffef86')
   }
  }
- sprite(img,x,y-(run?abs(sin(phase*Math.PI/2))*9:0),height,h.dir)
+ fxHero(img,x,y-(run?abs(sin(phase*Math.PI/2))*9:0),height,h.dir)
  c.globalAlpha=1
 }
 function pill(x,y,w,h){
@@ -651,20 +662,20 @@ function hud(){
  for(let i=0;i<3;i++)heart(68+48*i,59,i<hero.hp)
  box(201,39,2,37,1,'#bb97b4');sprite(art.pizza,240,84,53)
  label('× '+slices,270,60,34,'#fff','left')
- const sec=Math.floor(t), ot=sec>=60
+ const sec=Math.floor(t), ot=sec>=deadline
  pill(x,25,221,65)
  oval(x+37,57,19,19,'#ffcb38')
  c.strokeStyle='#5b3028';c.lineWidth=4;c.lineCap='round';c.beginPath();c.moveTo(x+37,45);c.lineTo(x+37,57);c.lineTo(x+46,61);c.stroke()
- label(ot?'OT +'+(sec-60)+'s':'4:59:'+String(sec).padStart(2,'0'),x+131,60,ot?30:35,ot?'#ffb593':'#fff')
+ label(ot?'OT +'+(sec-deadline)+'s':'4:'+(60-Math.ceil((deadline-sec)/60))+':'+String(sec%60).padStart(2,'0'),x+131,60,ot?30:35,ot?'#ffb593':'#fff')
  if(boss){drawBossHud();return}
  const len=365,px=800-len/2
  pill(px-21,36,len+42,41);box(px,50,len,13,6,'#1c102b')
  const zone=rooms[roomAt(hero.x)]
- label(zone.name,800,102,30,'#fff9eb','center',8)
- for(const r of rooms.slice(1))box(px+(r.start-318)/(end-353)*len-2,45,4,23,2,'#ffdb91')
- let progress=clamp((hero.x-318)/(end-353),0,1)
+ label('Level '+(level+1)+': '+zone.name,800,102,30,'#fff9eb','center',8)
+ const from=level?rooms[level].start+140:318,span=finishes[level]-from
+ let progress=clamp((hero.x-from)/span,0,1)
  box(px,50,Math.max(8,len*progress),13,6,'#6ce7c3')
- for(let x of flags)oval(px+(x-318)/(end-353)*len,56,4,4,'#fffaea')
+ for(let x of flags)if(x>from&&x<from+span)oval(px+(x-from)/span*len,56,4,4,'#fffaea')
  oval(px+len*progress,56,11,11,'#ffcb39')
  if(hero.boost){
   box(49,100,277,15,8,'#382042')
@@ -699,13 +710,14 @@ function drawTitle(){
 }
 function render(){
  if(mode==='ready'){drawTitle();return}
+ if(mode==='select'){drawCast();return}
  const shift=boss?0:liftCamera(hero.y)
  const r=hero.rest
  const aside=mode==='play'&&!boss&&r.lines&&r.age>=.45&&r.age<r.end?r.lines:null
  const message=mode==='play'?(boss?bossTip():aside?aside.join(' '):toastTime>0?toast:''):''
  if($('#phoneToast').textContent!==message)$('#phoneToast').textContent=message
  if(boss)c.drawImage(art.suite,0,0,W,H)
- else background()
+ else{background();fxAir()}
  c.save()
  c.translate(-Math.round(camera)+(shake?rand(-5,5):0),shift)
  if(boss)drawSuite()
@@ -713,12 +725,15 @@ function render(){
  player()
  if(boss)drawShots()
  for(const q of particles){c.globalAlpha=clamp(q.life/q.max*1.8,0,1);oval(q.x,q.y,q.r,q.r,q.color)}
- c.restore();hud()
+ fxWorld();c.restore();if(!clear?.open)hud()
  if(aside&&innerWidth>=innerHeight)drawAside(aside,shift)
+ drawWipe()
 }
 
 function press(action){
- if(mode==='ready')start()
+ if(mode==='ready'){chooseCast(start);return}
+ if(mode==='select'){if(action==='jump')pickCast(player1);else choosePlayer(action==='left'?'max':'anita');return}
+ if(mode==='clear'){if(action==='jump')clearPress();return}
  if(mode!=='play')return
  if(action==='jump')hero.buffer=.15
 }
@@ -729,20 +744,31 @@ function fullscreen(){
 if(!document.fullscreenEnabled)$('#full').hidden=true
 document.addEventListener('fullscreenchange',()=>{$('#full').title=$('#full').ariaLabel=document.fullscreenElement?'Exit full screen':'Full screen'})
 $('#full').onclick=fullscreen;$('#sound').onclick=toggleSound;$('#pause').onclick=pause
-$('#again').onclick=resume;$('#reset').onclick=$('#start').onclick=start
-$('#practice').onclick=practiceBoss
-$('#home').onclick=()=>{setup();state('ready');$('#phoneToast').textContent=''}
+$('#again').onclick=resume;$('#reset').onclick=restartLevel
+$('#next').onclick=clearPress;$('#replay').onclick=restartLevel
+$('#start').onclick=()=>chooseCast(start)
+$('#practice').onclick=()=>chooseCast(practiceBoss)
+$('#back').onclick=()=>state('ready')
+$('#home').onclick=$('#clearHome').onclick=()=>{setup();state('ready');$('#phoneToast').textContent=''}
 for(const b of document.querySelectorAll('button'))b.addEventListener('click',()=>b.blur())
 const actions={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'jump',KeyW:'jump',Space:'jump'}
 addEventListener('keydown',e=>{
  if(!ready||e.ctrlKey||e.metaKey||e.altKey)return
- if((e.code==='Space'||e.code==='Enter')&&e.target instanceof HTMLButtonElement)return
+ if(['ready','select'].includes(mode)&&!e.repeat&&['Digit1','Digit2'].includes(e.code)){
+  choosePlayer(e.code==='Digit2'?'anita':'max');return
+ }
+ if((e.code==='Space'||e.code==='Enter')&&e.target instanceof HTMLButtonElement){
+  // A jump still held from play must not press a button that just took focus.
+  if(e.repeat)e.preventDefault()
+  return
+ }
  const a=actions[e.code]
  if(a||['KeyP','KeyM','Escape','Enter','KeyF'].includes(e.code))e.preventDefault()
  if(e.repeat)return
  if(a){press(a);keys.add(a)}
- if(e.code==='Enter'&&mode!=='play')resume()
- if(e.code==='KeyP'||e.code==='Escape')pause()
+ if(e.code==='Enter'){if(mode==='ready')chooseCast(start);else if(mode==='select')pickCast(player1);else if(mode==='clear')clearPress();else if(mode!=='play')resume()}
+ if(mode==='select'&&e.code==='Escape')state('ready')
+ else if(e.code==='KeyP'||e.code==='Escape')pause()
  if(e.code==='KeyM')toggleSound()
  if(e.code==='KeyF'&&document.fullscreenEnabled)fullscreen()
 })
@@ -760,14 +786,15 @@ function frame(now){
  if(mode==='play'){
   lag+=elapsed
   while(lag>=step&&mode==='play'){tick(step);lag-=step}
- }else{lag=0;if(mode==='ready'&&!less)anim+=elapsed}
+ }else if(mode==='clear'){lag=0;clearStep(elapsed)
+ }else{lag=0;if(['ready','select'].includes(mode)&&!less)anim+=elapsed}
  render();requestAnimationFrame(frame)
 }
 async function init(){
  await Promise.all([document.fonts.load('48px Lilita'),...Object.entries(resources).map(async([k,uri])=>{
   const img=new Image();img.src=uri;await img.decode();art[k]=img
  })])
- prepare();setup();muteButton();render();ready=true;$('#load').hidden=true
+ prepare();setup();choosePlayer(storage.get('anita')?'anita':'max');muteButton();render();ready=true;$('#load').hidden=true
  requestAnimationFrame(frame)
 }
 init().catch(err=>{$('#load').textContent='The office didn’t load. Reopen the HTML file in Chrome or Edge.';console.error(err)})

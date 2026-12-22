@@ -20,6 +20,35 @@ nav button,.pad button{border-radius:50%;background:linear-gradient(#53375e,#281
 svg{width:54%;height:54%;fill:currentColor;overflow:visible}
 .primary{background:linear-gradient(#ffe471 5%,#ffb324 80%);color:#3b213d;font-size:2.35cqw;padding:0 2.2cqw;border-radius:4cqw;height:5cqw;gap:.85cqw;border:.25cqw solid #45203e;box-shadow:inset 0 .22cqw .08cqw #fff8bb, inset 0 -.35cqw .1cqw #f18b21,0 .28cqw .1cqw #402043,0 .48cqw .55cqw #180f2b40;text-shadow:0 .1cqw #ffed92}
 .primary svg{width:1.6cqw}
+#cast{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1cqw;text-align:center}
+#cast h2{font:4cqw/1 Lilita;margin:0;text-shadow:0 .25cqw 0 #361b3e}
+#cast p{margin:0;font-size:1.7cqw;color:#ffe7b0}
+.cast{display:flex;gap:2.4cqw;margin:.6cqw 0 .2cqw}
+.cast button{flex-direction:column;width:25cqw;padding:0 0 1cqw;color:#392342;background:linear-gradient(#fffdf3,#ffe3b4);border:.35cqw solid #452449;border-radius:2cqw;font-size:2.5cqw;box-shadow:0 .5cqw 1.1cqw #150d2d66;filter:saturate(.7) brightness(.86);overflow:hidden}
+.cast button[aria-pressed=true]{filter:none;border-color:#ffb324;box-shadow:0 0 0 .3cqw #45203e,0 .7cqw 1.5cqw #150d2d99}
+.cast canvas{height:auto;background:radial-gradient(circle at 50% 58%,#fff6cf,#a9e2e6 72%)}
+#anita canvas{background:radial-gradient(circle at 50% 58%,#fff6cf,#ffcfa0 72%)}
+.cast button span{padding-top:.8cqw;line-height:1}
+#back{background:none;border:0;font-size:1.6cqw;text-decoration:underline;text-underline-offset:.24cqw;min-height:2.6cqw}
+#results{position:absolute;inset:0 38cqw 0 5cqw;display:grid;place-content:center;z-index:5}
+.sheet{animation:sheet .38s cubic-bezier(.2,1.3,.5,1);width:53cqw;padding:2.4cqw 3cqw 2cqw}
+@keyframes sheet{from{transform:translateY(5cqw) rotate(-4deg);opacity:0}}
+.sheet h2{font:4.3cqw/1 Lilita;margin:0 0 .5cqw}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:1.4cqw;margin:1.5cqw 0 0}
+.tiles>div{background:#fffdf6;border:.22cqw solid #d9b58c;border-radius:1.4cqw;padding:1.1cqw .8cqw 1cqw;display:grid;justify-items:center;gap:.35cqw}
+.tiles span{display:flex;align-items:center;gap:.6cqw;font-size:1.6cqw;color:#734360}
+.tiles span canvas,.tiles span svg{width:2.4cqw;height:2.4cqw}
+.tiles strong{font:4.7cqw/1 Lilita;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tiles strong small{font-size:2.5cqw;color:#734360}
+.tiles em{font-style:normal;font-size:1.4cqw;color:#734360}
+#rating{display:inline-block;margin:1.5cqw auto 0;padding:.55cqw 1.4cqw;border:.25cqw solid #b3203c;border-radius:.8cqw;color:#b3203c;font-size:1.65cqw;transform:rotate(-2deg);opacity:0}
+#rating b{font-weight:400;text-transform:uppercase}
+#rating.on{opacity:1;animation:stamp .22s ease-in}
+@keyframes stamp{from{transform:rotate(-9deg) scale(2.1);opacity:0}}
+.sheet .primary{margin-top:1.2cqw}
+#nextName{margin:.7cqw 0 0;font-size:1.5cqw;color:#734360}
+.sheet .options button{margin-top:.6cqw;min-height:2.4cqw}
+@media(prefers-reduced-motion:reduce){.sheet,#rating.on{animation:none}}
 #intro{position:absolute;inset:auto 0 0;display:flex;align-items:center;justify-content:center;gap:2.7cqw;height:8.35cqw;background:linear-gradient(transparent,#10213744)}
 #practice{background:linear-gradient(#573661,#311d42);color:#fff7d5;font-size:1.76cqw;padding:0 1.5cqw;border:.2cqw solid #ffc053;border-radius:3cqw;height:4.35cqw;box-shadow:0 .25cqw .4cqw #26103566}
 .hint{display:flex;align-items:center;justify-content:end;gap:.42cqw;font-size:1.57cqw;text-shadow:0 .1cqw .25cqw #26152f;width:17cqw}
@@ -50,6 +79,10 @@ main[data-mode=play] .pad{display:flex}
 .options button{font-size:2cqw}nav button{width:5.4cqw}nav{gap:.25cqw;top:.95cqw}
 }
 @media(orientation:portrait){
+#cast{position:fixed;background:#23172ed9;gap:12px}
+#cast h2{font-size:clamp(25px,7.6vw,37px)}#cast p{font-size:clamp(14px,4vw,18px)}
+.cast{gap:12px;margin:8px 0}.cast button{width:min(44vw,250px);font-size:20px;padding-bottom:12px;border-radius:18px;border-width:4px}
+.cast button span{padding-top:10px}#back{font-size:17px;min-height:44px}
 #tip{display:block;text-align:center;font-size:clamp(14px,4vw,22px);width:100%;position:fixed;bottom:calc(50dvh + 28.125vw + 18px);color:#ffdf8a;background:#171326;z-index:-1}
 body:has(main:not([data-mode=ready])) #tip{display:none}
 main[data-mode=play] .pad{position:fixed;bottom:5dvh;left:4vw;right:4vw;gap:3vw}
@@ -61,6 +94,13 @@ nav button{width:46px}nav{position:fixed;top:2dvh;right:4vw;gap:8px}
 .primary{font-size:24px;min-height:50px;padding:0 24px;border-radius:32px;gap:10px}
 .primary svg{width:18px}
 #veil{position:fixed;background:#23172ed9}
+#results{position:fixed;inset:0;background:#23172ed9}
+.sheet{width:min(92vw,460px);padding:22px 16px}.sheet h2{font-size:clamp(25px,7.6vw,37px);margin-bottom:8px}
+.tiles{gap:10px;margin-top:14px}.tiles>div{padding:12px 6px;gap:6px;border-width:3px;border-radius:14px}
+.tiles span{font-size:16px;gap:6px}.tiles span canvas,.tiles span svg{width:24px;height:24px}
+.tiles strong{font-size:clamp(26px,9vw,40px)}.tiles strong small{font-size:18px}.tiles em{font-size:14px}
+#rating{font-size:15px;margin-top:14px;padding:6px 12px;border-width:3px;border-radius:8px}
+.sheet .primary{margin-top:14px}#nextName{font-size:15px;margin-top:8px}
 article{width:min(92vw,460px);padding:22px 16px;transform:none;border-radius:18px}
 h1{font-size:clamp(25px,7.6vw,37px);margin-bottom:12px}
 p,#details{font-size:clamp(14px,4vw,18px)}
@@ -68,15 +108,36 @@ p,#details{font-size:clamp(14px,4vw,18px)}
 .options button{font-size:17px;min-height:44px}
 #phoneToast:not(:empty){position:fixed;display:block;width:100%;bottom:calc(50dvh + 28.125vw + 12px);left:0;text-align:center;font-size:clamp(15px,4.5vw,22px);color:#ffe98c;background:#171326}
 }
+@media(orientation:portrait) and (max-height:700px){
+#tip,#mobile{display:none}
+#intro{flex-direction:row;gap:10px}
+#start,#practice{font-size:4.4vw;padding:0 3vw;height:45px;min-height:45px;order:0}
+}
 </style>
 <main data-mode="ready" aria-label="Pizza Party, a platform game">
 <canvas width="1600" height="900" aria-label="Reach the lift and defeat the CEO. Use arrow keys or A and D to move, hold Space to jump higher, Escape to pause."></canvas>
+<div id="cast" role="dialog" aria-labelledby="castTitle" hidden>
+<h2 id="castTitle">Choose your employee</h2><p>HR considers you both replaceable.</p>
+<div class="cast"><button id="max" aria-pressed="true" aria-label="Play as Max Capacity"><canvas width="560" height="550"></canvas><span>Max Capacity</span></button><button id="anita" aria-pressed="false" aria-label="Play as Anita Raise"><canvas width="560" height="550"></canvas><span>Anita Raise</span></button></div>
+<button id="back">Back</button>
+</div>
 <div id="intro">
 <span class="hint"><kbd><svg viewBox="0 0 24 24"><path d="M11 1 0 12l11 11 3-3-6-6h16v-4H8l6-6z"/></svg></kbd><kbd><svg viewBox="0 0 24 24"><path d="m13 1 11 11-11 11-3-3 6-6H0v-4h16l-6-6z"/></svg></kbd> Move</span>
 <button class="primary" id="start"><svg viewBox="0 0 24 24"><path d="M4 3Q4 0 7 2L22 11Q24 12 22 13L7 22Q4 24 4 21Z"/></svg>Clock in</button>
 <button id="practice" title="Practise the final fight">Boss practice</button>
 <span class="hint"><kbd>Space</kbd> Jump</span><span id="mobile">Beat the CEO by 5 PM</span>
 </div>
+<div id="results" hidden><article class="sheet" role="dialog" aria-labelledby="clearTitle">
+<h2 id="clearTitle"></h2><p id="clearLine"></p>
+<div class="tiles">
+<div><span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5" fill="#ffcb38" stroke="#5b3028" stroke-width="2.4"/><path d="M12 6V12L16 15" fill="none" stroke="#5b3028" stroke-width="2.4" stroke-linecap="round"/></svg>Time</span><strong id="clearTime"></strong><em id="clearBest"></em></div>
+<div><span><canvas id="sliceIcon" width="120" height="120"></canvas>Pizza slices</span><strong id="clearSlices"></strong><em id="clearRun"></em></div>
+</div>
+<div id="rating"></div>
+<button class="primary" id="next">Next level<svg viewBox="0 0 24 24"><path d="m13 1 11 11-11 11-3-3 6-6H0v-4h16l-6-6z"/></svg></button>
+<p id="nextName"></p>
+<div class="options"><button id="replay">Replay level</button><button id="clearHome">Title screen</button></div>
+</article></div>
 <div id="veil" hidden><article role="dialog" aria-labelledby="title">
 <h1 id="title"></h1><p id="line"></p><div id="details"></div>
 <button class="primary" id="again"></button>

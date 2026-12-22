@@ -13,7 +13,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict')
  const data=await p.evaluate(()=>{
   muted=true
   const tests=[]
-  for(const count of [0,25])for(const pos of [8180,8210,8240,8270,8300,8330,8360]){
+  for(const count of [0,25])for(const pos of [-50,-20,10,40,70,100,130].map(d=>flags[4]+d)){
    start();respawn(pos);hero.immune=0;slices=count
    keys.add('right');press('jump');keys.add('jump')
    let path=[],n=0
@@ -23,7 +23,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict')
   return tests
  })
  console.log(data)
- await p.evaluate(()=>{start();respawn(8210);hero.immune=0;passed=2;toastTime=0;keys.add('right');press('jump');keys.add('jump')})
+ await p.evaluate(()=>{start();respawn(flags[4]-20);hero.immune=0;passed=5;toastTime=0;keys.add('right');press('jump');keys.add('jump')})
  for(const n of [1,2,3]){
  const report=await p.evaluate(n=>{
   for(let i=0;i<155&&stomps<n;i++)tick(step)
