@@ -3,11 +3,14 @@ import { chooseCast, pickCast, choosePlayer } from './cast.js'
 import { start, tell, pause, resume, clearInput } from './session.js'
 import { clearPress, restartLevel } from './results.js'
 import { toggleSound } from './audio.js'
-import { home } from './assets.js'
+import { home, launch } from './assets.js'
+import { openBosses, bossPress } from './battle.js'
+const chooseHero = () => chooseCast(() => launch(start))
+const chooseBattle = () => chooseCast(openBosses)
 function press(action) {
   if (action === 'duck') return
   if (world.mode === 'ready') {
-    chooseCast(start)
+    chooseHero()
     return
   }
   if (world.mode === 'select') {
@@ -18,6 +21,10 @@ function press(action) {
           (roster.indexOf(world.player1) + (action === 'left' ? -1 : 1) + roster.length) % roster.length
         ],
       )
+    return
+  }
+  if (world.mode === 'bosses') {
+    bossPress(action)
     return
   }
   if (world.mode === 'clear') {
@@ -44,7 +51,8 @@ $('#again').onclick = resume
 $('#reset').onclick = restartLevel
 $('#next').onclick = clearPress
 $('#replay').onclick = restartLevel
-$('#start').onclick = () => chooseCast(start)
+$('#start').onclick = chooseHero
+$('#battle').onclick = $('#bossesBack').onclick = chooseBattle
 $('#how').onclick = () => $('#help').showModal()
 $('#helpClose').onclick = () => $('#help').close()
 // Leave Space and Enter ready to start the game.
@@ -83,12 +91,14 @@ addEventListener('keydown', (e) => {
     keys.add(a)
   }
   if (e.code === 'Enter') {
-    if (world.mode === 'ready') chooseCast(start)
+    if (world.mode === 'ready') chooseHero()
     else if (world.mode === 'select') pickCast(world.player1)
+    else if (world.mode === 'bosses') bossPress('jump')
     else if (world.mode === 'clear') clearPress()
     else if (world.mode !== 'play') resume()
   }
   if (world.mode === 'select' && e.code === 'Escape') home()
+  else if (world.mode === 'bosses' && e.code === 'Escape') chooseBattle()
   else if (e.code === 'KeyP' || e.code === 'Escape') pause()
   if (e.code === 'KeyM') toggleSound()
   if (e.code === 'KeyF' && document.fullscreenEnabled) fullscreen()

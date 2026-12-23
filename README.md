@@ -15,6 +15,8 @@ Vite serves the game on all network interfaces at port 5186 by default. Use the 
 
 Each level has 32 slices. A villain hit costs one heart and drops all the pizza collected in that level. Slices from completed levels are safe. Stomps, espresso charges and environmental hazards do not cost pizza. Every eight slices restore one missing heart.
 
+Choose Battle Mode on the title screen to go straight to a boss. Pick a hero and difficulty, then a boss. Every boss is unlocked. Each attempt starts with full hearts and the clock at zero.
+
 `npm run build` regenerates the artwork, checks TypeScript and creates hosted and standalone pages.
 
 - Host `dist/index.html`, `dist/characters.html`, `dist/levels.html`, `dist/bundle/` and `dist/art/` together.
@@ -28,6 +30,7 @@ The hosted version fetches the title, then portraits, then the chosen player and
 - [Heroes & Villains](characters.html) shows the roster and the CEO. Select a character, then open a pose or play the slideshow. Use the left and right arrows to step through poses and Escape to close.
 - [Characters and animation guide](CHARACTERS.md) covers the roster and how to add new art.
 - [Campaign](src/campaign.json) sets order, music, scenery and text. Add a layout under [levels](src/levels), register its function in [route.js](src/route.js) and add its ID to the campaign. Reuse an existing theme or extend [room loading](src/assets.js) and [rendering](src/render.js) together. The last room ends at the lift. Earlier rooms have exit tape.
+- [Bosses](src/bosses.json) fills the Battle Mode menu and the boss leaderboards. Add a boss there with its portrait, artwork keys and `victory` title once its fight is finished, then register the function that starts the fight in [battle.js](src/battle.js). Keep the ID stable, because its scores are stored under `boss-` plus the ID.
 - [Difficulty](src/difficulty.json) controls the two sign-off windows, collapse delay, patrol speed, warnings and CEO openings. Normal preserves the original five-second sign-off and 0.6-second box delay. Run and jump physics stay the same on all three settings.
 - [Physics](src/physics.js) advances in 1/120-second steps. [Motion](src/animation.ts) chooses a visual state while [effects](src/effects.js) handles reactions. [Results](src/results.js) handles records, replays and transitions. Full-run records are separate for each route and difficulty. Room times use the room ID and difficulty.
 - [Level map](levels.html) shows the current run and proposed additions. The office leads to the meeting room, kitchen and CEO. The two-minute deadline still allows overtime.
@@ -42,13 +45,13 @@ npm test
 npm run benchmark
 ```
 
-Set `GAME_URL` to the Vite Network URL if the default port or interface differs. Tests use a development-only harness and write screenshots into `test-results/`. The pose checks exercise ducking, overhead contact, pizza loss, safe stomps and charges, late jumps, falls and retries for both heroes. The solver searches actual movement inputs through all flags and exits, replays the route, then controls the CEO fight. The offline checks use Chromium with network access disabled. The benchmark samples 60 animation frame intervals in each scene at a touch-enabled 844 × 390 viewport and exercises the actual results buttons, room loads and boss restart. It moves directly to exits to keep the benchmark short.
+Set `GAME_URL` to the Vite Network URL if the default port or interface differs. Tests use a development-only harness and write screenshots into `test-results/`. The pose checks exercise ducking, overhead contact, pizza loss, safe stomps and charges, late jumps, falls and retries for both heroes. The solver searches actual movement inputs through all flags and exits, replays the route, then controls the CEO fight. The Battle Mode checks pick, lose, retry and win a boss fight, then post the time to a private test database. The offline checks use Chromium with network access disabled. The benchmark samples 60 animation frame intervals in each scene at a touch-enabled 844 × 390 viewport and exercises the actual results buttons, room loads and boss restart. It moves directly to exits to keep the benchmark short.
 
 Mobile emulation measures the development machine. For device validation, play on a physical phone over the LAN, especially the filing climb, sign-off laptops and steam alley. Check missed jumps and deaths by checkpoint with both touch and keyboard before finalizing difficulty.
 
 ## Shared leaderboard
 
-Use the trophy on the title screen to view the ten fastest campaign finishes per difficulty. After a full win, choose Leaderboard and post a public nickname. More slices win ties at the same millisecond. Each run can appear once, and names are not reserved. Standalone offline games stay local.
+Use the trophy on the title screen to view the ten fastest campaign finishes per difficulty. Each boss has its own top ten, which you can open from the Battle Mode menu or the leaderboard's list. After a full win or a Battle Mode win, choose Leaderboard and post a public nickname. In full runs, more slices win ties at the same millisecond. Boss wins rank by time alone. Each run can appear once, and names are not reserved. Standalone offline games stay local.
 
 With no DATABASE_URL, npm run dev uses temporary in-memory Postgres shared by everyone on that server. Restarting clears these scores. They never transfer to Neon. Run node tests/board-ui.mjs against that temporary board to exercise mobile posting.
 

@@ -3,7 +3,7 @@ import { layer } from './drawing.js'
 import { portraits } from './cast.js'
 import { clearInput, start, setup, state } from './session.js'
 import { audio } from './audio.js'
-import { practiceBoss } from './boss.js'
+import bosses from './bosses.json' with { type: 'json' }
 import { fxPrepare } from './effects.js'
 import sources from './generated.json'
 const cache = new Map()
@@ -22,8 +22,10 @@ function decode(key) {
   cache.set(key, promise)
   return promise
 }
+// A room is a level index or a boss ID. Bill's suite follows the last level.
 function roomKeys(i) {
-  if (i >= rooms.length) return ['suite', 'ceo0', 'ceo1', 'ceo2', 'ceo3', 'pizza']
+  const boss = bosses.find((b) => b.id === (i === rooms.length ? 'bill' : i))
+  if (boss) return boss.art
   const { theme } = rooms[i]
   const props = { office: ['book0', 'book1'], meeting: ['chair', 'laptop'], kitchen: ['box', 'pot'] }
   return [
@@ -44,7 +46,7 @@ function roomKeys(i) {
 let active = -1,
   preloaded = false
 function manageRoom() {
-  const i = world.boss ? rooms.length : world.level
+  const i = world.boss ? world.boss.id : world.level
   if (i !== active) {
     active = i
     preloaded = false
@@ -124,27 +126,31 @@ function transition(i, commit) {
     commit()
   })
 }
-function launch(next) {
+function launch(next, room = 0) {
   audio()
   return waitForArt(async () => {
     if (next === start && world.boss) setup()
-    await Promise.all([loadHero(), loadRoom(next === practiceBoss ? rooms.length : 0)])
+    await Promise.all([loadHero(), loadRoom(room)])
     active = -1
     next()
   })
 }
-function home() {
+// Leave any room for a screen drawn over the title art.
+function showMenu(mode, prepare) {
   return waitForArt(async () => {
-    const title = await decode(characters.heroes[world.player1].title)
+    const [title] = await Promise.all([decode(characters.heroes[world.player1].title), prepare?.()])
     cache.clear()
     active = -1
     for (const key of Object.keys(art)) delete art[key]
     art.title = title
     fxPrepare()
     setup()
-    state('ready')
+    state(mode)
     $('#phoneToast').textContent = ''
   })
 }
+function home() {
+  return showMenu('ready')
+}
 
-export { decode, waitForArt, launch, home, manageRoom, transition }
+export { decode, waitForArt, launch, home, showMenu, manageRoom, transition }

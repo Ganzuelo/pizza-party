@@ -1,0 +1,10 @@
+[
+  {
+    "id": "bill",
+    "name": "Bill Yonaire",
+    "title": "Founder & CEO",
+    "victory": "Quarter Ended",
+    "portrait": "ceo0",
+    "art": ["suite", "ceo0", "ceo1", "ceo2", "ceo3", "pizza"]
+  }
+]

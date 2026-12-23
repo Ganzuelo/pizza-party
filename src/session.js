@@ -1,3 +1,4 @@
+import bosses from './bosses.json' with { type: 'json' }
 import { captureWin } from './leaderboard.js'
 import {
   world,
@@ -20,7 +21,8 @@ import { resultsReset } from './results.js'
 import { buildLevel } from './levels.js'
 import { choosePlayer } from './cast.js'
 import { audio, jingle } from './audio.js'
-import { enterSuite, practiceBoss } from './boss.js'
+import { enterSuite } from './boss.js'
+import { showBosses, startBattle } from './battle.js'
 import { launch } from './assets.js'
 function setup() {
   world.boss = null
@@ -81,11 +83,16 @@ function state(next) {
   clearInput()
   $('#intro').hidden = world.mode !== 'ready'
   $('#pause').hidden = world.mode !== 'play'
-  $('#veil').hidden = ['play', 'ready', 'select', 'clear'].includes(world.mode)
+  $('#veil').hidden = ['play', 'ready', 'select', 'bosses', 'clear'].includes(world.mode)
   $('#cast').hidden = world.mode !== 'select'
+  $('#bosses').hidden = world.mode !== 'bosses'
   $('#results').hidden = true
   if (world.mode === 'select') {
     choosePlayer(world.player1)
+    return
+  }
+  if (world.mode === 'bosses') {
+    showBosses()
     return
   }
   if ($('#veil').hidden) {
@@ -95,7 +102,8 @@ function state(next) {
   const won = world.mode === 'won',
     pause = world.mode === 'paused',
     lost = world.mode === 'lost'
-  $('#title').textContent = pause ? 'On a break' : lost ? 'Burnout!' : 'Sprint complete!'
+  const victory = bosses.find((boss) => boss.id === world.boss?.id)?.victory ?? 'Sprint complete!'
+  $('#title').textContent = pause ? 'On a break' : lost ? 'Burnout!' : victory
   $('#line').textContent = pause
     ? 'Level ' +
       (world.level + 1) +
@@ -144,9 +152,10 @@ function state(next) {
       ]
     } else {
       if (lost) $('#line').textContent = 'The deadline stays. The goalposts move.'
-      if (world.boss.practice)
+      // Match the leaderboard, which ranks boss wins to the millisecond.
+      if (world.boss.battle)
         stats = [
-          ['Practice time', world.t.toFixed(1) + ' s'],
+          ['Time', world.t.toFixed(3) + ' s'],
           ['CEO hits', world.boss.hits + ' / 3'],
         ]
       else stats.splice(2, 1, ['CEO hits', world.boss.hits + ' / 3'])
@@ -158,13 +167,13 @@ function state(next) {
   $('#again').textContent = pause ? 'Resume' : lost ? 'Retry from checkpoint' : 'Play again'
   if (lost && world.boss) $('#again').textContent = 'Retry boss'
   else if (lost && !world.checkpoint) $('#again').textContent = 'Try again'
-  else if (won && world.boss?.practice) $('#again').textContent = 'Practise again'
-  $('#reset').textContent = world.boss?.practice
-    ? 'Play full game'
+  else if (won && world.boss?.battle) $('#again').textContent = 'Fight again'
+  $('#reset').textContent = world.boss?.battle
+    ? 'Choose a boss'
     : world.boss
       ? 'Restart game'
       : 'Restart level'
-  $('#reset').hidden = !world.boss?.practice && (won || (lost && !world.checkpoint))
+  $('#reset').hidden = !world.boss?.battle && (won || (lost && !world.checkpoint))
   $('#again').focus({ preventScroll: true })
 }
 function start() {
@@ -177,12 +186,11 @@ function start() {
 }
 function resume() {
   audio()
-  if (world.mode === 'lost' && world.boss) {
-    if (world.boss.practice) world.t = 0
+  if (world.mode !== 'paused' && world.boss?.battle) startBattle(world.boss.id)
+  else if (world.mode === 'lost' && world.boss) {
     state('play')
-    enterSuite(world.boss.practice)
-  } else if (world.mode === 'won' && world.boss?.practice) practiceBoss()
-  else if (world.mode === 'lost' && world.checkpoint) {
+    enterSuite(false)
+  } else if (world.mode === 'lost' && world.checkpoint) {
     respawn(world.checkpoint)
     world.hero.hp = 3
     state('play')

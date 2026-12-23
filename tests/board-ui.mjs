@@ -5,7 +5,7 @@ await run(async page => {
   await p.click('#scores')
   await p.waitForSelector('#temporaryBoard')
   await p.keyboard.press('Escape')
-  await p.evaluate(() => testGame.practice())
+  await p.click('#start')
   await p.click('#max')
   await p.waitForSelector('main[data-mode="play"]')
   await p.evaluate(async () => {
@@ -13,12 +13,6 @@ await run(async page => {
     const w = testGame.world
     w.t = w.best = 101.875
     w.slices = 35
-    state('won')
-  })
-  assert.equal(await p.isVisible('#postScore'), false)
-  await p.evaluate(async () => {
-    const { state } = await import('/src/session.js')
-    testGame.world.boss.practice = false
     state('won')
   })
   await p.click('#postScore')

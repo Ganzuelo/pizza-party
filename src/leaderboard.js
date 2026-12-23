@@ -1,15 +1,19 @@
-import { $, world, rooms } from './context.js'
+import bosses from './bosses.json' with { type: 'json' }
+import { fullGame, bossRoute } from './boards.js'
+import { $, world } from './context.js'
 
 const board = $('#board')
 const division = $('#division')
+const route = $('#route')
 const form = $('#shareRun')
 const nickname = $('#nickname')
 const status = $('#boardStatus')
 const table = $('#board table')
-const hosted = /^https?:$/.test(location.protocol)
+export const hosted = /^https?:$/.test(location.protocol)
 const seconds = ms => (ms / 1000).toFixed(3) + ' s'
 let run
 let request
+route.append(new Option('Full game', fullGame), ...bosses.map(({ id, name }) => new Option(name, bossRoute(id))))
 
 // randomUUID is unavailable on plain HTTP LAN connections.
 function runId() {
@@ -21,9 +25,10 @@ function runId() {
 }
 
 export function captureWin() {
-  run = hosted && world.mode === 'won' && !world.boss?.practice ? {
-    id: runId(), campaignId: rooms.map(room => room.id).join('-'),
-    difficulty: world.difficulty, ms: Math.round(world.t * 1000), slices: world.slices,
+  const battle = world.boss?.battle
+  run = hosted && world.mode === 'won' ? {
+    id: runId(), campaignId: battle ? bossRoute(world.boss.id) : fullGame,
+    difficulty: world.difficulty, ms: Math.round(world.t * 1000), slices: battle ? 0 : world.slices,
   } : null
   $('#postScore').hidden = !run
 }
@@ -31,14 +36,21 @@ export function captureWin() {
 async function refresh(post = false) {
   request?.abort()
   const current = request = new AbortController()
-  const share = run && !run.posted && run.difficulty === division.value
+  const full = route.value === fullGame
+  const mine = run?.campaignId === route.value && run.difficulty === division.value
+  const share = mine && !run.posted
   form.hidden = !share
-  if (share) $('#runInfo').textContent = 'Your run · ' + seconds(run.ms) + ' · ' + run.slices + ' slices'
+  if (share) $('#runInfo').textContent = full
+    ? 'Your run · ' + seconds(run.ms) + ' · ' + run.slices + ' slices'
+    : 'Your win · ' + seconds(run.ms)
+  $('#boardRule').textContent = full ? 'Fastest full runs · More slices break ties' : 'Fastest boss wins'
+  // Slices do not apply to boss fights.
+  table.classList.toggle('battle', !full)
   table.hidden = true
   status.textContent = post ? 'Posting…' : 'Loading…'
-  division.disabled = nickname.disabled = $('#shareRun button').disabled = post
+  route.disabled = division.disabled = nickname.disabled = $('#shareRun button').disabled = post
   try {
-    const response = await fetch('./api/leaderboard?difficulty=' + division.value, {
+    const response = await fetch('./api/leaderboard?' + new URLSearchParams({ difficulty: division.value, route: route.value }), {
       signal: AbortSignal.any([current.signal, AbortSignal.timeout(10000)]),
       ...(post && {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -57,22 +69,26 @@ async function refresh(post = false) {
     })
     table.hidden = !rows.length
     if (post) run.posted = form.hidden = true
-    status.textContent = run?.posted && division.value === run.difficulty
+    status.textContent = mine && run.posted
       ? 'Time posted! Showing the top 10.' : rows.length ? '' : 'No times yet. Be the first!'
   } catch {
     if (!current.signal.aborted) status.textContent = 'Leaderboard unavailable. Try again later.'
   } finally {
-    if (request === current) division.disabled = nickname.disabled = $('#shareRun button').disabled = false
+    if (request === current)
+      route.disabled = division.disabled = nickname.disabled = $('#shareRun button').disabled = false
   }
 }
 
 $('#scores').hidden = !hosted
-$('#scores').onclick = $('#postScore').onclick = () => {
+export function showBoard(id) {
+  route.value = id
   division.value = world.difficulty
   refresh()
   board.showModal()
 }
-division.onchange = () => refresh()
+$('#scores').onclick = () => showBoard(fullGame)
+$('#postScore').onclick = () => showBoard(run.campaignId)
+route.onchange = division.onchange = () => refresh()
 $('#boardClose').onclick = () => board.close()
 board.onclose = () => request?.abort()
 form.onsubmit = event => {

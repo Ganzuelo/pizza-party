@@ -8,11 +8,11 @@ import campaign from '../src/campaign.json' with { type: 'json' }
 const db = new PGlite()
 await db.exec(await readFile('server/schema.sql', 'utf8'))
 const handle = leaderboard(async (sql, params) => (await db.query(sql, params)).rows)
-async function request(body, difficulty = 'normal', expected = 200) {
+async function request(body, difficulty = 'normal', expected = 200, route) {
   const req = Readable.from(body ? [JSON.stringify(body)] : [])
   req.headers = { 'content-type': 'application/json' }
   req.method = body ? 'POST' : 'GET'
-  req.url = '/?difficulty=' + difficulty
+  req.url = '/?difficulty=' + difficulty + (route ? '&route=' + route : '')
   let data
   const res = { setHeader() {}, end(raw) { data = JSON.parse(raw) } }
   await handle(req, res)
@@ -32,5 +32,16 @@ const top = await request()
 assert.equal(top.length, 10)
 assert.deepEqual(top.slice(0,2).map(r => r.slices), [22,21])
 assert.equal(top.at(-1).ms, run.ms + 8)
+// Boss wins rank by time alone and never mix with full runs or other difficulties.
+const full = await request()
+const win = { ...run, campaignId: 'boss-bill', slices: 0 }
+await request(null, 'normal', 400, 'boss-nobody')
+for (const invalid of [{ campaignId: 'boss-nobody' }, { slices: 1 }])
+  await request({ ...win, id: crypto.randomUUID(), ...invalid }, 'normal', 400, 'boss-bill')
+for (const ms of [30000, 20000, 25000])
+  await request({ ...win, id: crypto.randomUUID(), ms }, 'normal', 200, 'boss-bill')
+assert.deepEqual((await request(null, 'normal', 200, 'boss-bill')).map(r => r.ms), [20000, 25000, 30000])
+assert.deepEqual(await request(null, 'hard', 200, 'boss-bill'), [])
+assert.deepEqual(await request(), full)
 await db.close()
 console.log('Leaderboard SQL, validation, retries and ranking passed')

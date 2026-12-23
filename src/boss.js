@@ -12,8 +12,8 @@ import {
   art,
   sin,
 } from './context.js'
-import { audio, jingle, note } from './audio.js'
-import { setup, state } from './session.js'
+import { jingle, note } from './audio.js'
+import { state } from './session.js'
 import { burst, hurt } from './physics.js'
 import { box, grad, shadow, oval, sprite, label, pill } from './drawing.js'
 // The executive suite is a fixed screen. It uses the level's normal player
@@ -45,17 +45,12 @@ const rounds = [
     attack: ['rush', 'drop', 'rush'],
   },
 ]
-function practiceBoss() {
-  if (!world.ready) return
-  audio()
-  setup()
-  state('play')
-  enterSuite(true)
-}
-function enterSuite(practice) {
+// Battle Mode passes true. The campaign's final fight passes false.
+function enterSuite(battle) {
   // Start each attempt with the same resources, independent of the office run.
   world.boss = {
-    practice,
+    id: 'bill',
+    battle,
     hits: 0,
     stage: 'intro',
     age: 0,
@@ -173,7 +168,7 @@ function bossStep(dt) {
       note(225, 0.23, 0.27, 0, 'triangle', 47)
       if (b.hits === 3) {
         phase('defeat')
-        if (!b.practice && (!world.best || world.best > world.t)) {
+        if (!b.battle && (!world.best || world.best > world.t)) {
           world.best = world.t
           storage.set(recordKey(), world.t)
         }
@@ -376,4 +371,4 @@ function drawBossHud() {
   }
 }
 
-export { practiceBoss, bossBeat, bossStep, drawBossHud, bossTip, drawSuite, drawShots, enterSuite }
+export { bossBeat, bossStep, drawBossHud, bossTip, drawSuite, drawShots, enterSuite }

@@ -4,6 +4,7 @@ import { clearStep } from './results.js'
 import { manageRoom, waitForArt, decode } from './assets.js'
 import { render } from './render.js'
 import { makeRoster } from './cast.js'
+import { makeBosses } from './battle.js'
 import { setup } from './session.js'
 import { muteButton } from './audio.js'
 import { fxPrepare } from './effects.js'
@@ -38,6 +39,7 @@ function frame(now) {
 
 async function init() {
   makeRoster()
+  makeBosses()
   setup()
   muteButton()
   await waitForArt(async () => {

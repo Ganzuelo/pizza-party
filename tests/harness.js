@@ -4,8 +4,6 @@ import { tick, moveRoomProps } from '../src/physics.js'
 import { press } from '../src/input.js'
 import { respawn, start } from '../src/session.js'
 import { render } from '../src/render.js'
-import { chooseCast } from '../src/cast.js'
-import { practiceBoss } from '../src/boss.js'
 
 export const testGame = {
   world,
@@ -25,5 +23,4 @@ export const testGame = {
   respawn,
   start,
   render,
-  practice: () => chooseCast(practiceBoss),
 }

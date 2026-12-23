@@ -72,6 +72,7 @@ await run(async (page) => {
     }, difficulty)
     console.log(difficulty, result)
     assert.equal(result.mode, 'won')
+    assert.equal(await p.textContent('#title'), 'Quarter Ended')
     assert.ok(result.time < 120)
     assert.equal(result.goals, result.reached)
   }

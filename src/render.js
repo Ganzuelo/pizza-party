@@ -25,6 +25,7 @@ import { drawFinish, drawWipe } from './results.js'
 import { fxFoe, fxHero, fxAir, fxWorld, pizzaSpill } from './effects.js'
 import { gapAt } from './physics.js'
 import { idleFrame, drawAside } from './idle.js'
+import { drawBosses } from './battle.js'
 import { drawBossHud, bossTip, drawSuite, drawShots } from './boss.js'
 import { drawCast } from './cast.js'
 import { sampleClip } from './animation.ts'
@@ -474,6 +475,10 @@ function render() {
   }
   if (world.mode === 'select') {
     drawCast()
+    return
+  }
+  if (world.mode === 'bosses') {
+    drawBosses()
     return
   }
   const shift = world.boss ? 0 : liftCamera(world.hero.y)

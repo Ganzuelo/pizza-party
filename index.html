@@ -20,16 +20,16 @@ nav button,.pad button{border-radius:50%;background:linear-gradient(#53375e,#281
 svg{width:54%;height:54%;fill:currentColor;overflow:visible}
 .primary{background:linear-gradient(#ffe471 5%,#ffb324 80%);color:#3b213d;font-size:2.35cqw;padding:0 2.2cqw;border-radius:4cqw;height:5cqw;gap:.85cqw;border:.25cqw solid #45203e;box-shadow:inset 0 .22cqw .08cqw #fff8bb, inset 0 -.35cqw .1cqw #f18b21,0 .28cqw .1cqw #402043,0 .48cqw .55cqw #180f2b40;text-shadow:0 .1cqw #ffed92}
 .primary svg{width:1.6cqw}
-#cast{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1cqw;text-align:center}
-#cast h2{font:4cqw/1 Lilita;margin:0;text-shadow:0 .25cqw 0 #361b3e}
-#cast p{margin:0;font-size:1.7cqw;color:#ffe7b0}
+#cast,#bosses{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1cqw;text-align:center}
+#cast h2,#bosses h2{font:4cqw/1 Lilita;margin:0;text-shadow:0 .25cqw 0 #361b3e}
+#cast p,#bosses p{margin:0;font-size:1.7cqw;color:#ffe7b0}
 .cast{display:flex;gap:2.4cqw;margin:.6cqw 0 .2cqw}
 .cast button{flex-direction:column;width:25cqw;padding:0 0 1cqw;color:#392342;background:linear-gradient(#fffdf3,#ffe3b4);border:.35cqw solid #452449;border-radius:2cqw;font-size:2.5cqw;box-shadow:0 .5cqw 1.1cqw #150d2d66;filter:saturate(.7) brightness(.86);overflow:hidden}
 .cast button[aria-pressed=true]{filter:none;border-color:#ffb324;box-shadow:0 0 0 .3cqw #45203e,0 .7cqw 1.5cqw #150d2d99}
 .cast canvas{height:auto;background:radial-gradient(circle at 50% 58%,#fff6cf,#a9e2e6 72%)}
 #anita canvas{background:radial-gradient(circle at 50% 58%,#fff6cf,#ffcfa0 72%)}
 .cast button span{padding-top:.8cqw;line-height:1}
-#back{background:none;border:0;font-size:1.6cqw;text-decoration:underline;text-underline-offset:.24cqw;min-height:2.6cqw}
+#back,#bossesBack{background:none;border:0;font-size:1.6cqw;text-decoration:underline;text-underline-offset:.24cqw;min-height:2.6cqw}
 #results{position:absolute;inset:0 38cqw 0 5cqw;display:grid;place-content:center;z-index:5}
 .sheet{animation:sheet .38s cubic-bezier(.2,1.3,.5,1);width:53cqw;padding:2.4cqw 3cqw 2cqw}
 @keyframes sheet{from{transform:translateY(5cqw) rotate(-4deg);opacity:0}}
@@ -50,7 +50,7 @@ svg{width:54%;height:54%;fill:currentColor;overflow:visible}
 .sheet .options button{margin-top:.6cqw;min-height:2.4cqw}
 @media(prefers-reduced-motion:reduce){.sheet,#rating.on{animation:none}}
 #intro{position:absolute;inset:auto 0 0;display:flex;align-items:center;justify-content:center;gap:2.7cqw;height:8.35cqw;background:linear-gradient(transparent,#10213744)}
-#how{background:linear-gradient(#573661,#311d42);color:#fff7d5;font-size:1.76cqw;padding:0 1.5cqw;border:.2cqw solid #ffc053;border-radius:3cqw;height:4.35cqw;box-shadow:0 .25cqw .4cqw #26103566}
+#how,#battle{background:linear-gradient(#573661,#311d42);color:#fff7d5;font-size:1.76cqw;padding:0 1.5cqw;border:.2cqw solid #ffc053;border-radius:3cqw;height:4.35cqw;box-shadow:0 .25cqw .4cqw #26103566}
 #veil{position:absolute;inset:0;background:#28193eb3;display:grid;place-content:center;z-index:4}
 article{color:#392342;text-align:center;background:linear-gradient(#fffdf3,#fff1d6);padding:2.6cqw 3.6cqw 2.45cqw;min-width:38cqw;border:.32cqw solid #452449;border-radius:2cqw;box-shadow:0 .7cqw 1.6cqw #150d2d66;transform:rotate(-1deg)}
 h1{font:4cqw/1 Lilita;margin:0 0 1.2cqw}
@@ -74,17 +74,17 @@ main[data-mode=play] .pad{display:flex}
 .options button{font-size:2cqw}nav button{width:5.4cqw}nav{gap:.25cqw;top:.95cqw}
 }
 @media(orientation:portrait){
-#cast{position:fixed;background:#23172ed9;gap:12px}
-#cast h2{font-size:clamp(25px,7.6vw,37px)}#cast p{font-size:clamp(14px,4vw,18px)}
+#cast,#bosses{position:fixed;background:#23172ed9;gap:12px}
+#cast h2,#bosses h2{font-size:clamp(25px,7.6vw,37px)}#cast p,#bosses p{font-size:clamp(14px,4vw,18px)}
 .cast{gap:12px;margin:8px 0}.cast button{width:min(44vw,250px);font-size:20px;padding-bottom:12px;border-radius:18px;border-width:4px}
-.cast button span{padding-top:10px}#back{font-size:17px;min-height:44px}
+.cast button span{padding-top:10px}#back,#bossesBack{font-size:17px;min-height:44px}
 #tip{display:block;text-align:center;font-size:clamp(14px,4vw,22px);width:100%;position:fixed;bottom:calc(50dvh + 28.125vw + 18px);color:#ffdf8a;background:#171326;z-index:-1}
 body:has(main:not([data-mode=ready])) #tip{display:none}
 main[data-mode=play] .pad{position:fixed;bottom:5dvh;left:4vw;right:4vw;gap:3vw}
 .pad button{width:clamp(50px,19vw,110px)}
 nav button{width:46px}nav{position:fixed;top:2dvh;right:4vw;gap:8px}
 #intro{position:fixed;top:calc(50dvh + 28.125vw + 12px);height:auto;bottom:auto;flex-direction:column;gap:12px;background:none}
-#how{font-size:19px;height:44px;border-radius:26px;padding:0 18px}
+#how,#battle{font-size:19px;height:44px;border-radius:26px;padding:0 18px}
 .primary{font-size:24px;min-height:50px;padding:0 24px;border-radius:32px;gap:10px}
 .primary svg{width:18px}
 #veil{position:fixed;background:#23172ed9}
@@ -105,7 +105,7 @@ p,#details{font-size:clamp(14px,4vw,18px)}
 @media(orientation:portrait) and (max-height:700px){
 #tip{display:none}
 #intro{flex-direction:row;gap:10px}
-#start,#how{font-size:4.4vw;padding:0 3vw;height:45px;min-height:45px}
+#start,#how,#battle{font-size:4.2vw;padding:0 2.6vw;height:45px;min-height:45px}
 }
 
 .difficulty{display:flex;gap:.35cqw;padding:.38cqw;border-radius:4cqw;border:.17cqw solid #937099;background:#24152f}
@@ -115,20 +115,30 @@ p,#details{font-size:clamp(14px,4vw,18px)}
 .cast{max-width:96%;overflow:auto;padding:1.35cqw 1cqw;scrollbar-width:thin}
 .cast button{flex:none;width:22cqw}
 .cast canvas{width:100%}
-#cast{gap:.65cqw}
+#cast,#bosses{gap:.65cqw}
 #castTitle{margin-top:.55cqw}
-#back{padding:0 1.5cqw}
+#bossList{gap:1.6cqw}
+#back,#bossesBack{padding:0 1.5cqw}
+.cast .card{filter:none}
+.cast .card:focus-visible{border-color:#ffb324;outline-offset:0}
+.cast .card img{width:100%;aspect-ratio:1;object-fit:contain;object-position:bottom;background:radial-gradient(circle at 50% 58%,#fff6cf,#d9b6ee 72%)}
+.cast .card small{padding-top:.4cqw;font-size:1.6cqw;line-height:1;color:#734360}
+.cast .rank{filter:none;width:100%;margin-top:.8cqw;padding:.7cqw;font-size:1.7cqw;color:#fff7d5;background:linear-gradient(#573661,#311d42);border:.2cqw solid #ffc053;border-radius:3cqw}
 #load{place-content:center;gap:1em}
 @media(orientation:portrait){
- #cast{gap:min(1.5vh,14px)}
+ #cast,#bosses{gap:min(1.5vh,14px)}
  .difficulty{border-radius:36px;padding:4px;gap:4px}
  .difficulty button{border-radius:28px;min-width:22vw;padding:9px 12px;font-size:17px}
  .cast{padding:10px}
  .cast button{width:min(42vw,30vh);font-size:clamp(16px,4.5vw,22px)}
+ #bossList{gap:12px}.cast .card{width:min(56vw,30vh)}.cast .card small{padding-top:6px;font-size:15px}
+ .cast .rank{margin-top:10px;padding:0;min-height:44px;font-size:17px;border-width:2px;border-radius:24px}
 }
 @media(orientation:landscape) and (pointer:coarse){
  .difficulty button{font-size:2cqw;min-height:4.2cqw;min-width:10cqw}
- #back{font-size:2.2cqw;min-height:4cqw}
+ #back,#bossesBack{font-size:2.2cqw;min-height:4cqw}
+ .cast .rank{font-size:2.2cqw;min-height:4.6cqw}
+ .cast .card img{aspect-ratio:1.15}
 }
 main:not([data-mode=ready]) #scores{display:none}
 dialog{width:min(94vw,480px);max-height:94dvh;border:4px solid #432343;border-radius:24px;background:#fff4d9;color:#402043;text-align:center;padding:16px;touch-action:pan-y;overscroll-behavior:contain}
@@ -148,6 +158,7 @@ dialog button:focus-visible{outline:3px solid #804060}
 #board th:first-child{width:10%}
 #board th:nth-child(2){width:42%}
 #board th:last-child{width:18%}
+#board .battle :is(th,td):last-child{display:none}
 #board tbody tr:first-child td{background:#ffdc63}
 #boardClose,#helpClose{margin:10px auto 0}
 #help p{font-size:17px}
@@ -174,8 +185,14 @@ dialog button:focus-visible{outline:3px solid #804060}
 <div class="cast"></div>
 <button id="back">Back</button>
 </div>
+<div id="bosses" role="dialog" aria-labelledby="bossesTitle" hidden>
+<h2 id="bossesTitle">Battle Mode</h2><p id="fighter"></p>
+<div class="cast" id="bossList"></div>
+<button id="bossesBack">Back</button>
+</div>
 <div id="intro">
 <button class="primary" id="start"><svg viewBox="0 0 24 24"><path d="M4 3Q4 0 7 2L22 11Q24 12 22 13L7 22Q4 24 4 21Z"/></svg>Start</button>
+<button id="battle">Battle Mode</button>
 <button id="how">How to Play</button>
 </div>
 <div id="results" hidden><article class="sheet" role="dialog" aria-labelledby="clearTitle">
@@ -197,7 +214,8 @@ dialog button:focus-visible{outline:3px solid #804060}
 <dialog id="board" aria-labelledby="boardTitle">
 <h2 id="boardTitle">Leaderboard</h2>
 <p id="temporaryBoard" hidden>Test board · Clears when the dev server restarts</p>
-<p>Fastest full runs · More slices break ties</p>
+<p id="boardRule"></p>
+<select id="route" aria-label="Leaderboard"></select>
 <select id="division" aria-label="Leaderboard difficulty"><option value="easy">Easy</option><option value="normal">Normal</option><option value="hard">Hard</option></select>
 <form id="shareRun" hidden>
 <label for="nickname" id="runInfo"></label>

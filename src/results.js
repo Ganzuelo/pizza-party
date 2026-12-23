@@ -21,6 +21,7 @@ import { launch, transition } from './assets.js'
 import { audio, jingle, note } from './audio.js'
 import { burst, updateParticles } from './physics.js'
 import { enterSuite } from './boss.js'
+import { openBosses } from './battle.js'
 import { shadow, box, grad, label, oval } from './drawing.js'
 // Levels and the results screen. Each room is its own level with a finish line.
 // Crossing it stops the clock, plays a short celebration and shows the results.
@@ -64,6 +65,10 @@ function enterLevel(i) {
   state('play')
 }
 function restartLevel() {
+  if (world.boss?.battle) {
+    openBosses()
+    return
+  }
   // The boss has its own retry, so a restart from there begins a new run.
   if (world.boss) {
     launch(start)

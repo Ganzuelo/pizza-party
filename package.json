@@ -8,7 +8,7 @@
     "dev": "npm run assets && vite",
     "build": "npm run assets && tsc --noEmit && vite build && node scripts/offline.mjs",
     "preview": "vite preview",
-    "test": "node tests/leaderboard.mjs && node tests/poses.mjs && node tests/game.mjs && node tests/characters.mjs",
+    "test": "node tests/leaderboard.mjs && node tests/poses.mjs && node tests/game.mjs && node tests/battle.mjs && node tests/characters.mjs",
     "benchmark": "node tests/benchmark.mjs",
     "db:setup": "node --env-file-if-exists=.env.local scripts/setup-board.mjs"
   },

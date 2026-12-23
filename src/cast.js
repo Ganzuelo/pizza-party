@@ -1,11 +1,11 @@
 import { $, characters, world, storage, profiles, roster, c, art, W, H, less, sin } from './context.js'
-import { decode, waitForArt, launch } from './assets.js'
+import { decode, waitForArt } from './assets.js'
 import { layer } from './drawing.js'
 import { audio } from './audio.js'
 import { state } from './session.js'
 const portraits = {}
 function makeRoster() {
-  const list = $('.cast')
+  const list = $('#cast .cast')
   for (const [id, h] of Object.entries(characters.heroes)) {
     const b = document.createElement('button')
     b.id = id
@@ -67,7 +67,7 @@ function chooseCast(next) {
 function pickCast(id) {
   if (world.mode !== 'select' || world.loading) return
   choosePlayer(id)
-  launch(world.pending)
+  world.pending()
 }
 function choosePlayer(id) {
   if (!roster.includes(id)) return
