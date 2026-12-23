@@ -6,13 +6,14 @@ const dir = 'public/art'
 await mkdir(dir, { recursive: true })
 const files = Object.create(null)
 const sources = new Map()
-async function image(key, source, height, rect) {
+async function image(key, source, height, rect, animated = false) {
   if (!/^[a-zA-Z][a-zA-Z0-9_-]*$/.test(key) || !/^[a-zA-Z][a-zA-Z0-9_-]*$/.test(source))
     throw Error('Expected a simple PNG name for ' + key)
   if (files[key]) throw Error('Duplicate asset ID ' + key)
   if (rect && rect.length !== 4) throw Error('Expected left, top, width and height for ' + key)
-  if (!sources.has(source)) sources.set(source, await readFile('assets/' + source + '.png'))
-  const data = sources.get(source)
+  const filename = source + (animated ? '.gif' : '.png')
+  if (!sources.has(filename)) sources.set(filename, await readFile('assets/' + filename))
+  const data = sources.get(filename)
   const hash = createHash('sha256')
     .update(data)
     .update(JSON.stringify([height, rect, 90]))
@@ -29,7 +30,7 @@ async function image(key, source, height, rect) {
     )
   )
     return
-  let pipeline = sharp(data)
+  let pipeline = sharp(data, { animated })
   if (rect) {
     const [left, top, width, height] = rect
     pipeline = pipeline.extract({ left, top, width, height })
@@ -52,7 +53,7 @@ for (const [id, h] of Object.entries(heroes)) {
 }
 for (const [id, v] of Object.entries(villains)) {
   if (
-    !['patrol', 'copy', 'grow', 'swoop'].includes(v.movement) ||
+    !['patrol', 'copy', 'grow', 'swoop', 'stationary'].includes(v.movement) ||
     !v.lines?.length ||
     !v.height ||
     typeof v.stomp !== 'boolean' ||
@@ -63,6 +64,8 @@ for (const [id, v] of Object.entries(villains)) {
 for (const name of new Set(['suite', ...Object.values(heroes).map((h) => h.title)]))
   await image(name, name, 900)
 for (const [id, v] of Object.entries(villains)) {
+  if (v.galleryAnimation)
+    await image(id + '-animation', v.galleryAnimation.source, null, null, true)
   if (!v.frames) {
     await image(id, v.source, 384)
     continue

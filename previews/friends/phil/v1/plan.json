@@ -1,0 +1,72 @@
+{
+  "id": "phil",
+  "name": "Phil Phishman",
+  "role": "villain",
+  "description": "An upright, speckled rainbow trout with a too-friendly smile. He wears a pale blue office shirt, dark red tie, blue Herd lanyard, charcoal slacks and black office shoes. A tan canvas mailbag full of letters hangs from one shoulder.",
+  "model": {
+    "pose": "idle",
+    "file": "phil.png",
+    "status": "approved by Josh",
+    "generator": "built-in ImageGen",
+    "canvas": {
+      "width": 1254,
+      "height": 1254
+    },
+    "visibleBounds": {
+      "left": 180,
+      "top": 152,
+      "width": 948,
+      "height": 1020,
+      "minimumAlpha": 8
+    },
+    "references": [
+      "assets/villains.png"
+    ],
+    "prompt": "Create one full-body idle sprite of Phil Phishman, an upright anthropomorphic rainbow trout and a mailroom villain in Pizza Party. Reference image 1 is the Pizza Party villain lineup for style only. Match its chunky stylized 3D platformer proportions, sculpted surfaces, simple shapes, expressive brows and eyes, soft warm light from upper left and cool edge light. At small size Phil should read as a trout, with a broad fish snout, olive-green crown, silvery belly and cheeks, a muted rose stripe, a few clear dark freckles on the head and fins, and a small forked tail visible behind him on the right.\n\nPut him in a pale blue short-sleeved office shirt, a slim dark red tie, charcoal slacks and black office shoes. A blue Herd lanyard with a small white ID badge and a simple horned logo hangs visibly on his chest. A tan canvas mailbag loaded with a few white letters hangs at the visible hip from one shoulder. The near fin rests on the top of the bag, the far fin hangs relaxed and empty. Give him a sly, too-friendly salesman smile and eyes looking left.\n\nShow him standing with both shoes planted, in a left-facing three-quarter view, with his snout clearly pointing to the left and the face still readable. Keep the head, smile and bag shapes clear at typical platformer sprite size. Center a single character on a square canvas. Leave generous clear margins around the entire silhouette, including every fin and shoe. Use genuine alpha transparency with no background, cast shadow, ground plane, captions, extra poses or detached props.",
+    "sha256": "07165948c69360c495825c9816f13839c165d6fdd6481f8e180c826c460ec792"
+  },
+  "sheets": [
+    {
+      "file": "phil-poses.png",
+      "references": [
+        "previews/friends/phil/v1/phil.png",
+        "assets/officeStomp.png"
+      ],
+      "layout": {
+        "top left": "wind-up",
+        "top right": "throw",
+        "bottom left": "stomped",
+        "bottom right": "flat"
+      },
+      "prompt": "Create a single square 2 × 2 animation atlas for the Pizza Party villain Phil Phishman. Exactly four full-body sprites, one per equal quadrant. Genuine RGBA alpha transparency. Reference 1 is the exact approved idle sprite and the authority for identity, wardrobe, anatomy, colors, left-facing three-quarter view, and rendering. Reference 2 is a reference for how a platformer stomp compresses a character at two distinct stages. Ignore all of reference 2's characters, lighting, background and arrangement.\n\nKeep Phil's olive-green speckled trout head, rose cheek stripe, silver chin, forked tail, pale blue short-sleeve shirt, slim red tie, blue horn-logo Herd badge, charcoal slacks, black shoes and tan over-the-shoulder mailbag with letters. Keep the bag slung over the same shoulder at the same hip in every pose. Match the approved head and body scale across the top row and use the same undeformed scale for the bottom row. Use the same camera, light, eye shape, fins and chunky sculpted 3D rendering in each frame.\n\nTop left, WIND-UP: standing and facing left. Lean slightly back. Clearly draw the near throwing fin back to screen right, elbow bent, holding ONE bright white envelope with a red wax seal and a little silver fishhook, visible behind the right shoulder. Show clear negative space between that arm and the body so players can see the attack coming. The far fin steadies the bag.\nTop right, THROW: face left, lean into the follow-through, and extend the SAME near fin straight toward screen left, well past the snout, with an open empty hand. The far fin steadies the bag and both shoes stay visible. The thrown letter is entirely absent from this cell, while the remaining mail stays tucked in the bag.\nBottom left, STOMPED: a startled squash at roughly 60 percent of the upright height. Wide eyes and dropped jaw, knees bent deeply, shoes planted wide, and fins splayed. The face is still recognizable and the bag is still attached. \nBottom right, FLAT: compress the whole character into a very low, mostly horizontal shape, roughly 25 percent of standing height. Eyes pinched shut. The head, tail, shirt, lanyard, shoes and collapsed mailbag still form one readable, connected silhouette.\n\nKeep each silhouette centered horizontally and comfortably inside its own cell. Ground-align the two standing frames near the bottom of their cells at the same local baseline. Ground-align the stomp and flat frames there too, leaving empty room above them. Leave a wide transparent cross gutter between cells and clear margins around each prop, fin and shoe. No grid lines, captions, stray letters, motion lines, shadows on the floor, background, or scenery.",
+      "revision": {
+        "references": [
+          "Approved phil.png",
+          "First generated pose atlas",
+          "Final phil-letter.png"
+        ],
+        "prompt": "Edit image 2, the four-pose sprite atlas. Image 1 is Phil's approved idle and the exact identity reference. Image 3 is the envelope projectile prop. Preserve image 2's square 2 × 2 layout, transparent background, scale of Phil, baselines, bottom-left stomped frame, and bottom-right flat frame. Keep all four complete silhouettes inside their own quadrants, separated by clear gutters. Apply only these two top-row changes.\n\nTop left (wind-up): preserve the full-body posture, face, and gesture. Replace the small raised envelope with a miniature of image 3, with a plain red wax seal and the separate curved metal hook emerging through the envelope's lower right corner. The throwing fin is visibly connected to the sleeve next to the shoulder strap, on the screen-right side of his chest. The other fin stays low by his belt on screen left.\nTop right (throw follow-through): correct the arms so the SAME strap-side fin he raised in the top-left panel does the throw. It starts visibly at the shoulder next to the bag strap on screen right, then reaches all the way across his own chest in front of the tie toward screen LEFT, extending well past his snout. Its opened fingers are empty. Keep the other fin down near his belt on the screen-left side of the body, partially visible beneath the throwing arm if needed. A clear strap-side shoulder to left-reaching arm silhouette is the priority, with no fin resting on top of the bag. Keep his left-facing expression, body lean, shoes, and mailbag, including the stock letters tucked in the bag.\n\nReturn exactly one square atlas with genuine alpha transparency, without background, floor, shadow, panels, text, motion lines, or a detached projectile."
+      }
+    },
+    {
+      "file": "phil-letter.png",
+      "references": [
+        "previews/friends/phil/v1/phil.png"
+      ],
+      "poses": [
+        "letter"
+      ],
+      "prompt": "Create one standalone flying-envelope projectile sprite for the 2D office platformer Pizza Party. Reference 1 is Phil Phishman's approved character sprite, used only for its chunky sculpted 3D rendering and warm/cool edge lighting. The artwork contains only a closed bright white paper envelope with a triangular flap and one large rich red pressed wax seal. A short, thick, dark gunmetal fishhook visibly pierces the paper near the lower right, with a readable open J curve and a small barb, overlapping the envelope enough to read as one tight object. No line or string.\n\nShow the sealed face in a near-frontal three-quarter view with a slight diagonal tilt: the left edge leads and rides a little higher, so it reads as flying left. Keep the rectangular envelope broad and its paper folds simple. Use a slim dark gray bevel around the white paper for contrast on pale backgrounds, bright ivory light on the face for contrast on dark backgrounds, and a simple silver edge on the hook. White paper and red seal should be readable at about 32 pixels wide. Fill most of the canvas with the one object, centered, with a clear margin all around including the hook tip. Genuine transparent RGBA background. No character, scenery, trailing effects, shadow on the ground, text, stamp, border, or extra objects."
+    }
+  ],
+  "cropMap": "crops.json",
+  "proof": "phil-proof.png",
+  "animation": {
+    "file": "phil-throw.gif",
+    "framesPerSecond": 25,
+    "durationMs": 2600,
+    "windUpStartMs": 440,
+    "letterReleaseMs": 960,
+    "idleRecoveryMs": 1280
+  }
+}

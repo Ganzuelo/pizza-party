@@ -10,7 +10,7 @@ await run(async (page) => {
     pathToFileURL(resolve('dist/Pizza-Party-Characters.html')).href,
   )
   for (const p of [gallery, mobile]) {
-    const counts = { max: 20, anita: 20, manager: 3, scope: 3, turtle: 7, bull: 7, gull: 17, ceo: 4 }
+    const counts = { max: 20, anita: 20, manager: 3, scope: 3, turtle: 7, bull: 7, gull: 17, phil: 7, ceo: 4 }
     assert.equal(await p.locator('#roster button').count(), Object.keys(counts).length)
     for (const [id, count] of Object.entries(counts)) {
       const card = p.locator('[data-id="' + id + '"]')
@@ -32,10 +32,22 @@ await run(async (page) => {
         }
       }
       if (id === 'max' || id === 'anita') await p.waitForSelector('#poses canvas[height="384"]')
+      if (id === 'phil') {
+        assert.equal(await p.textContent('#name'), 'Phil Phishman')
+        assert.deepEqual(await p.locator('#poses button').allTextContents(),
+          ['Idle', 'Wind-up', 'Throw', 'Stomped', 'Flattened', 'Flying envelope', 'Throw animation'])
+      }
       assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
       await p.click('#poses button:first-child')
       await p.keyboard.press('ArrowLeft')
       assert.equal(await p.textContent('#number'), count + ' / ' + count)
+      if (id === 'phil') {
+        const animation = await p.locator('#preview img').evaluate(async (img) => {
+          await img.decode()
+          return [img.naturalWidth, img.naturalHeight, img.src !== document.querySelector('#poses button:last-child img').src]
+        })
+        assert.deepEqual(animation, [560, 246, true])
+      }
       await p.click('#next')
       assert.equal(await p.textContent('#number'), '1 / ' + count)
       await p.keyboard.press('Escape')

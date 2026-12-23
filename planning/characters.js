@@ -31,6 +31,7 @@ for (const [id, hero] of Object.entries(characters.heroes)) {
   })
 }
 const villainLabels = {
+  'wind-up': 'Wind-up', letter: 'Flying envelope',
   shuffle: 'Shuffle', sneak: 'Sneak', stand: 'Stand', windup: 'Windup',
   extended: 'Charge 1', passing: 'Charge 2', skid: 'Skid', impact: 'Stomped', flat: 'Flattened',
   wingsUp: 'Wings up', glide: 'Glide', wingsDown: 'Wings down', recovery: 'Recovery',
@@ -54,6 +55,13 @@ for (const [id, villain] of Object.entries(characters.villains)) {
       { label: 'Flattened', image: 'squash' + (2 * villain.squash + 1) },
     )
   }
+  if (villain.galleryAnimation) {
+    const { label, thumbnail, durationMs } = villain.galleryAnimation
+    poses.push({
+      label, image: id + '-animation', durationMs,
+      thumbnail: thumbnail === villain.portrait ? id : id + '-' + thumbnail,
+    })
+  }
   cast.push({ id, name, role: 'Villain', portrait: id, poses })
 }
 // The executive suite loads the boss separately from the roaming villains.
@@ -69,8 +77,8 @@ function picture(key) {
   return img
 }
 
-function poseImage({ image, lids }) {
-  const img = picture(image)
+function poseImage({ image, lids, thumbnail }, inGrid = false) {
+  const img = picture(inGrid && thumbnail ? thumbnail : image)
   if (!lids) return img
   // Match the selection blink in src/cast.js, in the portrait's original crop coordinates.
   const [x, y, height, row] = lids
@@ -98,7 +106,7 @@ function select(member) {
   byId('poses').replaceChildren(...member.poses.map((pose, i) => {
     const button = document.createElement('button')
     const frame = document.createElement('span')
-    frame.append(poseImage(pose))
+    frame.append(poseImage(pose, true))
     button.append(frame, pose.label.replace(' · ', '\n· '))
     button.onclick = () => openViewer(i)
     return button
@@ -131,9 +139,17 @@ function show(i) {
   byId('number').textContent = (index + 1) + ' / ' + count
 }
 
+function queueNext() {
+  timer = setTimeout(() => {
+    show(index + 1)
+    queueNext()
+  }, current.poses[index].durationMs ?? 1000)
+}
+
 function play(enabled) {
-  clearInterval(timer)
-  timer = enabled ? setInterval(() => show(index + 1), 1000) : null
+  clearTimeout(timer)
+  timer = null
+  if (enabled) queueNext()
   byId('toggle').textContent = enabled ? 'Pause' : 'Play poses'
 }
 

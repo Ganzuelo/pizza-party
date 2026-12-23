@@ -170,6 +170,29 @@
         "flight": {"loop":true,"frameMs":100,"anchor":"shoulder","poses":["wingsUp","glide","wingsDown","recovery"],"anchorPixels":{"wingsUp":[284,350],"glide":[397,188],"wingsDown":[341,184],"recovery":[370,187],"dazed":[393,205]}},
         "flightEmpty": {"loop":true,"frameMs":100,"anchor":"shoulder","poses":["wingsUpEmpty","glideEmpty","wingsDownEmpty","recoveryEmpty"],"anchorPixels":{"wingsUpEmpty":[284,350],"glideEmpty":[397,188],"wingsDownEmpty":[341,184],"recoveryEmpty":[370,187]},"pickupOffsetFromShoulderPx":[-210,-10],"onPickup":"flight"}
       }
+    },
+    "phil": {
+      "name": "Phil Phishman",
+      "height": 190,
+      "stomp": true,
+      "hop": 0,
+      "lines": ["Quick signature?"],
+      "movement": "stationary",
+      "portrait": "idle",
+      "frames": {
+        "idle": ["phil", 176, 148, 956, 1028],
+        "wind-up": ["philPoses", 84, 73, 489, 542],
+        "throw": ["philPoses", 598, 83, 599, 534],
+        "impact": ["philPoses", 59, 778, 499, 413],
+        "flat": ["philPoses", 638, 986, 566, 204],
+        "letter": ["philLetter", 87, 79, 1329, 861]
+      },
+      "galleryAnimation": {
+        "source": "philThrow",
+        "thumbnail": "throw",
+        "label": "Throw animation",
+        "durationMs": 2600
+      }
     }
   }
 }
