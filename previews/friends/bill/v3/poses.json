@@ -1,0 +1,83 @@
+{
+  "approved": "tornado-01.png",
+  "units": "pixels from top left, anchors relative to each cell",
+  "poses": {
+    "spin1": {
+      "sheet": "spin.png",
+      "x": 0,
+      "y": 0,
+      "width": 672,
+      "height": 672,
+      "anchor": [
+        336,
+        640
+      ]
+    },
+    "spin2": {
+      "sheet": "spin.png",
+      "x": 672,
+      "y": 0,
+      "width": 672,
+      "height": 672,
+      "anchor": [
+        336,
+        640
+      ]
+    },
+    "spin3": {
+      "sheet": "spin.png",
+      "x": 0,
+      "y": 672,
+      "width": 672,
+      "height": 672,
+      "anchor": [
+        336,
+        640
+      ]
+    },
+    "spin4": {
+      "sheet": "spin.png",
+      "x": 672,
+      "y": 672,
+      "width": 672,
+      "height": 672,
+      "anchor": [
+        336,
+        640
+      ]
+    },
+    "point": {
+      "sheet": "chair.png",
+      "x": 0,
+      "y": 0,
+      "width": 672,
+      "height": 672,
+      "anchor": [
+        336,
+        640
+      ]
+    },
+    "dizzyLeft": {
+      "sheet": "chair.png",
+      "x": 672,
+      "y": 0,
+      "width": 672,
+      "height": 672,
+      "anchor": [
+        336,
+        640
+      ]
+    },
+    "dizzyRight": {
+      "sheet": "chair.png",
+      "x": 0,
+      "y": 672,
+      "width": 672,
+      "height": 672,
+      "anchor": [
+        336,
+        640
+      ]
+    }
+  }
+}
