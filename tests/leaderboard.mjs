@@ -3,7 +3,7 @@ import { PGlite } from '@electric-sql/pglite'
 import { readFile } from 'node:fs/promises'
 import { Readable } from 'node:stream'
 import { leaderboard } from '../server/board.js'
-import campaign from '../src/campaign.json' with { type: 'json' }
+import { fullGame } from '../src/boards.js'
 
 const db = new PGlite()
 await db.exec(await readFile('server/schema.sql', 'utf8'))
@@ -19,7 +19,7 @@ async function request(body, difficulty = 'normal', expected = 200, route) {
   assert.equal(res.statusCode, expected)
   return data
 }
-const run = { campaignId: campaign.map(r => r.id).join('-'), name: 'Josh', ms: 87001, slices: 21, id: crypto.randomUUID() }
+const run = { campaignId: fullGame, name: 'Josh', ms: 87001, slices: 21, id: crypto.randomUUID() }
 await request(null, 'invalid', 400)
 for (const invalid of [{name:'<b>'}, {ms:0}, {slices:97}, {campaignId:'old'}, {id:'bad'}])
   await request({...run, ...invalid}, 'normal', 400)

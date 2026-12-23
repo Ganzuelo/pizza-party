@@ -22,9 +22,9 @@ function decode(key) {
   cache.set(key, promise)
   return promise
 }
-// A room is a level index or a boss ID. Bill's suite follows the last level.
+// A room is a level index or a boss ID. Sly follows the last level, then Bill.
 function roomKeys(i) {
-  const boss = bosses.find((b) => b.id === (i === rooms.length ? 'bill' : i))
+  const boss = bosses.find((b) => b.id === (i === rooms.length ? 'sly' : i))
   if (boss) return boss.art
   const { theme } = rooms[i]
   const props = { office: ['book0', 'book1'], meeting: ['chair', 'laptop'], kitchen: ['box', 'pot'] }
@@ -58,6 +58,16 @@ function manageRoom() {
         delete art[key]
       }
     if (!needed.has('officeWall')) delete art.backMirror
+  }
+  if (
+    world.boss?.id === 'sly' &&
+    !world.boss.battle &&
+    !preloaded
+  ) {
+    preloaded = true
+    Promise.all(roomKeys('bill').map(decode)).catch(() => {
+      /* Retry on entry. */
+    })
   }
   if (
     !world.boss &&

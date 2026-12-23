@@ -10,7 +10,7 @@ await run(async (page) => {
     pathToFileURL(resolve('dist/Pizza-Party-Characters.html')).href,
   )
   for (const p of [gallery, mobile]) {
-    const counts = { max: 16, anita: 16, manager: 3, scope: 3, turtle: 7, bull: 7, gull: 15, ceo: 4 }
+    const counts = { max: 16, anita: 16, manager: 3, scope: 3, turtle: 7, bull: 7, gull: 17, ceo: 4 }
     assert.equal(await p.locator('#roster button').count(), Object.keys(counts).length)
     for (const [id, count] of Object.entries(counts)) {
       const card = p.locator('[data-id="' + id + '"]')
@@ -26,11 +26,12 @@ await run(async (page) => {
         const labels = await p.locator('#poses button').allTextContents()
         assert.ok(labels.includes('Stomped') && labels.includes('Flattened'))
         if (id === 'gull') {
+          assert.ok(labels.includes('Dazed') && labels.includes('Seated'))
           assert.equal(labels.filter(l => l.endsWith('· Empty')).length, 4)
           assert.equal(labels.filter(l => l.endsWith('· Pizza')).length, 4)
         }
       }
-      if (count === 16) await p.waitForSelector('#poses canvas[height="384"]')
+      if (id === 'max' || id === 'anita') await p.waitForSelector('#poses canvas[height="384"]')
       assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
       await p.click('#poses button:first-child')
       await p.keyboard.press('ArrowLeft')

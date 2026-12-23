@@ -146,6 +146,8 @@
         "glide": ["gullFlight", 728, 162, 795, 348],
         "wingsDown": ["gullFlight", 42, 534, 629, 490],
         "recovery": ["gullFlight", 759, 533, 715, 345],
+        "dazed": ["gullDazed", 0, 0, 700, 370],
+        "seated": ["gullSeated", 0, 0, 731, 570],
         "wingsUpEmpty": ["gullFlightEmpty", 96, 0, 585, 510],
         "glideEmpty": ["gullFlightEmpty", 728, 162, 795, 348],
         "wingsDownEmpty": ["gullFlightEmpty", 42, 534, 629, 490],
@@ -156,7 +158,7 @@
         "anchor": "bottom center",
         "walk": {"loop":true,"groundInsetPx":4,"frameMs":150,"poses":["walk1","walk2","walk3","walk4"]},
         "stomp": {"loop":false,"groundInsetPx":6,"poses":["impact","flat"],"durationMs":[150,550]},
-        "flight": {"loop":true,"frameMs":100,"anchor":"shoulder","poses":["wingsUp","glide","wingsDown","recovery"],"anchorPixels":{"wingsUp":[284,350],"glide":[397,188],"wingsDown":[341,184],"recovery":[370,187]}},
+        "flight": {"loop":true,"frameMs":100,"anchor":"shoulder","poses":["wingsUp","glide","wingsDown","recovery"],"anchorPixels":{"wingsUp":[284,350],"glide":[397,188],"wingsDown":[341,184],"recovery":[370,187],"dazed":[393,205]}},
         "flightEmpty": {"loop":true,"frameMs":100,"anchor":"shoulder","poses":["wingsUpEmpty","glideEmpty","wingsDownEmpty","recoveryEmpty"],"anchorPixels":{"wingsUpEmpty":[284,350],"glideEmpty":[397,188],"wingsDownEmpty":[341,184],"recoveryEmpty":[370,187]},"pickupOffsetFromShoulderPx":[-210,-10],"onPickup":"flight"}
       }
     }

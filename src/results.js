@@ -20,7 +20,7 @@ import { fxReset, fxTick } from './effects.js'
 import { launch, transition } from './assets.js'
 import { audio, jingle, note } from './audio.js'
 import { burst, updateParticles } from './physics.js'
-import { enterSuite } from './boss.js'
+import { enterBoss } from './boss.js'
 import { openBosses } from './battle.js'
 import { shadow, box, grad, label, oval } from './drawing.js'
 // Levels and the results screen. Each room is its own level with a finish line.
@@ -127,7 +127,7 @@ function finishLevel() {
 }
 function openResults() {
   const r = world.clear,
-    next = hasNext(world.level) ? rooms[world.level + 1].name : 'Executive Suite'
+    next = hasNext(world.level) ? rooms[world.level + 1].name : 'Sly Deck'
   const rating = ratings.find(([v]) => !r.of || r.got / r.of >= v)
   r.open = true
   $('#clearTitle').textContent = 'Level ' + (world.level + 1) + ' complete!'
@@ -189,7 +189,7 @@ function leaveLevel() {
   else {
     world.clear = null
     state('play')
-    enterSuite(false)
+    enterBoss('sly', false)
   }
   if (!less)
     world.wipe = { age: 0, closing: false, x: world.hero.x - world.camera, y: world.hero.y - 110 }

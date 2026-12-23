@@ -6,6 +6,7 @@ import { Readable } from 'node:stream'
 import { pathToFileURL } from 'node:url'
 import { leaderboard } from '../server/board.js'
 import bosses from '../src/bosses.json' with { type: 'json' }
+import { fullGame } from '../src/boards.js'
 import { run } from './browser.mjs'
 
 // Answer the game's requests with the real API on a private database, so tests never reach Neon.
@@ -64,7 +65,10 @@ await run(async (page) => {
   await useBoard(p)
   const best = () => p.evaluate(() =>
     Object.fromEntries(Object.entries(localStorage).filter(([key]) => key.startsWith('meets-v1-next-'))))
-  await p.evaluate(() => localStorage.setItem('meets-v1-next-v1-hard-campaign-office-meeting-kitchen', 99))
+  await p.evaluate(
+    (route) => localStorage.setItem('meets-v1-next-v1-hard-campaign-' + route, 99),
+    fullGame,
+  )
   const records = await best()
 
   await p.tap('#battle')
@@ -112,7 +116,7 @@ await run(async (page) => {
   await p.waitForSelector('#shareRun')
   assert.equal(await p.inputValue('#route'), 'boss-bill')
   // The win can only be posted to its own boss and difficulty.
-  for (const [menu, other, own] of [['#division', 'easy', 'hard'], ['#route', 'office-meeting-kitchen', 'boss-bill']]) {
+  for (const [menu, other, own] of [['#division', 'easy', 'hard'], ['#route', fullGame, 'boss-bill']]) {
     await p.selectOption(menu, other)
     assert.equal(await p.isVisible('#shareRun'), false)
     await p.selectOption(menu, own)
@@ -128,7 +132,7 @@ await run(async (page) => {
   assert.deepEqual(await saved(), [
     { route: 'boss-bill', difficulty: 'hard', nickname: 'Boss Tester', slices: 0, ms: win.ms },
   ])
-  await p.selectOption('#route', 'office-meeting-kitchen')
+  await p.selectOption('#route', fullGame)
   await p.waitForFunction(() => document.querySelector('#boardStatus').textContent.startsWith('No times yet'))
   await p.tap('#boardClose')
   assert.deepEqual(await best(), records)

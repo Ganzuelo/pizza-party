@@ -1,5 +1,25 @@
 [
   {
+    "id": "sly",
+    "name": "Sly Deck",
+    "title": "Product Leader",
+    "victory": "Roadmap Cleared",
+    "portrait": "gull",
+    "art": [
+      "kitchenWall",
+      "kitchenDesk",
+      "gull-wingsUp",
+      "gull-glide",
+      "gull-wingsDown",
+      "gull-recovery",
+      "gull-dazed",
+      "gull-seated",
+      "gull-impact",
+      "gull-flat",
+      "pizza"
+    ]
+  },
+  {
     "id": "bill",
     "name": "Bill Yonaire",
     "title": "Founder & CEO",

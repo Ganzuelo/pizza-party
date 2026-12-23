@@ -51,13 +51,34 @@ await run(async (page) => {
       if (last.failed) return last
       replay(plan.path)
       const goals = solverGoals().length
-      for (let i = 0; i < 7200 && w.mode === 'play'; i++) {
+      let sawSly = false
+      let sawBill = false
+      for (let i = 0; i < 24000 && w.mode === 'play'; i++) {
+        if (w.loading) {
+          await new Promise((r) => setTimeout(r, 10))
+          continue
+        }
         keys.clear()
-        if (w.boss.stage === 'open') {
-          const d = w.boss.x - w.hero.x
-          if (Math.abs(d) > 45) keys.add(d > 0 ? 'right' : 'left')
-          if (Math.abs(d) < 310 && w.hero.on) press('jump')
-          keys.add('jump')
+        if (w.boss?.id === 'sly') {
+          sawSly = true
+          if (w.boss.stage === 'warning' || w.boss.stage === 'dive') {
+            const safe = w.boss.targetX > 800 ? w.boss.targetX - 280 : w.boss.targetX + 280
+            const d = safe - w.hero.x
+            if (Math.abs(d) > 30) keys.add(d > 0 ? 'right' : 'left')
+          } else if (w.boss.stage === 'open') {
+            const d = w.boss.x - w.hero.x
+            if (Math.abs(d) > 25) keys.add(d > 0 ? 'right' : 'left')
+            if (Math.abs(d) < 220 && w.hero.on) press('jump')
+            if (w.hero.y > w.boss.y - 115) keys.add('jump')
+          }
+        } else if (w.boss?.id === 'bill') {
+          sawBill = true
+          if (w.boss.stage === 'open') {
+            const d = w.boss.x - w.hero.x
+            if (Math.abs(d) > 45) keys.add(d > 0 ? 'right' : 'left')
+            if (Math.abs(d) < 310 && w.hero.on) press('jump')
+            keys.add('jump')
+          }
         }
         tick(step)
       }
@@ -68,10 +89,14 @@ await run(async (page) => {
         time: w.t,
         slices: w.slices,
         rooms: rooms.length,
+        sawSly,
+        sawBill,
       }
     }, difficulty)
     console.log(difficulty, result)
     assert.equal(result.mode, 'won')
+    assert.equal(result.sawSly, true)
+    assert.equal(result.sawBill, true)
     assert.equal(await p.textContent('#title'), 'Quarter Ended')
     assert.ok(result.time < 120)
     assert.equal(result.goals, result.reached)

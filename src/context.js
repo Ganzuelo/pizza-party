@@ -1,6 +1,7 @@
 import characters from './characters.json'
 import profiles from './difficulty.json'
 import { createRooms } from './route.js'
+import { fullGame } from './boards.js'
 const $ = (s) => document.querySelector(s),
   game = $('main'),
   screenEl = $('canvas'),
@@ -59,7 +60,7 @@ const world = {
 }
 function recordKey(id = 'campaign') {
   // A different route deserves its own full-run record. Preserve individual room times.
-  const key = id === 'campaign' ? 'campaign-' + rooms.map((room) => room.id).join('-') : id
+  const key = id === 'campaign' ? 'campaign-' + fullGame : id
   return 'next-v1-' + world.difficulty + '-' + key
 }
 const roster = Object.keys(characters.heroes)

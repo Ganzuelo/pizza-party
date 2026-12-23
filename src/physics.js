@@ -19,7 +19,7 @@ import { note, music, jingle } from './audio.js'
 import { state, respawn, tell } from './session.js'
 import { fxStomp, fxTick } from './effects.js'
 import { signedOff, updateButtons } from './levels.js'
-import { bossStep } from './boss.js'
+import { bossStep, bossBounds } from './boss.js'
 import { wipeTick, finishLevel } from './results.js'
 import { moveEnemies, species, contact } from './enemies.js'
 import { updateMotion } from './animation.ts'
@@ -224,7 +224,7 @@ function simulate(dt) {
   }
   let old = h.y
   h.x = world.boss
-    ? clamp(h.x + h.vx * dt, 68, 1110)
+    ? clamp(h.x + h.vx * dt, ...bossBounds())
     : clamp(
         h.x + h.vx * dt,
         rooms[world.level].start + 68,

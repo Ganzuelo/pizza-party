@@ -21,7 +21,7 @@ import { resultsReset } from './results.js'
 import { buildLevel } from './levels.js'
 import { choosePlayer } from './cast.js'
 import { audio, jingle } from './audio.js'
-import { enterSuite } from './boss.js'
+import { enterBoss, bossScreen } from './boss.js'
 import { showBosses, startBattle } from './battle.js'
 import { launch } from './assets.js'
 function setup() {
@@ -141,24 +141,20 @@ function state(next) {
           : []),
       ]
   if (world.boss) {
+    const info = bossScreen()
     if (pause) {
-      $('#title').textContent = 'Sprint review'
-      $('#line').textContent = 'Jump between the green posts to fire a slice.'
-      stats = [
-        ['CEO hits', world.boss.hits + ' / 3'],
-        ['Red tickets', 'Jump over them'],
-        ['Red columns', 'Move out of the way'],
-        ['Resume', 'P or Escape'],
-      ]
+      $('#title').textContent = info.pauseTitle
+      $('#line').textContent = info.pauseLine
+      stats = info.pauseStats
     } else {
-      if (lost) $('#line').textContent = 'The deadline stays. The goalposts move.'
+      if (lost) $('#line').textContent = info.lostLine
       // Match the leaderboard, which ranks boss wins to the millisecond.
       if (world.boss.battle)
         stats = [
           ['Time', world.t.toFixed(3) + ' s'],
-          ['CEO hits', world.boss.hits + ' / 3'],
+          [info.hitLabel, world.boss.hits + ' / 3'],
         ]
-      else stats.splice(2, 1, ['CEO hits', world.boss.hits + ' / 3'])
+      else stats.splice(2, 1, [info.hitLabel, world.boss.hits + ' / 3'])
     }
   }
   $('#details').innerHTML = stats
@@ -189,7 +185,7 @@ function resume() {
   if (world.mode !== 'paused' && world.boss?.battle) startBattle(world.boss.id)
   else if (world.mode === 'lost' && world.boss) {
     state('play')
-    enterSuite(false)
+    enterBoss(world.boss.id, false)
   } else if (world.mode === 'lost' && world.checkpoint) {
     respawn(world.checkpoint)
     world.hero.hp = 3

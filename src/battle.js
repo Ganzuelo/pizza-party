@@ -3,11 +3,10 @@ import { $, world, characters, art, c, W, H } from './context.js'
 import { audio } from './audio.js'
 import { decode, launch, showMenu } from './assets.js'
 import { bossRoute } from './boards.js'
-import { enterSuite } from './boss.js'
+import { enterBoss } from './boss.js'
 import { hosted, showBoard } from './leaderboard.js'
 import { setup, state } from './session.js'
-// Battle Mode lists every boss in bosses.json. Each one needs an entry here to start its fight.
-const fights = { bill: enterSuite }
+// Battle Mode lists every boss in bosses.json.
 const cards = new Map()
 let last = bosses[0].id
 
@@ -76,7 +75,7 @@ function startBattle(id) {
   audio()
   setup()
   state('play')
-  fights[id](true)
+  enterBoss(id, true)
 }
 function drawBosses() {
   c.drawImage(art.title, 0, 0, W, H)

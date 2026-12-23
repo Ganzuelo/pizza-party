@@ -4,6 +4,8 @@ import { tick, moveRoomProps } from '../src/physics.js'
 import { press } from '../src/input.js'
 import { respawn, start } from '../src/session.js'
 import { render } from '../src/render.js'
+import { enterBoss } from '../src/boss.js'
+import { startBattle } from '../src/battle.js'
 
 export const testGame = {
   world,
@@ -23,4 +25,6 @@ export const testGame = {
   respawn,
   start,
   render,
+  enterBoss,
+  startBattle,
 }

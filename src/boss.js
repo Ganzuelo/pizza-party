@@ -11,11 +11,24 @@ import {
   c,
   art,
   sin,
+  W,
+  H,
 } from './context.js'
 import { jingle, note } from './audio.js'
 import { state } from './session.js'
 import { burst, hurt } from './physics.js'
 import { box, grad, shadow, oval, sprite, label, pill } from './drawing.js'
+import {
+  enterSly,
+  slyBeat,
+  slyStep,
+  slyTip,
+  drawSlyBg,
+  drawSlyBehind,
+  drawSlyOver,
+  drawSlyHud,
+  slyScreen,
+} from './sly.js'
 // The executive suite is a fixed screen. It uses the level's normal player
 // physics, input, fixed timestep, pause state, particles and audio mixer.
 
@@ -92,7 +105,7 @@ function enterSuite(battle) {
   $('#status').textContent =
     'CEO fight. Jump through the green sprint goal three times. Dodge the red tickets.'
 }
-function bossBeat(delay) {
+function billBeat(delay) {
   const b = world.beat % 8
   const root = [110, 87.31, 130.81, 98][Math.floor(world.beat / 8) % 4]
   if (b % 2 === 0) {
@@ -146,7 +159,7 @@ function sendTicket() {
   note(480, 0.15, 0.11, 0, 'triangle', 331)
   note(480, 0.15, 0.11, 0.17, 'triangle', 331)
 }
-function bossStep(dt) {
+function billStep(dt) {
   const b = world.boss
   b.age += dt
   if (b.stage === 'defeat') {
@@ -232,7 +245,7 @@ function bossStep(dt) {
   }
   b.shots = b.shots.filter((s) => !s.spent && s.x > -100 && s.y < 795)
 }
-function bossTip() {
+function billTip() {
   const b = world.boss
   if (b.stage === 'defeat') return 'CEO defeated! Sprint closed.'
   if (b.stage === 'throw') return 'Special delivery!'
@@ -356,14 +369,14 @@ function drawShots() {
     }
   }
 }
-function drawBossHud() {
+function drawBillHud() {
   const b = world.boss
   pill(603, 24, 394, 70)
   label('CEO', 674, 62, 37, '#ffe381')
   for (let i = 0; i < 3; i++)
     box(732 + i * 79, 45, 67, 28, 9, i < 3 - b.hits ? grad(45, 28, '#ffb567', '#ff4563') : '#634564')
   if (innerWidth >= innerHeight) {
-    const msg = bossTip()
+    const msg = billTip()
     c.font = '31px Lilita'
     const w = c.measureText(msg).width + 48
     pill(800 - w / 2, 805, w, 62)
@@ -371,4 +384,67 @@ function drawBossHud() {
   }
 }
 
-export { bossBeat, bossStep, drawBossHud, bossTip, drawSuite, drawShots, enterSuite }
+const isSly = () => world.boss?.id === 'sly'
+function enterBoss(id, battle) {
+  if (id === 'sly') enterSly(battle)
+  else enterSuite(battle)
+}
+function bossBeat(delay) {
+  if (isSly()) slyBeat(delay)
+  else billBeat(delay)
+}
+function bossStep(dt) {
+  if (isSly()) slyStep(dt, () => enterSuite(false))
+  else billStep(dt)
+}
+function bossTip() {
+  return isSly() ? slyTip() : billTip()
+}
+function drawBossBg() {
+  if (isSly()) drawSlyBg()
+  else c.drawImage(art.suite, 0, 0, W, H)
+}
+function drawBoss() {
+  if (isSly()) drawSlyBehind()
+  else drawSuite()
+}
+function drawBossOver() {
+  if (isSly()) drawSlyOver()
+  else drawShots()
+}
+function drawBossHud() {
+  if (isSly()) drawSlyHud()
+  else drawBillHud()
+}
+function bossBounds() {
+  return isSly() ? [68, W - 68] : [68, 1110]
+}
+function bossScreen() {
+  if (isSly()) return slyScreen()
+  return {
+    pauseTitle: 'Sprint review',
+    pauseLine: 'Jump between the green posts to fire a slice.',
+    pauseStats: [
+      ['CEO hits', world.boss.hits + ' / 3'],
+      ['Red tickets', 'Jump over them'],
+      ['Red columns', 'Move out of the way'],
+      ['Resume', 'P or Escape'],
+    ],
+    lostLine: 'The deadline stays. The goalposts move.',
+    hitLabel: 'CEO hits',
+  }
+}
+
+export {
+  bossBeat,
+  bossStep,
+  drawBossHud,
+  bossTip,
+  drawBossBg,
+  drawBoss,
+  drawBossOver,
+  bossBounds,
+  bossScreen,
+  enterBoss,
+  enterSuite,
+}

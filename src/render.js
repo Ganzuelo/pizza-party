@@ -26,7 +26,7 @@ import { fxFoe, fxHero, fxAir, fxWorld, pizzaSpill } from './effects.js'
 import { gapAt } from './physics.js'
 import { idleFrame, drawAside } from './idle.js'
 import { drawBosses } from './battle.js'
-import { drawBossHud, bossTip, drawSuite, drawShots } from './boss.js'
+import { drawBossHud, bossTip, drawBossBg, drawBoss, drawBossOver } from './boss.js'
 import { drawCast } from './cast.js'
 import { sampleClip } from './animation.ts'
 function background() {
@@ -496,21 +496,21 @@ function render() {
             : ''
       : ''
   if ($('#phoneToast').textContent !== message) $('#phoneToast').textContent = message
-  if (world.boss) c.drawImage(art.suite, 0, 0, W, H)
+  if (world.boss) drawBossBg()
   else {
     background()
     fxAir()
   }
   c.save()
   c.translate(-Math.round(world.camera) + (world.shake ? rand(-5, 5) : 0), shift)
-  if (world.boss) drawSuite()
+  if (world.boss) drawBoss()
   else {
     desk()
     objects()
   }
   if (world.hero.hit?.lost) pizzaSpill(world.hero.hit)
   player()
-  if (world.boss) drawShots()
+  if (world.boss) drawBossOver()
   for (const q of world.particles) {
     c.globalAlpha = clamp((q.life / q.max) * 1.8, 0, 1)
     oval(q.x, q.y, q.r, q.r, q.color)
