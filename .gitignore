@@ -1,5 +1,8 @@
-# Built by `node build.cjs`. About 45 MB each, so they stay out of history.
-Pizza-Party*.html
 node_modules/
-# Screenshots written by the browser tests
-tests/*.png
+dist/
+public/
+src/generated.json
+test-results/
+
+.env
+.env.*

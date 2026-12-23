@@ -1,0 +1,163 @@
+import characters from '../src/characters.json'
+import art from '../src/generated.json'
+
+const byId = (id) => document.getElementById(id)
+const dialog = document.querySelector('dialog')
+if (location.protocol === 'file:') {
+  document.querySelector('.brand').removeAttribute('href')
+  document.querySelectorAll('nav a[href]').forEach((link) => link.remove())
+}
+byId('slice').src = art.pizza
+
+const labels = {
+  idle: 'Idle', step: 'Step', run: 'Run', hero: 'Stride', air: 'Jump', bend: 'Bend',
+  duck: 'Duck', slip: 'Slip', panic: 'Panic', flinch: 'Flinch', recoil: 'Recoil',
+  blink: 'Blink', glance: 'Glance', stare: 'Stare', shut: 'Portrait blink', talk: 'Talk',
+}
+const cast = []
+for (const [id, hero] of Object.entries(characters.heroes)) {
+  const frames = { ...hero.frames }
+  if (hero.lids) frames.shut = frames.stare
+  const keys = [...Object.keys(labels).filter((k) => frames[k]), ...Object.keys(frames).filter((k) => !labels[k])]
+  cast.push({
+    id, name: hero.name, role: 'Hero', portrait: id + '-hero',
+    poses: keys.map((key) => ({
+      label: labels[key] ?? key,
+      image: id + '-' + (key === 'shut' ? 'stare' : key),
+      lids: key === 'shut' ? hero.lids : null,
+    })),
+  })
+}
+const villainLabels = {
+  shuffle: 'Shuffle', sneak: 'Sneak', stand: 'Stand', windup: 'Windup',
+  extended: 'Charge 1', passing: 'Charge 2', skid: 'Skid', impact: 'Stomped', flat: 'Flattened',
+  wingsUp: 'Wings up', glide: 'Glide', wingsDown: 'Wings down', recovery: 'Recovery',
+}
+function poseLabel(key, paired) {
+  const phase = key.replace(/Empty$/, '')
+  const label = villainLabels[phase] ?? phase.replace(/([A-Z0-9])/g, ' $1').replace(/^./, c => c.toUpperCase())
+  return paired ? label + (key === phase ? ' · Pizza' : ' · Empty') : label
+}
+for (const [id, villain] of Object.entries(characters.villains)) {
+  const name = villain.name ?? ({ manager: 'The Manager', scope: 'Scope Creep' }[id] ?? id)
+  const poses = villain.frames
+    ? Object.keys(villain.frames).map(key => ({
+        label: poseLabel(key, !!villain.frames[key.replace(/Empty$/, '') + 'Empty']),
+        image: key === villain.portrait ? id : id + '-' + key,
+      }))
+    : [{ label: 'Patrol', image: id }]
+  if (villain.squash !== undefined) {
+    poses.push(
+      { label: 'Stomped', image: 'squash' + (2 * villain.squash) },
+      { label: 'Flattened', image: 'squash' + (2 * villain.squash + 1) },
+    )
+  }
+  cast.push({ id, name, role: 'Villain', portrait: id, poses })
+}
+// The executive suite loads the boss separately from the roaming villains.
+cast.push({
+  id: 'ceo', name: 'The CEO', role: 'Boss', portrait: 'ceo0',
+  poses: ['Idle', 'Point', 'Hit', 'Defeated'].map((label, i) => ({ label, image: 'ceo' + i })),
+})
+
+function picture(key) {
+  const img = new Image()
+  img.alt = ''
+  img.src = art[key]
+  return img
+}
+
+function poseImage({ image, lids }) {
+  const img = picture(image)
+  if (!lids) return img
+  // Match the selection blink in src/cast.js, in the portrait's original crop coordinates.
+  const [x, y, height, row] = lids
+  const blink = picture('blinks')
+  const canvas = document.createElement('canvas')
+  Promise.all([img.decode(), blink.decode()]).then(() => {
+    canvas.width = img.naturalWidth
+    canvas.height = img.naturalHeight
+    const ctx = canvas.getContext('2d')
+    const scale = canvas.height / height
+    ctx.drawImage(img, 0, 0)
+    ctx.drawImage(blink, 0, row * 140, 260, 140, x * scale, y * scale, 260 * scale, 140 * scale)
+  })
+  return canvas
+}
+
+let current, index, timer
+function select(member) {
+  current = member
+  for (const button of byId('roster').children)
+    button.setAttribute('aria-pressed', button.dataset.id === member.id)
+  byId('name').textContent = member.name
+  byId('total').textContent = member.poses.length + (member.poses.length === 1 ? ' pose' : ' poses')
+  byId('slideshow').hidden = member.poses.length < 2
+  byId('poses').replaceChildren(...member.poses.map((pose, i) => {
+    const button = document.createElement('button')
+    const frame = document.createElement('span')
+    frame.append(poseImage(pose))
+    button.append(frame, pose.label.replace(' · ', '\n· '))
+    button.onclick = () => openViewer(i)
+    return button
+  }))
+}
+
+for (const member of cast) {
+  const button = document.createElement('button')
+  button.dataset.id = member.id
+  button.className = member.role.toLowerCase()
+  button.innerHTML = `
+    <span class="portrait"></span>
+    <span class="identity"><span></span>
+      <small><svg aria-hidden="true"><use href="#${button.className}"/></svg>${member.role}</small>
+    </span>
+    <svg class="check" aria-hidden="true"><use href="#check"/></svg>`
+  button.querySelector('.portrait').append(picture(member.portrait))
+  button.querySelector('.identity span').textContent = member.name
+  button.onclick = () => select(member)
+  byId('roster').append(button)
+}
+select(cast[0])
+
+function show(i) {
+  const count = current.poses.length
+  index = (i + count) % count
+  const pose = current.poses[index]
+  byId('preview').replaceChildren(poseImage(pose))
+  byId('pose').textContent = pose.label
+  byId('number').textContent = (index + 1) + ' / ' + count
+}
+
+function play(enabled) {
+  clearInterval(timer)
+  timer = enabled ? setInterval(() => show(index + 1), 1000) : null
+  byId('toggle').textContent = enabled ? 'Pause' : 'Play poses'
+}
+
+function openViewer(i, autoplay = false) {
+  byId('character').textContent = current.name
+  for (const id of ['prev', 'next', 'toggle']) byId(id).hidden = current.poses.length < 2
+  show(i)
+  play(autoplay)
+  dialog.showModal()
+}
+
+function step(offset) {
+  play(false)
+  show(index + offset)
+}
+
+byId('slideshow').onclick = () => openViewer(0, true)
+byId('toggle').onclick = () => play(!timer)
+byId('prev').onclick = () => step(-1)
+byId('next').onclick = () => step(1)
+byId('close').onclick = () => dialog.close()
+dialog.onclose = () => play(false)
+dialog.onclick = (event) => {
+  if (event.target === dialog) dialog.close()
+}
+dialog.onkeydown = (event) => {
+  if (event.key === 'ArrowLeft') step(-1)
+  if (event.key === 'ArrowRight') step(1)
+}

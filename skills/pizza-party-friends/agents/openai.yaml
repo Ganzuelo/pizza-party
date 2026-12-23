@@ -1,0 +1,4 @@
+interface:
+  display_name: "Pizza Party Friends"
+  short_description: "Design Pizza Party heroes and villains with matching poses"
+  default_prompt: "Use $pizza-party-friends to design a Pizza Party character, show me the model, and generate its full pose set after I approve it."

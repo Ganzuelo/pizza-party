@@ -1,0 +1,41 @@
+{
+  "role": "villain",
+  "id": "parrot",
+  "identity": "Plus-One Parrot, a sleek glossy scarlet macaw with a white face patch, yellow and blue wing feathers, a swept-back red crest and a smug half-lidded know-it-all expression with a big curved charcoal beak slightly open mid-sentence. Fitted black blazer, white shirt, slim black tie. Thin black call-center headset with a microphone by the beak. Near wing points proudly at himself with a feather thumb, far wing holds a small lime green sticky note with a simple lightbulb doodle that he has taken from somebody else. Short grey bird legs with big planted feet. He repeats your idea in meetings and takes the credit",
+  "transparent_background": true,
+  "model": {
+    "file": "parrot.png",
+    "references": [
+      "manager.png",
+      "scope.png"
+    ],
+    "prompt": "Original Pizza Party office platformer sprite. Match the reference rendering: dimensional stylized toy-like 3D, big expressive head, strong readable silhouette, rounded shapes, soft material detail, warm golden rim and gentle cool fill. Clear readable eyes and hands. Full character including every extremity and accessory. True transparent alpha background. No floor, cast shadow on ground, scenery, typography, captions, outlines around the sprite, watermarks, border, panel lines, motion marks or detached effects. Use reference images only for visual style. Design this new character: Plus-One Parrot, a sleek glossy scarlet macaw with a white face patch, yellow and blue wing feathers, a swept-back red crest and a smug half-lidded know-it-all expression with a big curved charcoal beak slightly open mid-sentence. Fitted black blazer, white shirt, slim black tie. Thin black call-center headset with a microphone by the beak. Near wing points proudly at himself with a feather thumb, far wing holds a small lime green sticky note with a simple lightbulb doodle that he has taken from somebody else. Short grey bird legs with big planted feet. He repeats your idea in meetings and takes the credit One character only. Square canvas. Three-quarter side view facing LEFT. Standing at rest facing left, both feet planted, signature prop clearly visible, comic workplace menace. Fill the canvas with a small clear margin on all four sides."
+  },
+  "sheets": [
+    {
+      "file": "parrotWalk.png",
+      "references": [
+        "parrot.png"
+      ],
+      "order": [
+        "walk1",
+        "walk2",
+        "walk3",
+        "walk4"
+      ],
+      "prompt": "Original Pizza Party office platformer sprite. Match the reference rendering: dimensional stylized toy-like 3D, big expressive head, strong readable silhouette, rounded shapes, soft material detail, warm golden rim and gentle cool fill. Clear readable eyes and hands. Full character including every extremity and accessory. True transparent alpha background. No floor, cast shadow on ground, scenery, typography, captions, outlines around the sprite, watermarks, border, panel lines, motion marks or detached effects.\nReference 1 is the approved character. Preserve its exact face, markings, colors, outfit, scale and proportions. Keep props consistent except where the action explicitly changes them.\nPlus-One Parrot, a sleek glossy scarlet macaw with a white face patch, yellow and blue wing feathers, a swept-back red crest and a smug half-lidded know-it-all expression with a big curved charcoal beak slightly open mid-sentence. Fitted black blazer, white shirt, slim black tie. Thin black call-center headset with a microphone by the beak. Near wing points proudly at himself with a feather thumb, far wing holds a small lime green sticky note with a simple lightbulb doodle that he has taken from somebody else. Short grey bird legs with big planted feet. He repeats your idea in meetings and takes the credit\nFour distinct alternating steps. Grounded feet share a baseline. Keep the body centered. Swing free limbs in opposition. Let existing accessories follow the stride. Retain the prop.\nSquare 2 by 2 atlas. Exactly four full bodies, one in each equal quadrant.\nCenter each figure in its own cell. Leave a generous fully transparent gutter along each division and clear outer margins. Same camera, light, head scale and foot baseline across corresponding grounded poses.\nThree-quarter view facing LEFT unless a pose turns toward camera.\nTop left — Near heel plants ahead toward the left. Far toes push off behind.\nTop right — Weight on the near foot under the hips. Far foot lifts and passes forward.\nBottom left — Far heel plants ahead. Near toes push off behind. Opposite stride to frame one.\nBottom right — Weight on the far foot under the hips. Near foot lifts and passes forward into frame one."
+    },
+    {
+      "file": "parrotStomp.png",
+      "references": [
+        "parrot.png",
+        "squash.png"
+      ],
+      "order": [
+        "crumple",
+        "flat"
+      ],
+      "prompt": "Original Pizza Party office platformer sprite. Match the reference rendering: dimensional stylized toy-like 3D, big expressive head, strong readable silhouette, rounded shapes, soft material detail, warm golden rim and gentle cool fill. Clear readable eyes and hands. Full character including every extremity and accessory. True transparent alpha background. No floor, cast shadow on ground, scenery, typography, captions, outlines around the sprite, watermarks, border, panel lines, motion marks or detached effects.\nReference 1 is the approved character. Preserve its exact face, markings, colors, outfit, scale and proportions. Keep props consistent except where the action explicitly changes them.\nPlus-One Parrot, a sleek glossy scarlet macaw with a white face patch, yellow and blue wing feathers, a swept-back red crest and a smug half-lidded know-it-all expression with a big curved charcoal beak slightly open mid-sentence. Fitted black blazer, white shirt, slim black tie. Thin black call-center headset with a microphone by the beak. Near wing points proudly at himself with a feather thumb, far wing holds a small lime green sticky note with a simple lightbulb doodle that he has taken from somebody else. Short grey bird legs with big planted feet. He repeats your idea in meetings and takes the credit\nReference 2 is only an example of gesture and rendering. Ignore its character identity, layout and number of characters.\nA stomp from above. Change the silhouette, keeping identity, costume and prop readable. Same ground line. No attacker, stars, impact marks or loose effects.\nWide 2:1 canvas. Exactly two full bodies, one per half in one row.\nCenter each figure in its own cell. Leave a generous fully transparent gutter along each division and clear outer margins. Same camera, light, head scale and foot baseline across corresponding grounded poses.\nThree-quarter view facing LEFT unless a pose turns toward camera.\nLeft — Startled impact, shoulders compressed to half height, shocked eyes, feet spread. Bend clothing and props with the body.\nRight — Completely flattened follow-through, very low and wide, eyes shut. Exaggerate a character-specific gag. No injury or gore."
+    }
+  ]
+}

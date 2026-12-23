@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pizza Party · Level map</title>
+  <!--OFL-->
+  <style>@font-face{font-family:Lilita;src:url(data:font/woff2;base64,/*FONT*/) format("woff2");font-display:swap}</style>
+  <link rel="stylesheet" href="./planning/map.css">
+</head>
+<body>
+  <main>
+    <header>
+      <div class="brand"><img id="slice" alt="">Pizza Party <span>/ Level map</span></div>
+      <a href="./">Play game &nbsp;▶</a>
+    </header>
+    <div class="intro">
+      <div><small>Friday &nbsp; · &nbsp; 4:58 PM</small>
+        <h1>Two minutes to ship.</h1>
+        <p>Sales promised a PDF button by five. You were putting on your coat.</p>
+      </div>
+      <div id="switch" aria-label="Campaign version" role="group">
+        <button id="current" aria-pressed="true">Live route</button>
+        <button id="draft" aria-pressed="false">Proposed route</button>
+      </div>
+    </div>
+    <nav id="route" aria-label="Levels"></nav>
+    <article>
+      <div class="head">
+        <div><small id="status"></small><h2 id="name"></h2></div>
+        <div id="stats"></div>
+      </div>
+      <p id="premise"></p>
+      <div id="diagram"></div>
+      <div id="steps" aria-label="Sections" role="group"></div>
+      <section aria-live="polite">
+        <div><small id="part"></small><h3 id="section"></h3><p id="action"></p></div>
+        <aside><small id="label"></small><p id="joke"></p></aside>
+      </section>
+    </article>
+    <footer id="note"></footer>
+  </main>
+  <script type="module" src="./planning/map.js"></script>
+</body>
+</html>

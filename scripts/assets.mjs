@@ -1,0 +1,137 @@
+import sharp from 'sharp'
+import { createHash } from 'node:crypto'
+import { mkdir, access, readFile, writeFile, unlink } from 'node:fs/promises'
+
+const dir = 'public/art'
+await mkdir(dir, { recursive: true })
+const files = Object.create(null)
+const sources = new Map()
+async function image(key, source, height, rect) {
+  if (!/^[a-zA-Z][a-zA-Z0-9_-]*$/.test(key) || !/^[a-zA-Z][a-zA-Z0-9_-]*$/.test(source))
+    throw Error('Expected a simple PNG name for ' + key)
+  if (files[key]) throw Error('Duplicate asset ID ' + key)
+  if (rect && rect.length !== 4) throw Error('Expected left, top, width and height for ' + key)
+  if (!sources.has(source)) sources.set(source, await readFile('assets/' + source + '.png'))
+  const data = sources.get(source)
+  const hash = createHash('sha256')
+    .update(data)
+    .update(JSON.stringify([height, rect, 90]))
+    .digest('hex')
+    .slice(0, 12)
+  const path = 'art/' + key + '-' + hash + '.webp'
+  files[key] = path
+  const target = 'public/' + path
+
+  if (
+    await access(target).then(
+      () => true,
+      () => false,
+    )
+  )
+    return
+  let pipeline = sharp(data)
+  if (rect) {
+    const [left, top, width, height] = rect
+    pipeline = pipeline.extract({ left, top, width, height })
+  }
+  if (height) pipeline = pipeline.resize({ height })
+  await pipeline.webp({ quality: 90, alphaQuality: 97 }).toFile(target)
+}
+const { heroes, villains } = JSON.parse(await readFile('src/characters.json', 'utf8'))
+const clips = JSON.parse(await readFile('src/clips.json', 'utf8'))
+const required = new Set(['idle', 'blink', 'stare', 'glance', 'talk'])
+for (const clip of Object.values(clips)) {
+  for (const [key, duration] of clip.frames) {
+    if (!(duration > 0)) throw Error('Invalid frame duration for ' + key)
+    if (key !== 'shut') required.add(key)
+  }
+}
+for (const [id, h] of Object.entries(heroes)) {
+  if (!h.name || !h.lines?.length || !h.title) throw Error('Missing hero details for ' + id)
+  for (const key of required) if (!h.frames[key]) throw Error(id + ' needs a ' + key + ' frame')
+}
+for (const [id, v] of Object.entries(villains)) {
+  if (
+    !['patrol', 'copy', 'grow', 'swoop'].includes(v.movement) ||
+    !v.lines?.length ||
+    !v.height ||
+    typeof v.stomp !== 'boolean' ||
+    !Number.isFinite(v.hop)
+  )
+    throw Error('Invalid villain definition for ' + id)
+}
+for (const name of new Set(['suite', ...Object.values(heroes).map((h) => h.title)]))
+  await image(name, name, 900)
+for (const [id, v] of Object.entries(villains)) {
+  if (!v.frames) {
+    await image(id, v.source, 384)
+    continue
+  }
+  if (!v.frames[v.portrait]) throw Error('Missing portrait pose for ' + id)
+  for (const track of Object.values(v.motion ?? {})) {
+    for (const pose of track.poses ?? []) {
+      if (!v.frames[pose]) throw Error(id + ' needs a ' + pose + ' frame')
+    }
+  }
+  for (const [pose, [source, ...rect]] of Object.entries(v.frames)) {
+    // The game uses the bare ID for patrols. Keep that alias for the portrait.
+    const key = pose === v.portrait ? id : id + '-' + pose
+    await image(key, source, rect.length ? Math.min(384, rect[3]) : 384, rect.length ? rect : null)
+  }
+}
+await image('coffee', 'coffee', 384)
+await image('pizza', 'pizza', 204, [106, 12, 1078, 1230])
+await image('blinks', 'blinks')
+for (const [id, h] of Object.entries(heroes)) {
+  for (const [key, [source, ...rect]] of Object.entries(h.frames))
+    await image(id + '-' + key, source, 384, rect.length ? rect : null)
+}
+for (const [i, rect] of [
+  [19, 0, 596, 619],
+  [629, 0, 625, 619],
+  [20, 623, 601, 631],
+  [647, 638, 607, 616],
+].entries())
+  await image('ceo' + i, 'ceo', 472, rect)
+for (const [i, rect] of [
+  [30, 48, 686, 454],
+  [746, 198, 753, 286],
+  [25, 527, 648, 469],
+  [715, 704, 795, 273],
+].entries())
+  await image('squash' + i, 'squash', i % 2 ? 144 : 256, rect)
+for (const [key, h, rect] of [
+  ['chair', 360, [99, 23, 456, 613]],
+  ['pot', 240, [632, 187, 597, 397]],
+  ['laptop', 126, [11, 907, 605, 151]],
+  ['box', 126, [623, 896, 625, 156]],
+])
+  await image(key, 'props', h, rect)
+for (const [i, [x, y]] of [
+  [483, 397],
+  [1090, 456],
+].entries())
+  await image('book' + i, 'binders', null, [x, y, 390, 79])
+for (const [key, y] of [
+  ['meeting', 546],
+  ['kitchen', 554],
+]) {
+  await image(key + 'Wall', key, null, [0, 0, 2172, y])
+  await image(key + 'Desk', key, null, [0, y, 2172, 724 - y])
+}
+await image('officeWall', 'office', 694, [0, 0, 1672, 725])
+await image('officeDesk', 'office', 206, [172, 725, 1328, 216])
+const manifest = JSON.stringify(files, null, 2)
+const prior = await readFile('src/generated.json', 'utf8').catch(() => null)
+if (prior !== manifest) {
+  // Vite copies the entire public directory. Retire only our own superseded outputs.
+  const current = new Set(Object.values(files))
+  for (const old of Object.values(JSON.parse(prior ?? '{}'))) {
+    if (current.has(old) || !/^art\/[\w-]+-[\da-f]{12}\.webp$/.test(old)) continue
+    await unlink('public/' + old).catch((err) => {
+      if (err.code !== 'ENOENT') throw err
+    })
+  }
+  await writeFile('src/generated.json', manifest)
+}
+console.log(Object.keys(files).length, 'WebP assets ready')

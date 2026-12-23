@@ -50,11 +50,7 @@ svg{width:54%;height:54%;fill:currentColor;overflow:visible}
 .sheet .options button{margin-top:.6cqw;min-height:2.4cqw}
 @media(prefers-reduced-motion:reduce){.sheet,#rating.on{animation:none}}
 #intro{position:absolute;inset:auto 0 0;display:flex;align-items:center;justify-content:center;gap:2.7cqw;height:8.35cqw;background:linear-gradient(transparent,#10213744)}
-#practice{background:linear-gradient(#573661,#311d42);color:#fff7d5;font-size:1.76cqw;padding:0 1.5cqw;border:.2cqw solid #ffc053;border-radius:3cqw;height:4.35cqw;box-shadow:0 .25cqw .4cqw #26103566}
-.hint{display:flex;align-items:center;justify-content:end;gap:.42cqw;font-size:1.57cqw;text-shadow:0 .1cqw .25cqw #26152f;width:17cqw}
-.hint:last-child{justify-content:start}
-kbd{display:grid;place-items:center;background:linear-gradient(#fffef9,#f4ead9);color:#392344;border:.15cqw solid #392344;border-radius:.6cqw;min-width:2.55cqw;padding:0 .52cqw;height:2.5cqw;font:1.38cqw Lilita;box-shadow:0 .18cqw .14cqw #331b37aa;text-shadow:none;margin-right:.12cqw}
-kbd svg{width:1.26cqw;height:1.26cqw}
+#how{background:linear-gradient(#573661,#311d42);color:#fff7d5;font-size:1.76cqw;padding:0 1.5cqw;border:.2cqw solid #ffc053;border-radius:3cqw;height:4.35cqw;box-shadow:0 .25cqw .4cqw #26103566}
 #veil{position:absolute;inset:0;background:#28193eb3;display:grid;place-content:center;z-index:4}
 article{color:#392342;text-align:center;background:linear-gradient(#fffdf3,#fff1d6);padding:2.6cqw 3.6cqw 2.45cqw;min-width:38cqw;border:.32cqw solid #452449;border-radius:2cqw;box-shadow:0 .7cqw 1.6cqw #150d2d66;transform:rotate(-1deg)}
 h1{font:4cqw/1 Lilita;margin:0 0 1.2cqw}
@@ -66,15 +62,14 @@ article button{margin:1.4cqw auto 0}
 .options button{margin-inline:0;background:none;border:none;font-size:1.5cqw;color:#734360;text-decoration:underline;text-underline-offset:.24cqw}
 .pad{display:none;position:absolute;inset:auto 2cqw 1.3cqw;pointer-events:none;gap:1.1cqw}
 .pad button{pointer-events:auto;width:8cqw;border-color:#fff9dcab;background:#30203ce0}
-.pad button:last-child{margin-left:auto;color:#392342;background:#ffcb41}
+.pad [data-key=duck]{margin-left:auto}
+.pad button:last-child{color:#392342;background:#ffcb41}
 .pad button.down{scale:.91;filter:brightness(1.4)}
-#tip,#mobile,#phoneToast{display:none}
+#tip,#phoneToast{display:none}
 #load{position:absolute;inset:0;display:grid;place-items:center;font-size:2.5cqw;background:#312045;color:#fff8e9;z-index:8}
-.hint,#mobile{background:#152941e6;color:#fff8e9;border-radius:1cqw;padding:.5cqw 1cqw;width:auto}
 .sr{position:absolute;left:-10000px}
 @media(pointer:coarse),(max-width:800px){
 main[data-mode=play] .pad{display:flex}
-.hint{display:none}#mobile{display:block;font-size:1.87cqw;text-shadow:0 .1cqw .18cqw #291932}
 .primary{height:6cqw;font-size:2.8cqw}
 .options button{font-size:2cqw}nav button{width:5.4cqw}nav{gap:.25cqw;top:.95cqw}
 }
@@ -88,9 +83,8 @@ body:has(main:not([data-mode=ready])) #tip{display:none}
 main[data-mode=play] .pad{position:fixed;bottom:5dvh;left:4vw;right:4vw;gap:3vw}
 .pad button{width:clamp(50px,19vw,110px)}
 nav button{width:46px}nav{position:fixed;top:2dvh;right:4vw;gap:8px}
-#intro{position:fixed;top:calc(50dvh + 28.125vw + 12px);height:auto;bottom:auto;flex-direction:column-reverse;gap:12px;background:none}
-#mobile{font-size:18px;background:#171326;color:#fff8e9;padding:0}
-#practice{font-size:19px;height:44px;border-radius:26px;padding:0 18px;order:-1}
+#intro{position:fixed;top:calc(50dvh + 28.125vw + 12px);height:auto;bottom:auto;flex-direction:column;gap:12px;background:none}
+#how{font-size:19px;height:44px;border-radius:26px;padding:0 18px}
 .primary{font-size:24px;min-height:50px;padding:0 24px;border-radius:32px;gap:10px}
 .primary svg{width:18px}
 #veil{position:fixed;background:#23172ed9}
@@ -109,23 +103,80 @@ p,#details{font-size:clamp(14px,4vw,18px)}
 #phoneToast:not(:empty){position:fixed;display:block;width:100%;bottom:calc(50dvh + 28.125vw + 12px);left:0;text-align:center;font-size:clamp(15px,4.5vw,22px);color:#ffe98c;background:#171326}
 }
 @media(orientation:portrait) and (max-height:700px){
-#tip,#mobile{display:none}
+#tip{display:none}
 #intro{flex-direction:row;gap:10px}
-#start,#practice{font-size:4.4vw;padding:0 3vw;height:45px;min-height:45px;order:0}
+#start,#how{font-size:4.4vw;padding:0 3vw;height:45px;min-height:45px}
 }
+
+.difficulty{display:flex;gap:.35cqw;padding:.38cqw;border-radius:4cqw;border:.17cqw solid #937099;background:#24152f}
+.difficulty button{padding:.56cqw 1.6cqw;background:none;color:#fff2d3;border:none;border-radius:4cqw;font-size:1.6cqw;min-width:8cqw}
+.difficulty button[aria-pressed=true]{color:#392342;background:linear-gradient(#ffe471,#ffb324);box-shadow:inset 0 -.17cqw #ec9523}
+.cast,.cast *{touch-action:pan-x}
+.cast{max-width:96%;overflow:auto;padding:1.35cqw 1cqw;scrollbar-width:thin}
+.cast button{flex:none;width:22cqw}
+.cast canvas{width:100%}
+#cast{gap:.65cqw}
+#castTitle{margin-top:.55cqw}
+#back{padding:0 1.5cqw}
+#load{place-content:center;gap:1em}
+@media(orientation:portrait){
+ #cast{gap:min(1.5vh,14px)}
+ .difficulty{border-radius:36px;padding:4px;gap:4px}
+ .difficulty button{border-radius:28px;min-width:22vw;padding:9px 12px;font-size:17px}
+ .cast{padding:10px}
+ .cast button{width:min(42vw,30vh);font-size:clamp(16px,4.5vw,22px)}
+}
+@media(orientation:landscape) and (pointer:coarse){
+ .difficulty button{font-size:2cqw;min-height:4.2cqw;min-width:10cqw}
+ #back{font-size:2.2cqw;min-height:4cqw}
+}
+main:not([data-mode=ready]) #scores{display:none}
+dialog{width:min(94vw,480px);max-height:94dvh;border:4px solid #432343;border-radius:24px;background:#fff4d9;color:#402043;text-align:center;padding:16px;touch-action:pan-y;overscroll-behavior:contain}
+dialog::backdrop{background:#21152fce}
+dialog *{touch-action:pan-y}
+dialog h2{font:32px Lilita;margin:0 0 6px}
+dialog p{margin:6px 0 10px;color:#804060}
+dialog button,dialog select,dialog input{font:inherit;border:2px solid #432343;border-radius:14px;padding:8px 12px;background:white;color:inherit}
+#board input{min-width:0;width:55%;user-select:text;touch-action:auto}
+dialog button{background:#ffd44c}
+dialog button:focus-visible{outline:3px solid #804060}
+#board form{background:#ffdfae;border-radius:16px;padding:10px;margin:12px 0}
+#board form div{display:flex;justify-content:center;gap:6px;margin-top:8px}
+#board table{width:100%;border-spacing:0 3px;table-layout:fixed}
+#board td{padding:5px 0;background:white;overflow-wrap:anywhere}
+#board th{font-weight:400}
+#board th:first-child{width:10%}
+#board th:nth-child(2){width:42%}
+#board th:last-child{width:18%}
+#board tbody tr:first-child td{background:#ffdc63}
+#boardClose,#helpClose{margin:10px auto 0}
+#help p{font-size:17px}
+#help dl{display:grid;gap:5px;margin:0}
+#help dl div{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;padding:5px 12px;background:white;border-radius:12px;text-align:left}
+#help dt{font-size:19px;line-height:1.1}
+#help small{display:block;margin-top:2px;font-size:13px;color:#804060}
+#help dd{display:flex;align-items:center;gap:5px;margin:0;font-size:14px;color:#804060}
+#help kbd{display:grid;place-items:center;min-width:32px;height:32px;padding:0 8px;font:16px Lilita;color:#392344;background:linear-gradient(#fffef9,#f4ead9);border:2px solid #392344;border-radius:8px;box-shadow:0 2px #392344}
+#help kbd svg{width:14px;height:14px}
+#help .touch{display:none}
+@media(pointer:coarse),(max-width:800px){#help .keys{display:none}#help .touch{display:flex}}
+#help i{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;color:#fff8e9;background:#30203c}
+#help i svg{width:18px;height:18px}
+#help .jump{color:#392342;background:#ffcb41}
 </style>
 <main data-mode="ready" aria-label="Pizza Party, a platform game">
-<canvas width="1600" height="900" aria-label="Reach the lift and defeat the CEO. Use arrow keys or A and D to move, hold Space to jump higher, Escape to pause."></canvas>
+<canvas width="1600" height="900" aria-label="Reach the lift and defeat the CEO. Use arrow keys or A and D to move, hold Down or S to duck, hold Space to jump higher, Escape to pause."></canvas>
 <div id="cast" role="dialog" aria-labelledby="castTitle" hidden>
-<h2 id="castTitle">Choose your employee</h2><p>HR considers you both replaceable.</p>
-<div class="cast"><button id="max" aria-pressed="true" aria-label="Play as Max Capacity"><canvas width="560" height="550"></canvas><span>Max Capacity</span></button><button id="anita" aria-pressed="false" aria-label="Play as Anita Raise"><canvas width="560" height="550"></canvas><span>Anita Raise</span></button></div>
+<h2 id="castTitle">Choose your employee</h2><p>HR considers everyone replaceable.</p>
+<div role="group" aria-label="Difficulty" class="difficulty">
+<button data-difficulty="easy">Easy</button><button data-difficulty="normal">Normal</button><button data-difficulty="hard">Hard</button>
+</div>
+<div class="cast"></div>
 <button id="back">Back</button>
 </div>
 <div id="intro">
-<span class="hint"><kbd><svg viewBox="0 0 24 24"><path d="M11 1 0 12l11 11 3-3-6-6h16v-4H8l6-6z"/></svg></kbd><kbd><svg viewBox="0 0 24 24"><path d="m13 1 11 11-11 11-3-3 6-6H0v-4h16l-6-6z"/></svg></kbd> Move</span>
-<button class="primary" id="start"><svg viewBox="0 0 24 24"><path d="M4 3Q4 0 7 2L22 11Q24 12 22 13L7 22Q4 24 4 21Z"/></svg>Clock in</button>
-<button id="practice" title="Practise the final fight">Boss practice</button>
-<span class="hint"><kbd>Space</kbd> Jump</span><span id="mobile">Beat the CEO by 5 PM</span>
+<button class="primary" id="start"><svg viewBox="0 0 24 24"><path d="M4 3Q4 0 7 2L22 11Q24 12 22 13L7 22Q4 24 4 21Z"/></svg>Start</button>
+<button id="how">How to Play</button>
 </div>
 <div id="results" hidden><article class="sheet" role="dialog" aria-labelledby="clearTitle">
 <h2 id="clearTitle"></h2><p id="clearLine"></p>
@@ -141,21 +192,43 @@ p,#details{font-size:clamp(14px,4vw,18px)}
 <div id="veil" hidden><article role="dialog" aria-labelledby="title">
 <h1 id="title"></h1><p id="line"></p><div id="details"></div>
 <button class="primary" id="again"></button>
-<div class="options"><button id="reset">Restart level</button><button id="home">Title screen</button></div>
+<div class="options"><button id="reset">Restart level</button><button id="postScore" hidden>Leaderboard</button><button id="home">Title screen</button></div>
 </article></div>
+<dialog id="board" aria-labelledby="boardTitle">
+<h2 id="boardTitle">Leaderboard</h2>
+<p id="temporaryBoard" hidden>Test board · Clears when the dev server restarts</p>
+<p>Fastest full runs · More slices break ties</p>
+<select id="division" aria-label="Leaderboard difficulty"><option value="easy">Easy</option><option value="normal">Normal</option><option value="hard">Hard</option></select>
+<form id="shareRun" hidden>
+<label for="nickname" id="runInfo"></label>
+<div><input id="nickname" maxlength="16" required placeholder="Public nickname" autocomplete="off"><button>Post time</button></div>
+</form>
+<p role="status" id="boardStatus"></p>
+<table hidden><thead><tr><th>#</th><th>Player</th><th>Time</th><th>Slices</th></tr></thead><tbody></tbody></table>
+<button id="boardClose">Close</button>
+</dialog>
+<dialog id="help" aria-labelledby="helpTitle">
+<h2 id="helpTitle">How to Play</h2>
+<p>Beat the CEO by 5 PM.</p>
+<dl>
+<div><dt>Move</dt><dd class="keys"><kbd aria-label="Left arrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 1 0 12l11 11 3-3-6-6h16v-4H8l6-6z"/></svg></kbd><kbd aria-label="Right arrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m13 1 11 11-11 11-3-3 6-6H0v-4h16l-6-6z"/></svg></kbd> or <kbd>A</kbd><kbd>D</kbd></dd><dd class="touch"><i role="img" aria-label="Left button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 1 0 12l11 11 3-3-6-6h16v-4H8l6-6z"/></svg></i><i role="img" aria-label="Right button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m13 1 11 11-11 11-3-3 6-6H0v-4h16l-6-6z"/></svg></i></dd></div>
+<div><dt>Jump<small>Hold to go higher</small></dt><dd class="keys"><kbd>Space</kbd> or <kbd aria-label="Up arrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12 12 1l11 11-4 4-4-5v12H9V11l-4 5z"/></svg></kbd><kbd>W</kbd></dd><dd class="touch"><i role="img" aria-label="Up button" class="jump"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12 12 1l11 11-4 4-4-5v12H9V11l-4 5z"/></svg></i></dd></div>
+<div><dt>Duck<small>Hold to stay low</small></dt><dd class="keys"><kbd aria-label="Down arrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12 12 23l11-11-4-4-4 5V1H9v12L5 8z"/></svg></kbd> or <kbd>S</kbd></dd><dd class="touch"><i role="img" aria-label="Down button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12 12 23l11-11-4-4-4 5V1H9v12L5 8z"/></svg></i></dd></div>
+<div><dt>Pause</dt><dd class="keys"><kbd>P</kbd> or <kbd>Esc</kbd></dd><dd class="touch"><i role="img" aria-label="Pause button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3H10V21H4ZM14 3H20V21H14Z"/></svg></i></dd></div>
+</dl>
+<button id="helpClose">Got it</button>
+</dialog>
 <nav>
+<button id="scores" aria-label="Leaderboard" title="Leaderboard" hidden><svg viewBox="0 0 24 24" style="color:#ffda57"><path d="M5 2h14v2h4v3q0 6-6 7l-3 2v3h4v3H6v-3h4v-3l-3-2Q1 13 1 7V4h4zM5 6H3q0 4 3 5zm14 0-1 5q3-1 3-5z" fill-rule="evenodd"/></svg></button>
 <button id="sound" title="Mute (M)" aria-label="Mute"><svg viewBox="0 0 24 24"><path d="M1 8H6L13 2V22L6 16H1Z"/><path id="waves" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" d="M16 8Q20 12 16 16M19 4Q27 12 19 20"/></svg></button>
 <button id="pause" title="Pause (P)" aria-label="Pause" hidden><svg viewBox="0 0 24 24"><path d="M4 3H10V21H4ZM14 3H20V21H14Z"/></svg></button>
 <button id="full" title="Full screen (F)" aria-label="Full screen"><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" d="M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15"/></svg></button>
 </nav>
-<div class="pad"><button aria-label="Move left" data-key="left"><svg viewBox="0 0 24 24"><path d="M11 1 0 12l11 11 3-3-6-6h16v-4H8l6-6z"/></svg></button><button aria-label="Move right" data-key="right"><svg viewBox="0 0 24 24"><path d="m13 1 11 11-11 11-3-3 6-6H0v-4h16l-6-6z"/></svg></button><button aria-label="Jump" data-key="jump"><svg viewBox="0 0 24 24"><path d="M1 12 12 1l11 11-4 4-4-5v12H9V11l-4 5z"/></svg></button></div>
+<div class="pad"><button aria-label="Move left" data-key="left"><svg viewBox="0 0 24 24"><path d="M11 1 0 12l11 11 3-3-6-6h16v-4H8l6-6z"/></svg></button><button aria-label="Move right" data-key="right"><svg viewBox="0 0 24 24"><path d="m13 1 11 11-11 11-3-3 6-6H0v-4h16l-6-6z"/></svg></button><button aria-label="Duck" data-key="duck"><svg viewBox="0 0 24 24"><path d="M1 12 12 23l11-11-4-4-4 5V1H9v12L5 8z"/></svg></button><button aria-label="Jump" data-key="jump"><svg viewBox="0 0 24 24"><path d="M1 12 12 1l11 11-4 4-4-5v12H9V11l-4 5z"/></svg></button></div>
 <div id="load">Loading the office…</div>
 <div id="phoneToast"></div>
 <div id="status" class="sr" role="status"></div>
 </main>
 <div id="tip">Turn your phone sideways for a bigger view.</div>
-<script>
-'use strict';
-/*GAME*/
-</script>
+<script type="module" src="./src/main.js"></script>
 </html>

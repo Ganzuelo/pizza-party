@@ -1,0 +1,29 @@
+[
+  {
+    "id": "office",
+    "name": "Return to Office",
+    "theme": "office",
+    "tempo": 0.245,
+    "chords": [0, 1, 2, 3],
+    "tip": ["Binders", "Jump over desk gaps"],
+    "result": "You commuted 90 minutes to join a video call."
+  },
+  {
+    "id": "meeting",
+    "name": "A Quick Sync",
+    "theme": "meeting",
+    "tempo": 0.217,
+    "chords": [1, 2, 1, 3],
+    "tip": ["Chairs", "Bounce off the backrest"],
+    "result": "You approved your own request. Legal needs a second you."
+  },
+  {
+    "id": "kitchen",
+    "name": "Total Compensation",
+    "theme": "kitchen",
+    "tempo": 0.199,
+    "chords": [2, 3, 0, 1],
+    "tip": ["Pizza boxes", "Jump before they drop"],
+    "result": "Your bonus is in the kitchen. One slice per employee."
+  }
+]

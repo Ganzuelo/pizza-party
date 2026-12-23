@@ -1,0 +1,5 @@
+{
+  "easy": { "gate": 7, "collapse": 0.9, "patrol": 0.78, "warning": 1.25, "bossWindow": 1.24 },
+  "normal": { "gate": 5, "collapse": 0.6, "patrol": 1, "warning": 1, "bossWindow": 1 },
+  "hard": { "gate": 3.5, "collapse": 0.45, "patrol": 1.18, "warning": 0.85, "bossWindow": 0.87 }
+}

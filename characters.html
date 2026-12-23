@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Heroes &amp; Villains · Pizza Party</title>
+  <!--OFL-->
+  <style>@font-face{font-family:Lilita;src:url(data:font/woff2;base64,/*FONT*/) format("woff2");font-display:swap}</style>
+  <link rel="stylesheet" href="./planning/characters.css">
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="play" viewBox="0 0 24 24"><path d="M5 4Q5 1 8 2.5L22 10.5Q24 12 22 13.5L8 21.5Q5 23 5 20Z"/></symbol>
+    <symbol id="hero" viewBox="0 0 24 24"><path d="M12 1 15.2 8 23 9 17.4 14.4 18.8 22 12 18.4 5.2 22 6.6 14.4 1 9 8.8 8Z" stroke="currentColor" stroke-linejoin="round" stroke-width="1.5"/></symbol>
+    <symbol id="villain" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M5 17C-2 15-1 2 12 2S26 15 19 17V20Q19 22 17 22H15V19H13V22H11V19H9V22H7Q5 22 5 20ZM5 9Q4 16 10 14V11ZM19 9Q20 16 14 14V11Z"/></symbol>
+    <symbol id="boss" viewBox="0 0 24 24"><path d="M1 5 7 10 12 2 17 10 23 5 20 17H4ZM4 19H20V22H4Z"/></symbol>
+    <symbol id="rays" viewBox="0 0 48 54"><path d="M39 20 28 5Q23 0 19 5T21 13ZM34 28 10 18Q1 16 2 24Q2 29 9 29ZM35 36 16 39Q7 41 12 48Q15 52 21 48Z"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" stroke="currentColor" fill="none" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  </svg>
+  <header>
+    <nav aria-label="Pizza Party">
+      <a href="./" class="brand"><img id="slice" alt=""><span>Pizza Party</span></a>
+      <a href="./levels.html" class="map">
+        <svg viewBox="0 0 24 24" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:2.2;stroke-linejoin:round"><path d="m2 5 7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17M15 5v17"/></svg>
+        Level map
+      </a>
+      <a href="./" class="action"><svg aria-hidden="true"><use href="#play"/></svg>Play game</a>
+    </nav>
+  </header>
+  <main>
+    <h1><svg aria-hidden="true"><use href="#rays"/></svg>Heroes <span>&amp;</span> Villains<svg aria-hidden="true"><use href="#rays"/></svg></h1>
+    <div id="roster" role="group" aria-label="Select a character"></div>
+    <section aria-labelledby="name">
+      <div class="heading">
+        <h2 id="name"></h2>
+        <span id="total" aria-live="polite"></span>
+        <button class="action" id="slideshow"><svg aria-hidden="true"><use href="#play"/></svg>Play poses</button>
+      </div>
+      <div id="poses"></div>
+    </section>
+  </main>
+  <dialog aria-labelledby="character pose">
+    <div class="viewer">
+      <h2 id="character"></h2>
+      <button id="close" aria-label="Close preview" autofocus>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5 19 19M5 19 19 5" stroke="currentColor" stroke-linecap="round" stroke-width="3.5"/></svg>
+      </button>
+      <div class="stage">
+        <button id="prev" aria-label="Previous pose"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+        <div id="preview"></div>
+        <button id="next" aria-label="Next pose"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+      </div>
+      <div class="caption"><strong id="pose"></strong><span id="number"></span></div>
+      <button id="toggle" class="action">Play poses</button>
+    </div>
+  </dialog>
+  <script type="module" src="./planning/characters.js"></script>
+</body>
+</html>

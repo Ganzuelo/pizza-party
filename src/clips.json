@@ -1,0 +1,104 @@
+{
+  "run": {
+    "loop": true,
+    "frames": [
+      ["run", 0.25, 226, 0],
+      ["step", 0.25, 218, 9],
+      ["hero", 0.25, 222, 0],
+      ["step", 0.25, 218, 9]
+    ]
+  },
+  "walk": {
+    "loop": true,
+    "frames": [
+      ["idle", 0.25, 218, 0],
+      ["step", 0.25, 218, 3],
+      ["hero", 0.25, 218, 0],
+      ["step", 0.25, 218, 3]
+    ]
+  },
+  "sprint": {
+    "loop": true,
+    "frames": [
+      ["run", 0.33, 222, 2],
+      ["step", 0.17, 217, 8],
+      ["hero", 0.33, 228, 1],
+      ["step", 0.17, 217, 8]
+    ]
+  },
+  "skid": {
+    "loop": false,
+    "frames": [
+      ["step", 0.08, 211, 0],
+      ["idle", 0.1, 218, 0]
+    ]
+  },
+  "duck": {
+    "loop": false,
+    "frames": [
+      ["bend", 0.067, 193, 0],
+      ["duck", 0.05, 146, 0],
+      ["duck", 1, 153, 0]
+    ]
+  },
+  "stand": { "loop": false, "frames": [["bend", 0.067, 193, 0]] },
+  "pit": {
+    "loop": false,
+    "frames": [
+      ["slip", 0.075, 210, 0],
+      ["panic", 0.35, 236, 0]
+    ]
+  },
+  "rise": {
+    "loop": false,
+    "frames": [
+      ["hero", 0.055, 225, 0],
+      ["air", 0.35, 227, 0]
+    ]
+  },
+  "fall": {
+    "loop": false,
+    "frames": [
+      ["air", 0.12, 227, 0],
+      ["step", 0.4, 225, 0]
+    ]
+  },
+  "land": {
+    "loop": false,
+    "frames": [
+      ["step", 0.045, 208, 0],
+      ["idle", 0.04, 216, 0]
+    ]
+  },
+  "stomp": {
+    "loop": false,
+    "frames": [
+      ["hero", 0.07, 207, 0],
+      ["air", 0.18, 232, 0]
+    ]
+  },
+  "impact": {
+    "loop": false,
+    "frames": [
+      ["flinch", 0.067, 201, 0],
+      ["recoil", 0.22, 207, 3],
+      ["flinch", 0.085, 201, 0]
+    ]
+  },
+  "hurt": {
+    "loop": false,
+    "frames": [
+      ["stare", 0.08, 210, 0],
+      ["glance", 0.09, 217, 0]
+    ]
+  },
+  "lost": { "loop": false, "frames": [["stare", 1, 205, 0]] },
+  "celebrate": {
+    "loop": true,
+    "frames": [
+      ["stare", 2.4, 218, 0],
+      ["shut", 0.15, 218, 0],
+      ["stare", 0.85, 218, 0]
+    ]
+  }
+}

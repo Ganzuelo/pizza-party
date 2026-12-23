@@ -1,48 +1,62 @@
-# Pizza Party
-Pizza Party is an HTML canvas platform game with three office levels and a CEO boss fight. Play as Max Capacity or Anita Raise. They share the same controls and physics. Run `node build.cjs` to create Pizza-Party.html, then open it in a browser to play offline. The game makes no network requests.
+# Pizza Party Next
 
-## The route
-Each office area is a level with a CLOCK OUT exit. Crossing it shows your time, pizza slices and rating, then leads to the next level.
-- Open-Plan Plains. Jump across budget cuts and use the binders to reach pizza and espresso. Three quick cuts have no binders to help. In the filing climb, zigzag up the narrow binders and drop over the far side of a wide cut.
-- Meeting Room. Ride the moving blue laptops. Landing on a rolling chair bounces you upward. An espresso lets you knock the chair away from the side. Some laptops are pending: stand on a SIGN HERE button to make them solid, then cross before the five-second countdown ends. Later, two lifts move in opposite directions over a wide cut.
-- Office Kitchen. Jump over the hot pots. A yellow warning appears before the steam rises. Some pizza boxes shake and drop after 0.6 seconds underfoot. They return if you miss a jump. Steam alley has three pots in a row with a route above them. In the last jump puzzle every box collapses, so keep moving.
-- Executive suite. Enter the lift for a sprint review with the CEO. Your three hearts refill. Jump between the green goalposts to fire a pizza slice. Jump over incoming red tickets and move out of the red columns before tickets drop. Land three hits to win. Each round moves the goal and shortens the opening.
+The original PNGs, Lilita font and OFL license live in `assets/`.
 
-## Controls
-- Choose Clock in on the title screen, then pick an employee to play the full game. Choose Title screen from pause or the results screen to end the current run and return to the menu.
-- A and D or left and right arrows move. Space, W or up jumps. Hold to jump higher.
-- Use the on-screen controls on touch devices. Landscape gives a larger view.
-- P or Escape pauses. M toggles sound. F requests full screen in browsers that support it.
-- Every eight pizza slices restore a missing heart. You can have up to three hearts.
-- Land on a manager or Scope Creep to flatten them. Hold jump on impact to bounce higher and chain stomps. Try a running jump just before the third checkpoint.
-- Coffee lets you charge through enemies from the side for 4.5 seconds. Stay clear of desk gaps.
-- The clock starts at 4:58, which gives you two minutes. Defeat the CEO by 5 PM. Overtime still counts. Boss retries preserve the run clock and office stats. The browser saves the best full run with a boss win and the mute setting when local storage is available. Checkpoints are for the current run only.
-- Boss practice starts a separate fight from the title screen. It does not affect full-run records.
-- Stand still for 12 seconds in the office, meeting room or kitchen and watch the raccoon. His remarks rotate, and movement or jumping dismisses them. The run clock keeps ticking.
+## Play and build
 
-## Editing and rebuilding
-Run `node build.cjs` from the extracted source folder with Node.js. No packages or server are needed. Open the resulting Pizza-Party.html. The source index.html is a template, not the built game.
+Run the following in the project root with Node 22.12+ and npm.
 
-- index.html contains the view, overlays, controls and responsive styles.
-- game.js contains the fixed-step physics, the deadline, canvas renderer, music and sounds. World coordinates use a 1600 × 900 viewport.
-- level.js contains the layout as a row of sections. Coordinates are measured from the left edge of each section, so you can add, move or resize one without touching the rest. It also contains the sign-off buttons.
-- results.js contains level exits, the results screen, restarts and the transitions between levels.
-- effects.js contains visual effects only: squash and stretch, paper, stomp captions, enemy speech and office light.
-- idle.js controls blinks, the turn toward the player, dialogue timing and the speech bubble. Edit maxLines or anitaLines to change his remarks. The four expressions use assets/idle.png. Portrait phones show the remark above the game. Reduced motion keeps the direct gaze and skips the intermediate poses.
-- boss.js controls the CEO poses, rounds, moving goalposts and ticket attacks. The scene uses suite.png and the four-pose ceo.png sprite sheet.
-- assets/title.png contains the opening illustration. The title screen uses live HTML buttons and canvas sparkles that respect reduced motion.
-- assets contains the PNGs and the Lilita One typeface from Fontsource. The SIL Open Font License is included in assets/OFL.txt and embedded in the built page. The meeting and kitchen images each have an upper wall layer and a lower counter. The four objects in props.png supply the chair, pot, laptop and pizza box.
-- prompts contains the original art direction and the prompts for the extra gameplay assets. The original office art supplies the binder sprites. The clean office supplies the scrolling background. All characters use pre-rendered 2D art.
-
-## Optional browser tests
-With Playwright and Chrome available, go into the tests folder after building the game. The level test searches for a route that loses no hearts and checks that the filing climb and sign-off puzzle cannot be skipped. Run each script with the built HTML file as its argument. The scripts write screenshots into the current folder.
-
+```sh
+npm ci
+npm run dev
 ```
-node flow-test.cjs ../Pizza-Party.html
-node level-test.cjs ../Pizza-Party.html
-node verify.cjs ../Pizza-Party.html
-node boss-test.cjs ../Pizza-Party.html
-node reactions.cjs ../Pizza-Party.html
-node artwork-check.cjs ../Pizza-Party.html
-node idle-test.cjs ../Pizza-Party.html
+
+Vite serves the game on all network interfaces at port 5186 by default. Use the Network URL it prints. Choose Start, select Easy, Normal or Hard, then pick a character. How to Play on the title screen shows the controls. Move with arrows or A/D, hold Space, Up or W to jump higher. Hold Down, S or the touch down arrow to duck. Ducking brakes movement and lowers your hitbox while grounded. Jump to spring out of the crouch. Crossing the lip of a pit triggers a startled reaction. You can still jump for a split second after walking off the edge. P or Escape pauses, M toggles sound and F requests fullscreen. Touch controls appear on phones.
+
+Each level has 32 slices. A villain hit costs one heart and drops all the pizza collected in that level. Slices from completed levels are safe. Stomps, espresso charges and environmental hazards do not cost pizza. Every eight slices restore one missing heart.
+
+`npm run build` regenerates the artwork, checks TypeScript and creates hosted and standalone pages.
+
+- Host `dist/index.html`, `dist/characters.html`, `dist/levels.html`, `dist/bundle/` and `dist/art/` together.
+- Open `dist/Pizza-Party-Characters.html` directly to browse the cast and poses offline.
+- Open `dist/Pizza-Party.html` directly for the offline version. It embeds the artwork, game, audio synthesis, font and license.
+
+The hosted version fetches the title, then portraits, then the chosen player and current room. The next room starts decoding 60% of the way through the current one. The offline file follows the same decode schedule with all bytes already present. Browser caches may retain images after the game drops its references.
+
+## Editing the game
+
+- [Heroes & Villains](characters.html) shows the roster and the CEO. Select a character, then open a pose or play the slideshow. Use the left and right arrows to step through poses and Escape to close.
+- [Characters and animation guide](CHARACTERS.md) covers the roster and how to add new art.
+- [Campaign](src/campaign.json) sets order, music, scenery and text. Add a layout under [levels](src/levels), register its function in [route.js](src/route.js) and add its ID to the campaign. Reuse an existing theme or extend [room loading](src/assets.js) and [rendering](src/render.js) together. The last room ends at the lift. Earlier rooms have exit tape.
+- [Difficulty](src/difficulty.json) controls the two sign-off windows, collapse delay, patrol speed, warnings and CEO openings. Normal preserves the original five-second sign-off and 0.6-second box delay. Run and jump physics stay the same on all three settings.
+- [Physics](src/physics.js) advances in 1/120-second steps. [Motion](src/animation.ts) chooses a visual state while [effects](src/effects.js) handles reactions. [Results](src/results.js) handles records, replays and transitions. Full-run records are separate for each route and difficulty. Room times use the room ID and difficulty.
+- [Level map](levels.html) shows the current run and proposed additions. The office leads to the meeting room, kitchen and CEO. The two-minute deadline still allows overtime.
+
+## Verification
+
+Build once and keep the development server running. In another terminal at the project root run the following.
+
+```sh
+npx playwright install chromium
+npm test
+npm run benchmark
 ```
+
+Set `GAME_URL` to the Vite Network URL if the default port or interface differs. Tests use a development-only harness and write screenshots into `test-results/`. The pose checks exercise ducking, overhead contact, pizza loss, safe stomps and charges, late jumps, falls and retries for both heroes. The solver searches actual movement inputs through all flags and exits, replays the route, then controls the CEO fight. The offline checks use Chromium with network access disabled. The benchmark samples 60 animation frame intervals in each scene at a touch-enabled 844 × 390 viewport and exercises the actual results buttons, room loads and boss restart. It moves directly to exits to keep the benchmark short.
+
+Mobile emulation measures the development machine. For device validation, play on a physical phone over the LAN, especially the filing climb, sign-off laptops and steam alley. Check missed jumps and deaths by checkpoint with both touch and keyboard before finalizing difficulty.
+
+## Shared leaderboard
+
+Use the trophy on the title screen to view the ten fastest campaign finishes per difficulty. After a full win, choose Leaderboard and post a public nickname. More slices win ties at the same millisecond. Each run can appear once, and names are not reserved. Standalone offline games stay local.
+
+With no DATABASE_URL, npm run dev uses temporary in-memory Postgres shared by everyone on that server. Restarting clears these scores. They never transfer to Neon. Run node tests/board-ui.mjs against that temporary board to exercise mobile posting.
+
+### Connect Neon
+
+1. Put the Neon Postgres connection string in the project root's ignored .env.local as `DATABASE_URL=postgresql://...`. Keep its SSL parameters. Never use a VITE_ prefix for this secret.
+2. Run `npm run db:setup` once per database with a role allowed to create tables and indexes. The script can be rerun safely.
+3. Restart `npm run dev`. Verify the temporary-board notice has disappeared and the trophy shows scores or the empty board.
+4. For hosting, deploy the Node handler in api/leaderboard.js at /api/leaderboard alongside the Vite build and set DATABASE_URL in the server environment. Static hosting alone cannot run the API. The runtime role needs SELECT and INSERT on pizza_runs. Preview uses the same Neon setting and has no temporary fallback.
+
+The API checks input ranges and ignores repeated run IDs. It trusts browser-reported times and nicknames. Use this for friendly competition. Before a public contest, add submission rate limits and server-side run verification.

@@ -1,0 +1,25 @@
+{
+  "name": "pizza-party-next",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "assets": "node scripts/assets.mjs",
+    "dev": "npm run assets && vite",
+    "build": "npm run assets && tsc --noEmit && vite build && node scripts/offline.mjs",
+    "preview": "vite preview",
+    "test": "node tests/leaderboard.mjs && node tests/poses.mjs && node tests/game.mjs && node tests/characters.mjs",
+    "benchmark": "node tests/benchmark.mjs",
+    "db:setup": "node --env-file-if-exists=.env.local scripts/setup-board.mjs"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3",
+    "playwright": "1.65.2",
+    "sharp": "0.34.5",
+    "typescript": "5.9.3",
+    "vite": "8.4.1"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "^1.2.2"
+  }
+}
