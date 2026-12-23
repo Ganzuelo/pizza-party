@@ -96,6 +96,21 @@ for (const [i, rect] of [
   [647, 638, 607, 616],
 ].entries())
   await image('ceo' + i, 'ceo', 472, rect)
+for (const [key, rect] of [
+  ['billPoint', [0, 0, 672, 642]],
+  ['billDizzyLeft', [672, 0, 672, 642]],
+  ['billDizzyRight', [0, 672, 672, 642]],
+])
+  await image(key, 'billChair', 472, rect)
+await image('billSpinUp', 'billReactions', 472, [0, 0, 672, 642])
+await image('billHeadBoop', 'billReactions', 472, [672, 0, 672, 642])
+for (const [i, rect] of [
+  [0, 0, 672, 642],
+  [672, 0, 672, 642],
+  [0, 672, 672, 642],
+  [672, 672, 672, 642],
+].entries())
+  await image('billSpin' + i, 'billSpin', 472, rect)
 for (const [i, rect] of [
   [30, 48, 686, 454],
   [746, 198, 753, 286],

@@ -10,7 +10,7 @@ await run(async (page) => {
     pathToFileURL(resolve('dist/Pizza-Party-Characters.html')).href,
   )
   for (const p of [gallery, mobile]) {
-    const counts = { max: 20, anita: 20, manager: 3, scope: 3, turtle: 7, bull: 7, gull: 17, phil: 7, ceo: 4 }
+    const counts = { max: 20, anita: 20, manager: 3, scope: 3, turtle: 7, bull: 7, gull: 17, phil: 7, ceo: 13 }
     assert.equal(await p.locator('#roster button').count(), Object.keys(counts).length)
     for (const [id, count] of Object.entries(counts)) {
       const card = p.locator('[data-id="' + id + '"]')
@@ -48,12 +48,23 @@ await run(async (page) => {
         })
         assert.deepEqual(animation, [560, 246, true])
       }
+      if (id === 'ceo') {
+        assert.equal(await p.textContent('#pose'), 'Tornado attack')
+        for (const label of ['Spin-up', 'Spin 1', 'Dizzy left', 'Head boop']) {
+          const src = await p.locator('#poses button').filter({ hasText: label })
+            .locator('img').evaluate(img => img.src)
+          await p.waitForFunction(expected => {
+            const frame = document.querySelector('#preview img')
+            return frame.naturalWidth && frame.src === expected
+          }, src)
+        }
+      }
       await p.click('#next')
       assert.equal(await p.textContent('#number'), '1 / ' + count)
       await p.keyboard.press('Escape')
     }
     await p.click('#slideshow')
-    await p.waitForFunction(() => document.querySelector('#number').textContent === '2 / 4')
+    await p.waitForFunction(() => document.querySelector('#number').textContent === '2 / 13')
     await p.click('#toggle')
     assert.equal(await p.textContent('#toggle'), 'Play poses')
     await p.click('#close')

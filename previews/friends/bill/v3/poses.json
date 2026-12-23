@@ -78,6 +78,28 @@
         336,
         640
       ]
+    },
+    "spinUp": {
+      "sheet": "reactions.png",
+      "x": 0,
+      "y": 0,
+      "width": 672,
+      "height": 672,
+      "anchor": [
+        336,
+        640
+      ]
+    },
+    "headBoop": {
+      "sheet": "reactions.png",
+      "x": 672,
+      "y": 0,
+      "width": 672,
+      "height": 672,
+      "anchor": [
+        336,
+        640
+      ]
     }
   }
 }

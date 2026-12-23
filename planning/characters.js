@@ -64,10 +64,34 @@ for (const [id, villain] of Object.entries(characters.villains)) {
   }
   cast.push({ id, name, role: 'Villain', portrait: id, poses })
 }
+// Match Bill's head width in the tornado. The original portraits have a tighter crop.
+const chairScale = 0.75
+const spin = [0, 1, 2, 3].map(i => ({ label: 'Spin ' + (i + 1), image: 'billSpin' + i, durationMs: 65 }))
+const dizzy = [
+  { label: 'Dizzy left', image: 'billDizzyLeft', durationMs: 300, scale: chairScale },
+  { label: 'Dizzy right', image: 'billDizzyRight', durationMs: 300, scale: chairScale },
+]
+const spinUp = { label: 'Spin-up', image: 'billSpinUp', durationMs: 180, scale: chairScale }
+const headBoop = { label: 'Head boop', image: 'billHeadBoop', durationMs: 480, scale: chairScale }
+const attack = [
+  { image: 'billPoint', durationMs: 700, scale: chairScale },
+  spinUp,
+  ...Array(6).fill(spin).flat(),
+  { image: 'billSpin0', durationMs: 110 },
+  { ...spinUp, durationMs: 90 },
+  ...dizzy, ...dizzy, headBoop,
+]
 // The executive suite loads the boss separately from the roaming villains.
 cast.push({
   id: 'ceo', name: 'The CEO', role: 'Boss', portrait: 'ceo0',
-  poses: ['Idle', 'Point', 'Hit', 'Defeated'].map((label, i) => ({ label, image: 'ceo' + i })),
+  poses: [
+    ...['Idle', 'Point', 'Hit', 'Defeated'].map((label, i) => ({ label, image: 'ceo' + i, scale: 0.60 })),
+    spinUp, ...spin, ...dizzy, headBoop,
+    {
+      label: 'Tornado attack', image: 'billSpin0', sequence: attack,
+      durationMs: attack.reduce((total, frame) => total + frame.durationMs, 0),
+    },
+  ],
 })
 
 function picture(key) {
@@ -77,8 +101,14 @@ function picture(key) {
   return img
 }
 
-function poseImage({ image, lids, thumbnail }, inGrid = false) {
+function poseImage({ image, lids, thumbnail, scale }, inGrid = false) {
   const img = picture(inGrid && thumbnail ? thumbnail : image)
+  if (!inGrid && image.startsWith('billSpin')) img.style.objectPosition = 'center bottom'
+  if (scale && !inGrid) {
+    img.style.objectPosition = 'center bottom'
+    img.style.transformOrigin = 'center bottom'
+    img.style.transform = 'scale(' + scale + ')'
+  }
   if (!lids) return img
   // Match the selection blink in src/cast.js, in the portrait's original crop coordinates.
   const [x, y, height, row] = lids
@@ -130,11 +160,23 @@ for (const member of cast) {
 }
 select(cast[0])
 
+let frameTimer
 function show(i) {
+  clearTimeout(frameTimer)
   const count = current.poses.length
   index = (i + count) % count
   const pose = current.poses[index]
-  byId('preview').replaceChildren(poseImage(pose))
+  const preview = byId('preview')
+  if (pose.sequence) {
+    const frames = pose.sequence.map(frame => poseImage(frame))
+    function draw(n) {
+      preview.replaceChildren(frames[n])
+      frameTimer = setTimeout(() => draw((n + 1) % frames.length), pose.sequence[n].durationMs)
+    }
+    draw(0)
+  } else {
+    preview.replaceChildren(poseImage(pose))
+  }
   byId('pose').textContent = pose.label
   byId('number').textContent = (index + 1) + ' / ' + count
 }
@@ -171,7 +213,10 @@ byId('toggle').onclick = () => play(!timer)
 byId('prev').onclick = () => step(-1)
 byId('next').onclick = () => step(1)
 byId('close').onclick = () => dialog.close()
-dialog.onclose = () => play(false)
+dialog.onclose = () => {
+  clearTimeout(frameTimer)
+  play(false)
+}
 dialog.onclick = (event) => {
   if (event.target === dialog) dialog.close()
 }
