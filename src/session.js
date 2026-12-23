@@ -78,6 +78,7 @@ function clearInput() {
 }
 function state(next) {
   world.mode = next
+  if (next !== 'select') world.castPick = null
   captureWin()
   game.dataset.mode = world.mode
   clearInput()

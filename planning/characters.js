@@ -13,6 +13,8 @@ const labels = {
   idle: 'Idle', step: 'Step', run: 'Run', hero: 'Stride', air: 'Jump', bend: 'Bend',
   duck: 'Duck', slip: 'Slip', panic: 'Panic', flinch: 'Flinch', recoil: 'Recoil',
   blink: 'Blink', glance: 'Glance', stare: 'Stare', shut: 'Portrait blink', talk: 'Talk',
+  clearCheer: 'Level clear', clearSettle: 'Level clear · Settle', bossCheer: 'Boss defeated',
+  bossLeap: 'Boss defeated · Jump',
 }
 const cast = []
 for (const [id, hero] of Object.entries(characters.heroes)) {

@@ -1,6 +1,6 @@
 import definitions from './clips.json'
 type Clip = keyof typeof definitions
-type Frame = [string, number, number, number]
+type Frame = [name: string, duration: number, height: number, lift: number, endLift?: number]
 type Motion = {
   clip?: Clip
   elapsed: number
@@ -19,6 +19,7 @@ type Motion = {
 
 const standDuration = Number(definitions.stand.frames[0][1])
 const impactDuration = definitions.impact.frames.reduce((sum, f) => sum + Number(f[1]), 0)
+export const clearDuration = definitions.celebrate.frames.reduce((sum, f) => sum + Number(f[1]), 0)
 
 function nextClip(h: Motion): Clip | undefined {
   if (h.pit) return 'pit'
@@ -55,10 +56,10 @@ export function sampleClip(clip: Clip, elapsed: number, stride: number, reduced:
   let time = ['run', 'sprint', 'walk'].includes(clip) ? stride : elapsed
   if (loop) time %= duration
   if (reduced) time = clip === 'duck' || clip === 'pit' ? duration : 0
-  for (const [name, length, height, lift] of frames) {
-    if (time < length) return { name, height, lift: reduced ? 0 : lift }
+  for (const [name, length, height, lift, endLift = lift] of frames) {
+    if (time < length) return { name, height, lift: reduced ? 0 : lift + (endLift - lift) * time / length }
     time -= length
   }
-  const [name, , height, lift] = frames[frames.length - 1]
-  return { name, height, lift: reduced ? 0 : lift }
+  const [name, , height, lift, endLift = lift] = frames[frames.length - 1]
+  return { name, height, lift: reduced ? 0 : endLift }
 }

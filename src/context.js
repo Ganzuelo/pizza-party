@@ -48,6 +48,7 @@ const world = {
   ready: false,
   loading: false,
   boss: null,
+  castPick: null,
   level: 0,
   clear: null,
   wipe: null,

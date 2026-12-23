@@ -167,7 +167,8 @@ function tick(dt) {
 }
 function simulate(dt) {
   const h = world.hero
-  if (world.boss && world.boss.stage === 'defeat') {
+  if (world.boss?.stage === 'defeat') {
+    if (h.on) world.boss.celebration = (world.boss.celebration ?? 0) + dt
     world.anim += dt
     bossStep(dt)
     updateParticles(dt)

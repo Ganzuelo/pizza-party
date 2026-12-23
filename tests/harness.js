@@ -6,6 +6,8 @@ import { respawn, start } from '../src/session.js'
 import { render } from '../src/render.js'
 import { enterBoss } from '../src/boss.js'
 import { startBattle } from '../src/battle.js'
+import { stepCast } from '../src/cast.js'
+import { clearStep } from '../src/results.js'
 
 export const testGame = {
   world,
@@ -27,4 +29,6 @@ export const testGame = {
   render,
   enterBoss,
   startBattle,
+  stepCast,
+  clearStep,
 }

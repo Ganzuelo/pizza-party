@@ -10,7 +10,7 @@ await run(async (page) => {
     pathToFileURL(resolve('dist/Pizza-Party-Characters.html')).href,
   )
   for (const p of [gallery, mobile]) {
-    const counts = { max: 16, anita: 16, manager: 3, scope: 3, turtle: 7, bull: 7, gull: 17, ceo: 4 }
+    const counts = { max: 20, anita: 20, manager: 3, scope: 3, turtle: 7, bull: 7, gull: 17, ceo: 4 }
     assert.equal(await p.locator('#roster button').count(), Object.keys(counts).length)
     for (const [id, count] of Object.entries(counts)) {
       const card = p.locator('[data-id="' + id + '"]')

@@ -23,6 +23,7 @@ import { burst, updateParticles } from './physics.js'
 import { enterBoss } from './boss.js'
 import { openBosses } from './battle.js'
 import { shadow, box, grad, label, oval } from './drawing.js'
+import { clearDuration } from './animation.ts'
 // Levels and the results screen. Each room is its own level with a finish line.
 // Crossing it stops the clock, plays a short celebration and shows the results.
 const ratings = [
@@ -106,7 +107,7 @@ function finishLevel() {
     record,
     open: false,
     done: false,
-    hops: 0,
+    celebration: 0,
     count: 0,
     tick: 0,
   }
@@ -214,17 +215,16 @@ function clearStep(dt) {
       h.on = true
       h.support = null
     }
-  } else if (!less && r.hops < 2 && hasNext(world.level)) {
-    r.hops++
-    h.vy = -820
-    h.on = false
+    h.elapsed += dt
+  } else {
+    r.celebration += dt
   }
   updateParticles(dt)
   fxTick(dt)
   world.camera +=
     (clamp(h.x - 480, rooms[world.level].start, rooms[world.level].stop - W) - world.camera) *
     (1 - Math.exp(-dt * 10))
-  if (!r.open && r.age >= (less ? 0.3 : 0.95)) openResults()
+  if (!r.open && r.celebration >= (less ? 0.3 : clearDuration)) openResults()
   if (r.open && !r.done) {
     r.count += dt
     const f = less ? 1 : clamp((r.count - 0.2) / 0.95, 0, 1)

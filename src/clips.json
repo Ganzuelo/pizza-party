@@ -94,11 +94,28 @@
   },
   "lost": { "loop": false, "frames": [["stare", 1, 205, 0]] },
   "celebrate": {
-    "loop": true,
+    "loop": false,
     "frames": [
-      ["stare", 2.4, 218, 0],
-      ["shut", 0.15, 218, 0],
-      ["stare", 0.85, 218, 0]
+      ["clearCheer", 0.4, 218, 0],
+      ["clearSettle", 0.35, 218, 0]
+    ]
+  },
+  "bossJumpAndSettle": {
+    "loop": false,
+    "frames": [
+      ["bossCheer", 0.22, 218, 0],
+      ["bossLeap", 0.15, 208, 0, 44],
+      ["bossLeap", 0.15, 208, 44, 0],
+      ["clearSettle", 0.48, 218, 0]
+    ]
+  },
+  "bossJump": {
+    "loop": false,
+    "frames": [
+      ["bossCheer", 0.22, 218, 0],
+      ["bossLeap", 0.15, 208, 0, 44],
+      ["bossLeap", 0.15, 208, 44, 0],
+      ["bossCheer", 0.48, 218, 0]
     ]
   }
 }

@@ -3,7 +3,7 @@ import { tick } from './physics.js'
 import { clearStep } from './results.js'
 import { manageRoom, waitForArt, decode } from './assets.js'
 import { render } from './render.js'
-import { makeRoster } from './cast.js'
+import { makeRoster, stepCast } from './cast.js'
 import { makeBosses } from './battle.js'
 import { setup } from './session.js'
 import { muteButton } from './audio.js'
@@ -30,7 +30,8 @@ function frame(now) {
     clearStep(elapsed)
   } else {
     lag = 0
-    if (['ready', 'select'].includes(world.mode) && !less) world.anim += elapsed
+    if (world.mode === 'select') stepCast(elapsed)
+    else if (world.mode === 'ready' && !less) world.anim += elapsed
   }
   if (world.mode === 'play') manageRoom()
   render()

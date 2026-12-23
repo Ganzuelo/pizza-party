@@ -3,6 +3,7 @@ import {
   rooms,
   W,
   art,
+  characters,
   c,
   H,
   sin,
@@ -335,9 +336,16 @@ function player() {
     y = h.y
   if (!gapAt(x)) shadow(x, ground, Math.max(53, 119 - (ground - y) * 0.13))
   if (h.support) shadow(x, y, 98)
+  const boss = world.boss?.stage === 'defeat' ? world.boss : null
+  if (h.on && (world.clear || boss)) {
+    const clip = boss ? characters.heroes[world.player1].bossCelebration ?? 'bossJumpAndSettle' : 'celebrate'
+    const pose = sampleClip(clip, boss ? boss.celebration ?? 0 : world.clear.celebration, 0, less)
+    sprite(art[pose.name], x, y - pose.lift, pose.height, h.dir)
+    return
+  }
   if (!h.pit && h.clip !== 'impact' && h.immune && Math.floor(h.immune * 12) % 2) c.globalAlpha = 0.48
-  const clip = world.mode === 'lost' && !h.hit ? 'lost' : world.clear && h.on ? 'celebrate' : h.clip
-  const pose = clip ? sampleClip(clip, world.clear ? world.clear.age : h.elapsed, h.stride, less) : null
+  const clip = world.mode === 'lost' && !h.hit ? 'lost' : h.clip
+  const pose = clip ? sampleClip(clip, h.elapsed, h.stride, less) : null
   const img = pose ? art[pose.name] : idleFrame(h.rest)
   const height = pose?.height ?? 218
   if (!h.pit && h.boost > 0) {

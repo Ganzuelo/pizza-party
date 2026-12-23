@@ -23,8 +23,13 @@
         "blink": ["idle", 51, 10, 498, 600],
         "glance": ["idle", 678, 10, 498, 600],
         "stare": ["idle", 51, 637, 498, 600],
-        "talk": ["idle", 678, 637, 498, 600]
+        "talk": ["idle", 678, 637, 498, 600],
+        "clearCheer": ["maxCelebrations", 36, 14, 536, 595],
+        "clearSettle": ["maxCelebrations", 662, 14, 536, 595],
+        "bossCheer": ["maxCelebrations", 36, 642, 536, 594],
+        "bossLeap": ["maxCelebrations", 685, 631, 536, 568]
       },
+      "bossCelebration": "bossJump",
       "lids": [199, 103, 600, 0]
     },
     "anita": {
@@ -52,7 +57,11 @@
         "blink": ["anitaIdle", 19, 10, 519, 603],
         "glance": ["anitaIdle", 632, 10, 519, 603],
         "stare": ["anitaIdle", 19, 637, 519, 603],
-        "talk": ["anitaIdle", 632, 637, 519, 603]
+        "talk": ["anitaIdle", 632, 637, 519, 603],
+        "clearCheer": ["anitaCelebrations", 19, 13, 522, 600],
+        "clearSettle": ["anitaCelebrations", 632, 13, 522, 600],
+        "bossCheer": ["anitaCelebrations", 20, 637, 522, 602],
+        "bossLeap": ["anitaBossJump", 101, 47, 1078, 1160]
       },
       "lids": [191, 103, 603, 1]
     }

@@ -1,6 +1,5 @@
 import { rooms, world, art, characters, $ } from './context.js'
 import { layer } from './drawing.js'
-import { portraits } from './cast.js'
 import { clearInput, start, setup, state } from './session.js'
 import { audio } from './audio.js'
 import bosses from './bosses.json' with { type: 'json' }
@@ -106,7 +105,6 @@ async function loadHero() {
       art[key] = await decode(world.player1 + '-' + key)
     }),
   )
-  art.shut = portraits[world.player1].shut
 }
 async function waitForArt(work) {
   if (world.loading) return
