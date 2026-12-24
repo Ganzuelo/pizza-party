@@ -57,8 +57,10 @@
       "bull-extended",
       "bull-passing",
       "bull-skid",
-      "bull-impact",
-      "bull-flat",
+      "bull-inhale",
+      "bull-exhale",
+      "bull-boop",
+      "bull-defeated",
       "pizza"
     ]
   }

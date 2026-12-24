@@ -1,18 +1,24 @@
-import { world, ground, $, profiles, less, c, art, W, H } from './context.js'
+import { world, ground, $, profiles, less, c, art, W, H, characters } from './context.js'
 import { burst, hurt } from './physics.js'
 import { state } from './session.js'
 import { shadow, oval, label, pill } from './drawing.js'
+
+import { drawDizzy, drawQuip, quip } from './ray-reactions.js'
 
 const rounds = [
   { speed: 802, open: 3.35 },
   { speed: 920, open: 2.65 },
   { speed: 1040, open: 2.12 },
 ]
-const instructions = 'Jump over Ray while he’s red. Boop his head three times when the stars appear.'
+const instructions = 'Jump over Ray while he’s red. Boop his head three times while he’s winded.'
 
-// The standing pose faces into the room after the skid. Aim between the horns.
-const headX = (b) => b.x + b.dir * 62
-const headY = ground - 316
+const { winded, stomp } = characters.villains.bull.motion
+const [boopTime, quipTime] = stomp.durationMs.map((ms) => ms / 1000)
+function breath(age) {
+  return less ? 'exhale' : winded.poses[Math.floor((age * 1000) / winded.frameMs) % winded.poses.length]
+}
+// Both frames share a hoof baseline. The crown drops and moves forward on exhale.
+const crownY = (age) => ground - (breath(age) === 'exhale' ? 261 : 319)
 
 // Battle Mode calls setup() before entry. The campaign never enters this arena.
 export function enterRay(battle) {
@@ -63,9 +69,11 @@ export function rayStep(dt) {
     }
     case 'cool': {
       // Require a downward crossing. Running through him or jumping from below never scores.
-      const landing = !h.on && h.vy > 0 && h.y >= headY && h.y - h.vy * dt <= headY
-      if (landing && Math.abs(h.x - headX(b)) < 100) {
-        burst(headX(b), headY, 20, ['#ffe471', '#fff4a4'], 220)
+      const headX = b.x + b.dir * (breath(b.age) === 'exhale' ? 68 : 0)
+      const headY = crownY(b.age)
+      const landing = !h.on && h.vy > 0 && h.y >= headY && h.y - h.vy * dt <= crownY(b.age - dt)
+      if (landing && Math.abs(h.x - headX) < 100) {
+        burst(headX, headY, 20, ['#ffe471', '#fff4a4'], 220)
         h.y = headY
         h.vy = -950
         h.vx = b.dir * 470
@@ -78,7 +86,7 @@ export function rayStep(dt) {
       break
     }
     case 'hit':
-      if (b.age >= 0.6) phase(b, 'ready')
+      if (b.age >= boopTime) phase(b, 'ready')
       break
     case 'defeat':
       // Normal hero physics stops during a boss celebration.
@@ -92,16 +100,17 @@ export function rayStep(dt) {
           h.on = true
         }
       }
-      if (b.age >= 2) state('won')
+      if (b.age >= boopTime && b.age - dt < boopTime) $('#status').textContent = quip.join(' ')
+      if (b.age >= boopTime + quipTime) state('won')
   }
 }
 
 export function rayTip() {
   switch (world.boss.stage) {
     case 'skid':
-      return 'Wait for the stars!'
+      return 'Wait until Ray is out of breath!'
     case 'cool':
-      return 'Boop Ray on the head!'
+      return 'Ray’s winded! Boop him on the head!'
     case 'hit':
       return 'Boop! Get ready for the next charge.'
     case 'defeat':
@@ -119,7 +128,7 @@ export function rayScreen() {
     pauseLine: instructions,
     pauseStats: [
       ['Charge warning', 'Two snorts'],
-      ['Stars above Ray', 'Land on his head'],
+      ['Winded Ray', 'Land on his head'],
       ['Resume', 'P or Escape'],
     ],
     lostLine: 'Ray pushed straight to production.',
@@ -225,10 +234,12 @@ function poseFor(b) {
       return less || Math.floor(b.age / 0.09) % 2 ? ['bull-passing', 208] : ['bull-extended', 208]
     case 'skid':
       return ['bull-skid', 238]
+    case 'cool':
+      return ['bull-' + breath(b.age), 253, 14]
     case 'hit':
-      return ['bull-impact', 214]
+      return ['bull-boop', 268, 24]
     case 'defeat':
-      return b.age < 0.2 ? ['bull-impact', 214] : ['bull-flat', 110]
+      return b.age < boopTime ? ['bull-boop', 268, 24] : ['bull-defeated', 187, 6]
     default:
       return ['bull', 245]
   }
@@ -236,13 +247,7 @@ function poseFor(b) {
 
 export function drawRay() {
   const b = world.boss
-  if (b.stage === 'cool') {
-    for (const side of [-1, 0, 1]) {
-      const y = headY - 90 + Math.abs(side) * 18 + (less ? 0 : 6 * Math.sin(b.age * 5 + side))
-      label('★', headX(b) + side * 60, y, 46, '#ffe471', 'center', 7)
-    }
-  }
-  const [pose, height] = poseFor(b)
+  const [pose, height, inset = 0] = poseFor(b)
   const img = art[pose],
     h = bossScale * height,
     w = (h * img.width) / img.height
@@ -259,9 +264,13 @@ export function drawRay() {
             : 0
   shadow(b.x, ground, w * 0.56)
   c.save()
-  c.translate(b.x, ground - bossScale * (pose === 'bull-extended' ? 12 : pose === 'bull-skid' ? -9 : 0))
+  c.translate(
+    b.x,
+    ground + inset - bossScale * (pose === 'bull-extended' ? 12 : pose === 'bull-skid' ? -9 : 0),
+  )
   c.scale(-b.dir, 1)
   c.drawImage(img, -w / 2, -h, w, h)
+  if (pose === 'bull-boop') drawDizzy(b.age, w, h)
   if (heat > 0) {
     if (!hot.has(img)) hot.set(img, flush(img, pose))
     c.globalAlpha = heat
@@ -277,4 +286,5 @@ export function drawRay() {
     }
   }
   c.restore()
+  if (pose === 'bull-defeated') drawQuip(b)
 }

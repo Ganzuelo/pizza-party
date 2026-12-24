@@ -10,7 +10,7 @@ await run(async (page) => {
     pathToFileURL(resolve('dist/Pizza-Party-Characters.html')).href,
   )
   for (const p of [gallery, mobile]) {
-    const counts = { max: 20, anita: 20, manager: 3, scope: 3, turtle: 7, bull: 7, gull: 17, phil: 7, ceo: 13 }
+    const counts = { max: 20, anita: 20, manager: 3, scope: 3, turtle: 7, bull: 9, gull: 17, phil: 7, ceo: 13 }
     assert.equal(await p.locator('#roster button').count(), Object.keys(counts).length)
     for (const [id, count] of Object.entries(counts)) {
       const card = p.locator('[data-id="' + id + '"]')
@@ -24,7 +24,8 @@ await run(async (page) => {
           new Set(nodes.filter(img => img.naturalWidth > 0).map(img => img.src)).size)
         assert.equal(imgs, count, id + ' should have distinct images')
         const labels = await p.locator('#poses button').allTextContents()
-        assert.ok(labels.includes('Stomped') && labels.includes('Flattened'))
+        if (id === 'bull') assert.deepEqual(labels.slice(-4), ['Inhale', 'Exhale', 'Boop', 'Defeated'])
+        else assert.ok(labels.includes('Stomped') && labels.includes('Flattened'))
         if (id === 'gull') {
           assert.ok(labels.includes('Dazed') && labels.includes('Seated'))
           assert.equal(labels.filter(l => l.endsWith('· Empty')).length, 4)

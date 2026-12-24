@@ -125,14 +125,17 @@
         "extended": ["bullCharge", 793, 0, 704, 460],
         "passing": ["bullCharge", 53, 522, 666, 478],
         "skid": ["bullCharge", 846, 481, 682, 543],
-        "impact": ["bullStomp", 46, 27, 922, 672],
-        "flat": ["bullStomp", 968, 310, 1164, 406]
+        "inhale": ["bullWinded", 0, 0, 912, 887],
+        "exhale": ["bullWinded", 862, 0, 912, 887],
+        "boop": ["bullBoop"],
+        "defeated": ["bullDefeated"]
       },
       "motion": {
         "facing": "left",
         "anchor": "bottom center",
         "charge": {"poses":["windup","extended","passing","skid"],"durationMs":[350,90,90,240],"loop":false},
-        "stomp": {"poses":["impact","flat"],"durationMs":[150,550],"loop":false}
+        "winded": {"poses":["exhale","inhale"],"frameMs":420,"loop":true},
+        "stomp": {"poses":["boop","defeated"],"durationMs":[1050,2700],"loop":false}
       }
     },
     "gull": {

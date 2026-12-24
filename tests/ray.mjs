@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { writeFile } from 'node:fs/promises'
 import { run } from './browser.mjs'
 import { fullGame, routes } from '../src/boards.js'
 
@@ -52,12 +53,26 @@ await run(async (page) => {
       return hits
     })
     assert.deepEqual(blocked, [0, 0, 0])
-    await p.evaluate(() => {
-      const { world, tick, step, render } = testGame
-      for (let i = 0; i < 720 && world.boss.stage !== 'cool'; i++) tick(step)
-      render()
-    })
-    await p.screenshot({ path: 'test-results/ray-cool-' + difficulty + '.png' })
+    // Exercise the actual head heights on both poses, including the static reduced-motion pose.
+    for (const [age, height] of [
+      [0.15, 261],
+      [0.55, phone ? 261 : 319],
+    ]) {
+      const hit = await p.evaluate(
+        ([age, height]) => {
+          const { world: w, tick, step, ground, startBattle, render } = testGame
+          Object.assign(w.boss, { stage: 'cool', age })
+          Object.assign(w.hero, { x: w.boss.x - 40, y: ground - height - 1, vy: 400, on: false })
+          render()
+          tick(step)
+          const stage = w.boss.stage
+          startBattle('ray')
+          return stage
+        },
+        [age, height],
+      )
+      assert.equal(hit, 'hit')
+    }
     const play = (idle) =>
       p.evaluate((idle) => {
         const { world: w, keys, press, tick, step, render } = testGame
@@ -68,6 +83,19 @@ await run(async (page) => {
           if (!stages.has(b.stage)) {
             stages.add(b.stage)
             render()
+          }
+          if (!idle && w.difficulty === 'normal') {
+            const frame = b.stage === 'cool' ? (b.age < 0.42 ? 'exhale' : 'inhale') : b.stage
+            if (
+              ['inhale', 'exhale', 'hit', 'defeat'].includes(frame) &&
+              b.age > (frame === 'defeat' ? 1.5 : frame === 'hit' ? 0.68 : 0.12)
+            ) {
+              window.rayFrames ??= {}
+              if (!window.rayFrames[frame]) {
+                render()
+                window.rayFrames[frame] = document.querySelector('canvas').toDataURL()
+              }
+            }
           }
           keys.clear()
           if (!idle) {
@@ -99,6 +127,16 @@ await run(async (page) => {
     const win = await play(false)
     assert.deepEqual(win.slice(0, 3), ['won', 3, 3])
     assert.equal(await p.textContent('#title'), 'Deploy Cancelled')
+    if (difficulty === 'normal') {
+      const frames = await p.evaluate(() => window.rayFrames)
+      for (const name of ['inhale', 'exhale', 'hit', 'defeat']) {
+        assert.ok(frames[name])
+        await writeFile(
+          'test-results/ray-' + name + '.png',
+          Buffer.from(frames[name].split(',')[1], 'base64'),
+        )
+      }
+    }
     await p.close()
   }
 })
