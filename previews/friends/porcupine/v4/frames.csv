@@ -1,0 +1,6 @@
+character,pose,file,x,y,width,height
+porcupine,base,porcupine.png,7,63,1241,1146
+porcupine,brace,porcupineReactions.png,151,322,558,485
+porcupine,flare,porcupineReactions.png,1006,40,648,773
+porcupine,hold,porcupineReactions.png,147,954,627,717
+porcupine,settle,porcupineReactions.png,1011,1150,559,518

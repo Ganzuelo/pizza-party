@@ -1,0 +1,119 @@
+{
+  "max": {
+    "species": "Raccoon", "job": "Remote associate",
+    "story": "An exhausted dad who needs this paycheck for rent, groceries and daycare. Working from home holds his family together, so he keeps his head down and his Tether dot green, until Herd drags everyone back to the office.",
+    "look": "Tired eyes, yellow hoodie, red sneakers, laptop under one arm",
+    "abilities": [
+      ["Jump", "Tap for a short hop, hold for a full jump."],
+      ["Head stomp", "Land on an enemy to flatten it and bounce. Hold jump to bounce higher."],
+      ["Duck", "Stops and drops low on the ground."],
+      ["Espresso charge", "Coffee gives 4.5 seconds of extra speed. Knocks out enemies and ignores their hits."],
+      ["Pizza heal", "Every 8 slices restores a missing heart."],
+      ["Starts at home", "The commute begins outside his house.", "PIZ-11"]
+    ]
+  },
+  "anita": {
+    "species": "Fox", "job": "Associate",
+    "story": "On the same bottom rung as Max and allergic to corporate nonsense. She keeps one earbud in to drown out the motivational speeches and refuses to let anyone on the floor get steamrolled quietly.",
+    "look": "Unbothered smirk, teal hoodie, red lanyard, iced coffee",
+    "abilities": [
+      ["Jump", "Tap for a short hop, hold for a full jump."],
+      ["Head stomp", "Land on an enemy to flatten it and bounce. Hold jump to bounce higher."],
+      ["Duck", "Stops and drops low on the ground."],
+      ["Espresso charge", "Coffee gives 4.5 seconds of extra speed. Knocks out enemies and ignores their hits."],
+      ["Pizza heal", "Every 8 slices restores a missing heart."],
+      ["Starts at the coffee shop", "The commute begins outside the coffee shop.", "PIZ-11"]
+    ]
+  },
+  "manager": {
+    "name": "Gabe Keeper", "formerly": "The Manager", "tier": "common",
+    "species": "Pigeon", "job": "Middle manager",
+    "story": "Produces no actual work, yet controls everyone's calendar. Gabe patrols the floor checking badge swipes, policing green dots and lecturing people about campus energy.",
+    "look": "Slicked crest, glasses, black suit, purple clipboard",
+    "beat": "Stomp once",
+    "abilities": [
+      ["Patrol", "Walks back and forth and hurts on touch."],
+      ["Pizza spill", "A hit makes you drop all the pizza from this level."]
+    ]
+  },
+  "scope": {
+    "name": "Addie On", "formerly": "Scope Creep", "tier": "common",
+    "species": "Sticky-note gremlin", "job": "Unpaid extra work",
+    "story": "Starts tiny and harmless with one quick add-on, then snowballs all day. Addie is Herd's habit of rewarding hard work with more work.",
+    "look": "Neon sticky notes, fangs, giant silver paperclip",
+    "beat": "Stomp once",
+    "abilities": [
+      ["Patrol", "Scurries back and forth and hurts on touch."],
+      ["Scope creep", "Grows as you collect pizza."],
+      ["Pizza spill", "A hit makes you drop all the pizza from this level."]
+    ]
+  },
+  "porcupine": {
+    "name": "Barb Dwyer", "formerly": "Personal Space", "tier": "common",
+    "species": "Porcupine", "job": "Longtime Herd employee",
+    "story": "Heads down since 2009 and doesn't want a quick chat. Barb isn't really a villain, just someone you shouldn't interrupt.",
+    "look": "Office vest, teal tie, mustard mug, lavender cubicle",
+    "beat": "Can't be stomped. Jump over",
+    "abilities": [
+      ["Stays put", "Sits at the cubicle and never patrols.", "PIZ-2"],
+      ["Quill poke", "Hands and quills shoot up and hurt anyone who lands on top.", "PIZ-2"]
+    ]
+  },
+  "phil": {
+    "tier": "common", "species": "Trout", "job": "Phishing scammer",
+    "story": "A too-friendly trout with a bag full of letters. All he needs is one quick signature.",
+    "look": "Office shirt, tie, Herd lanyard, mailbag",
+    "beat": "Stomp once",
+    "abilities": [
+      ["Letter throw", "Winds up, then throws one low letter. Jump over it.", "PIZ-13"],
+      ["Stays put", "Stands in one spot and faces you.", "PIZ-13"]
+    ]
+  },
+  "turtle": {
+    "name": "Ben Efits", "formerly": "Follow-Up Turtle", "tier": "boss",
+    "species": "Turtle", "job": "HR, People & Belonging",
+    "story": "Glacially slow on raises, accommodations and burnout complaints, yet always on time with a termination notice. It comes with syrupy empathy and a link to a free meditation app.",
+    "look": "Heavy eyelids, round glasses, black suit, wax-sealed envelope",
+    "beat": "Fight not designed yet",
+    "abilities": [
+      ["Shell slide", "Hides in his shell and slides at you.", "Idea"],
+      ["Envelope toss", "Flings wax-sealed envelopes.", "Idea"]
+    ]
+  },
+  "bull": {
+    "name": "Ray Factor", "formerly": "Scrum Master", "tier": "boss",
+    "species": "Bull", "job": "Senior dev leader",
+    "story": "Tears down working systems right before deadlines, ships on Fridays and demands 10x output because you have AI now. When it breaks, he blames the associates and blows up Tether all weekend.",
+    "look": "Black pompadour, gold nose ring, straining suit, gold stopwatch",
+    "beat": "Boop his head 3 times while he’s out of breath after his skid",
+    "abilities": [
+      ["Stopwatch charge", "Charges down and back once or twice. Two snorts warn of the first pass, one warns of each return.", "PIZ-16"],
+      ["Enraged", "Stays red and invincible through each turn. Wait until he’s out of breath.", "PIZ-16"]
+    ]
+  },
+  "gull": {
+    "name": "Sly Deck", "formerly": "Lunch Bandit", "tier": "boss",
+    "species": "Seagull", "job": "Product leader",
+    "story": "Swoops in, drops a chaotic pivot, steals the credit and the best pizza slices, then flies off before anyone asks how it's supposed to work.",
+    "look": "Shifty eyes, rolled sleeves, loose tie, stolen pizza",
+    "beat": "Hit on the head 3 times",
+    "abilities": [
+      ["Circle", "Flies above the arena, out of reach."],
+      ["Dive bomb", "Marks your spot, then dives at it. Faster after each hit."],
+      ["Double dive", "Dives twice in a row in round 3."],
+      ["Dazed", "Stuck on the ground after a dive. This is your opening."]
+    ]
+  },
+  "ceo": {
+    "name": "Bill Yonaire", "formerly": "The CEO", "tier": "boss",
+    "species": "Orange tabby cat", "job": "Founder & CEO of Herd",
+    "story": "The billionaire fat cat of Hysterica. He harvests everyone's privacy to juice the stock price, cancels bonuses, and calls a small stack of cold pizza a generous culture celebration.",
+    "look": "Comb-over, glasses, black suit, ruby ring, leather chair",
+    "quote": "Can we pivot?",
+    "beat": "Jump over the tornado, then stomp Bill’s head while he’s dizzy. Land three stomps to win.",
+    "abilities": [
+      ["Chair roll", "Rolls across the room and points before he attacks."],
+      ["Tornado attack", "Spins across the room in his chair. Watch for a rebound off the wall in the final round."]
+    ]
+  }
+}

@@ -1,5 +1,7 @@
 # Pizza Party Next
 
+[Play Pizza Party](https://pizzaparty.fyi/)
+
 The original PNGs, Lilita font and OFL license live in `assets/`.
 
 ## Play and build
@@ -33,7 +35,7 @@ The hosted version fetches the title, then portraits, then the chosen player and
 - [Bosses](src/bosses.json) fills the Battle Mode menu and the boss leaderboards. Add a boss there with its portrait, artwork keys and `victory` title once its fight is finished, then register the function that starts the fight in [battle.js](src/battle.js). Keep the ID stable, because its scores are stored under `boss-` plus the ID.
 - [Difficulty](src/difficulty.json) controls the two sign-off windows, collapse delay, patrol speed, warnings and CEO openings. Normal preserves the original five-second sign-off and 0.6-second box delay. Run and jump physics stay the same on all three settings.
 - [Physics](src/physics.js) advances in 1/120-second steps. [Motion](src/animation.ts) chooses a visual state while [effects](src/effects.js) handles reactions. [Results](src/results.js) handles records, replays and transitions. Full-run records are separate for each route and difficulty. Room times use the room ID and difficulty.
-- [Level map](levels.html) shows the current run and proposed additions. The office leads to the meeting room, kitchen and CEO. The two-minute deadline still allows overtime.
+- [Level map](levels.html) shows the current run and proposed additions. The office leads to the meeting room, Quiet Floor, kitchen and boss fights. The two-minute deadline still allows overtime.
 
 ## Verification
 

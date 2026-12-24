@@ -149,6 +149,7 @@ function state(next) {
       stats = info.pauseStats
     } else {
       if (lost) $('#line').textContent = info.lostLine
+      if (won && info.wonLine) $('#line').textContent = info.wonLine
       // Match the leaderboard, which ranks boss wins to the millisecond.
       if (world.boss.battle)
         stats = [

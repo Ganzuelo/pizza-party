@@ -1,5 +1,6 @@
 import characters from '../src/characters.json'
 import art from '../src/generated.json'
+import profiles from './profiles.json'
 
 const byId = (id) => document.getElementById(id)
 const dialog = document.querySelector('dialog')
@@ -22,7 +23,7 @@ for (const [id, hero] of Object.entries(characters.heroes)) {
   if (hero.lids) frames.shut = frames.stare
   const keys = [...Object.keys(labels).filter((k) => frames[k]), ...Object.keys(frames).filter((k) => !labels[k])]
   cast.push({
-    id, name: hero.name, role: 'Hero', portrait: id + '-hero',
+    id, name: hero.name, role: 'Hero', portrait: id + '-hero', lines: hero.lines,
     poses: keys.map((key) => ({
       label: labels[key] ?? key,
       image: id + '-' + (key === 'shut' ? 'stare' : key),
@@ -31,7 +32,8 @@ for (const [id, hero] of Object.entries(characters.heroes)) {
   })
 }
 const villainLabels = {
-  'wind-up': 'Wind-up', letter: 'Flying envelope',
+  base: 'Idle', flare: 'Quills up', hold: 'Quills raised',
+  lookBack: 'Look back', 'wind-up': 'Wind-up', letter: 'Flying envelope',
   shuffle: 'Shuffle', sneak: 'Sneak', stand: 'Stand', windup: 'Windup',
   extended: 'Charge 1', passing: 'Charge 2', skid: 'Skid', impact: 'Stomped', flat: 'Flattened',
   wingsUp: 'Wings up', glide: 'Glide', wingsDown: 'Wings down', recovery: 'Recovery',
@@ -62,7 +64,7 @@ for (const [id, villain] of Object.entries(characters.villains)) {
       thumbnail: thumbnail === villain.portrait ? id : id + '-' + thumbnail,
     })
   }
-  cast.push({ id, name, role: 'Villain', portrait: id, poses })
+  cast.push({ id, name, role: 'Villain', portrait: id, poses, lines: villain.lines })
 }
 // Match Bill's head width in the tornado. The original portraits have a tighter crop.
 const chairScale = 0.75
@@ -93,6 +95,17 @@ cast.push({
     },
   ],
 })
+
+// Names, stories and abilities for the cheat sheet live in profiles.json.
+for (const member of cast) {
+  const profile = profiles[member.id] ?? {}
+  Object.assign(member, profile, {
+    name: profile.name ?? member.name,
+    role: profile.tier === 'boss' ? 'Boss' : member.role,
+    quote: profile.quote ?? member.lines?.[0] ?? '',
+  })
+  if (Array.isArray(member.quote)) member.quote = member.quote.join(' ')
+}
 
 function picture(key) {
   const img = new Image()
@@ -125,12 +138,43 @@ function poseImage({ image, lids, thumbnail, scale }, inGrid = false) {
   return canvas
 }
 
+function element(tag, text, className = '') {
+  const el = document.createElement(tag)
+  el.textContent = text
+  el.className = className
+  return el
+}
+
+function abilityRow([name, detail, status]) {
+  const row = document.createElement('li')
+  const kind = !status ? 'live' : status === 'Idea' ? 'idea' : 'planned'
+  const label = { live: 'In game', idea: 'Idea', planned: 'Planned · ' + status }[kind]
+  const title = element('strong', name)
+  title.append(element('span', label, 'status ' + kind))
+  row.append(title, element('p', detail))
+  return row
+}
+
+function showProfile(member) {
+  byId('portrait').replaceChildren(picture(member.portrait))
+  byId('portrait').dataset.member = member.id
+  byId('tagline').textContent = [member.role, member.species, member.job].filter(Boolean).join(' · ')
+  byId('story').textContent = member.story ?? 'No story yet. Add one to planning/profiles.json.'
+  byId('quote').textContent = member.quote && '“' + member.quote + '”'
+  const facts = [['Look', member.look], ['How to beat', member.beat], ['Old name', member.formerly]]
+  byId('facts').replaceChildren(...facts.filter(([, value]) => value)
+    .flatMap(([term, value]) => [element('dt', term), element('dd', value)]))
+  const abilities = (member.abilities ?? []).map(abilityRow)
+  byId('abilities').replaceChildren(...(abilities.length ? abilities : [element('li', 'No abilities listed yet.')]))
+}
+
 let current, index, timer
 function select(member) {
   current = member
-  for (const button of byId('roster').children)
+  for (const button of document.querySelectorAll('#roster button'))
     button.setAttribute('aria-pressed', button.dataset.id === member.id)
   byId('name').textContent = member.name
+  showProfile(member)
   byId('total').textContent = member.poses.length + (member.poses.length === 1 ? ' pose' : ' poses')
   byId('slideshow').hidden = member.poses.length < 2
   byId('poses').replaceChildren(...member.poses.map((pose, i) => {
@@ -143,6 +187,17 @@ function select(member) {
   }))
 }
 
+const groups = {}
+for (const [role, title] of [['Hero', 'Heroes'], ['Villain', 'Common villains'], ['Boss', 'Bosses']]) {
+  const members = cast.filter((member) => member.role === role)
+  const group = document.createElement('div')
+  group.className = 'group'
+  group.style.setProperty('--count', members.length)
+  const cards = element('div', '', 'cards')
+  group.append(element('h2', title), cards)
+  groups[role] = cards
+  byId('roster').append(group)
+}
 for (const member of cast) {
   const button = document.createElement('button')
   button.dataset.id = member.id
@@ -155,10 +210,18 @@ for (const member of cast) {
     <svg class="check" aria-hidden="true"><use href="#check"/></svg>`
   button.querySelector('.portrait').append(picture(member.portrait))
   button.querySelector('.identity span').textContent = member.name
-  button.onclick = () => select(member)
-  byId('roster').append(button)
+  button.onclick = () => {
+    select(member)
+    history.replaceState(null, '', '#' + member.id)
+    // On small screens the roster fills the view, so bring the profile up.
+    if (byId('profile').getBoundingClientRect().top > innerHeight * 0.6)
+      byId('profile').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' })
+  }
+  groups[member.role].append(button)
 }
-select(cast[0])
+const linked = () => cast.find((member) => member.id === location.hash.slice(1))
+select(linked() ?? cast[0])
+onhashchange = () => linked() && select(linked())
 
 let frameTimer
 function show(i) {

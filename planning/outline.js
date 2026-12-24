@@ -68,6 +68,18 @@ export const outline = {
       ],
     ],
   },
+  'quiet-floor': {
+    art: 'officeWall',
+    prop: 'porcupine',
+    pace: 'Clear the quills',
+    premise: 'Barb Dwyer is heads down. Cross the quiet floor without landing on the raised quills.',
+    steps: [
+      ['Personal space', 'Follow the pizza arc and hold jump over the first cubicle.', 'Please schedule your interruptions.'],
+      ['Take the binders', 'Use the low binder to reach the shelf over Barb’s quills.', 'Quiet zone. Use the overhead walkway.'],
+      ['Budget cut', 'Land after the first cubicle, clear the gap, then jump the second cubicle.', 'Facilities is aware of the gap.'],
+      ['Quiet hours', 'Ride the moving binder to the upper trail or grab the espresso.', 'Quiet hours have been extended indefinitely.'],
+    ],
+  },
   kitchen: {
     art: 'kitchenWall',
     prop: 'pot',

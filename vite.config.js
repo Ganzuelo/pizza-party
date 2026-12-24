@@ -31,9 +31,7 @@ export default defineConfig({
       transformIndexHtml: {
         order: 'pre',
         handler(html) {
-          const host = process.env.VERCEL_PROJECT_PRODUCTION_URL || 'pizza-party-zpln.vercel.app'
           return html
-            .replaceAll('__GAME_URL__', 'https://' + host + '/')
             .replace('/*FONT*/', readFileSync('assets/lilita.woff2').toString('base64'))
             .replace('<!--OFL-->', () => '<!--\n' + readFileSync('assets/OFL.txt', 'utf8') + '\n-->')
         },

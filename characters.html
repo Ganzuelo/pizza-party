@@ -31,9 +31,23 @@
   <main>
     <h1><svg aria-hidden="true"><use href="#rays"/></svg>Heroes <span>&amp;</span> Villains<svg aria-hidden="true"><use href="#rays"/></svg></h1>
     <div id="roster" role="group" aria-label="Select a character"></div>
-    <section aria-labelledby="name">
+    <section id="profile" aria-labelledby="name">
+      <div class="sheet">
+        <div id="portrait" class="portrait"></div>
+        <div class="bio">
+          <h2 id="name"></h2>
+          <p id="tagline"></p>
+          <p id="story"></p>
+          <p id="quote"></p>
+          <dl id="facts"></dl>
+        </div>
+        <div class="moves">
+          <h3>Abilities</h3>
+          <ul id="abilities"></ul>
+        </div>
+      </div>
       <div class="heading">
-        <h2 id="name"></h2>
+        <h3>Poses</h3>
         <span id="total" aria-live="polite"></span>
         <button class="action" id="slideshow"><svg aria-hidden="true"><use href="#play"/></svg>Play poses</button>
       </div>

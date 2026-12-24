@@ -1,0 +1,22 @@
+{
+  "model": "assets/scope.png",
+  "sheets": [
+    {
+      "file": "assets/scopePatrol.png",
+      "references": [
+        "assets/scope.png"
+      ],
+      "prompt": "Alternate full-body gameplay poses for Pizza Party, a 2D side-scrolling game. A single sprite sheet with FOUR drawings of the SAME referenced character, exact identity preservation. 2x2 evenly spaced cells, row-major order. Real transparent alpha throughout. Big gutters between cells so nothing touches or overlaps another cell, with a small transparent margin around the entire canvas. Every drawing is fully visible including feet, hands, tips, and accessories. Maintain the reference's three-quarter camera angle, left-facing direction, glossy stylized 3D cartoon render, palette and lighting. Keep relative head-to-body proportions, stable vertical size, center of torso, and underfoot baseline consistent across all poses. No baked shadows, background, floor, labels, lines, arrows or extra objects. Do not simply mirror the character or lift the entire character into the air. Distinct leg articulation at game sprite size. All four bodies face LEFT (screen left).\nInput image is the approved Addie / Scope Creep model and style reference. Addie is the exact squat wide-eyed magenta gremlin made entirely of layers of hot-pink sticky notes, yellow and orange notes mixed in, giant silver paperclip attached to the upper RIGHT of the head, two folded note horns, two fangs, purple folded accordion paper limbs and blocky folded feet. Keep all these traits and avoid adding clothing or props. Top left: low scurry, long unmistakable stride with the near purple folded paper foot reaching forward left and the far foot trailing right, arms swing naturally. Top right: passing pose, one folded foot planted almost below center of torso and the other lifted and folded inward, arms nearer the chest. Bottom left: opposing stride, the FAR folded foot reaches forward to the left and the near foot extends visibly to the right, alternate arms. Bottom right: both feet planted, body still faces left but head and wide pupils look suspiciously back to the RIGHT, brows lifted, keep both horns and silver clip in place."
+    },
+    {
+      "file": "assets/scopePatrolAlternate.png",
+      "references": [
+        "assets/scope.png",
+        "assets/scopePatrol.png"
+      ],
+      "prompt": "Draw two replacement step poses for Addie, the hot-pink sticky-note gremlin from both supplied references. Transparent alpha PNG sprite sheet, exactly 2 figures in one row with a huge transparent center gutter. The first image is the original character master, second is the approved 2x2 patrol sheet. Match the color, lighting, head proportions and three-quarter LEFT-facing character in the second image precisely. Same huge eyes and expressive brows, two paper horns, silver clip in the same place, pink/orange/yellow sticky notes, rounded folded limbs, purple blocky folded shoes. This task is specifically to produce the two genuinely OPPOSITE leg poses of the top-left and top-right from the second reference image, not similar body silhouettes with the exact same legs. LEFT CELL: opposite stride, the visually near leg (which attaches nearer the camera on the right half of the lower body) is bent behind toward screen right, the far leg (attaching on the left half of the lower body) is straighter and extends far to screen left, with its flat sole clearly planted, and keep toes turned left. Reverse the arm swing so the right half of the sprite now has the hand reaching forward and the left half now has the trailing or lower hand. RIGHT CELL: opposite passing pose, the right side of the sprite now has the supporting leg planted low below the belly, and the foot on the screen-left side is lifted with the bent knee and separated silhouette, a conspicuous reverse of top right in the reference. Both drawings' bodies face LEFT. Use strong limb separation and consistent grounded foot line. Full body incl tips, one figure per cell, no scene no lettering no floor shadow."
+    }
+  ],
+  "method": "Built-in ImageGen",
+  "frameCrops": "src/characters.json"
+}

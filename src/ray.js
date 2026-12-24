@@ -10,15 +10,20 @@ const rounds = [
   { speed: 920, open: 2.65 },
   { speed: 1040, open: 2.12 },
 ]
-const instructions = 'Jump over Ray while he’s red. Boop his head three times while he’s winded.'
+const instructions = 'Dodge one or two round trips. Boop Ray’s head three times while he’s winded.'
 
+const bossScale = 1.4
+// Match the standing silhouette while keeping both 887px breathing frames on the same hoof line.
+const windedHeight = 283
+const windedScale = (windedHeight * bossScale) / 887
+const hoofInset = 36 * windedScale
 const { winded, stomp } = characters.villains.bull.motion
 const [boopTime, quipTime] = stomp.durationMs.map((ms) => ms / 1000)
 function breath(age) {
   return less ? 'exhale' : winded.poses[Math.floor((age * 1000) / winded.frameMs) % winded.poses.length]
 }
 // Both frames share a hoof baseline. The crown drops and moves forward on exhale.
-const crownY = (age) => ground - (breath(age) === 'exhale' ? 261 : 319)
+const crownY = (age) => ground - (breath(age) === 'exhale' ? 654 : 799) * windedScale
 
 // Battle Mode calls setup() before entry. The campaign never enters this arena.
 export function enterRay(battle) {
@@ -45,10 +50,17 @@ export function rayStep(dt) {
   b.age += dt
   switch (b.stage) {
     case 'ready':
-      if (b.age >= 0.88) phase(b, 'windup')
+      if (b.age >= 0.88) {
+        // Choose once per attack. Each round trip takes two crossings.
+        b.crossingsLeft = Math.random() < 0.5 ? 2 : 4
+        phase(b, 'windup')
+      }
       break
     case 'windup':
       if (b.age >= 1.32 * profiles[world.difficulty].warning) phase(b, 'charge')
+      break
+    case 'turn':
+      if (b.age >= 0.62 * profiles[world.difficulty].warning) phase(b, 'charge')
       break
     case 'charge':
       b.x += b.dir * round.speed * dt
@@ -56,20 +68,23 @@ export function rayStep(dt) {
       if (Math.abs(h.x - b.x - b.dir * 25) < 159 && h.y > ground - 226)
         hurt(false, 'Hold jump to clear Ray!')
       if (world.mode !== 'play') return
-      if (b.dir < 0 ? b.x <= 390 : b.x >= W - 390) phase(b, 'skid')
+      if (b.dir < 0 ? b.x <= 390 : b.x >= W - 390) {
+        b.crossingsLeft--
+        phase(b, 'skid')
+      }
       break
     case 'skid': {
       const t = clamp(b.age / 0.4)
       b.x = (b.dir < 0 ? 390 : W - 390) + b.dir * 110 * t * (2 - t)
       if (t === 1) {
         b.dir *= -1
-        phase(b, 'cool')
+        phase(b, b.crossingsLeft ? 'turn' : 'cool')
       }
       break
     }
     case 'cool': {
       // Require a downward crossing. Running through him or jumping from below never scores.
-      const headX = b.x + b.dir * (breath(b.age) === 'exhale' ? 68 : 0)
+      const headX = b.x + b.dir * (breath(b.age) === 'exhale' ? 170 * windedScale : 0)
       const headY = crownY(b.age)
       const landing = !h.on && h.vy > 0 && h.y >= headY && h.y - h.vy * dt <= crownY(b.age - dt)
       if (landing && Math.abs(h.x - headX) < 100) {
@@ -108,7 +123,11 @@ export function rayStep(dt) {
 export function rayTip() {
   switch (world.boss.stage) {
     case 'skid':
-      return 'Wait until Ray is out of breath!'
+      return world.boss.crossingsLeft
+        ? 'Stay clear! Ray’s turning around!'
+        : 'Wait until Ray is out of breath!'
+    case 'turn':
+      return 'Here he comes again!'
     case 'cool':
       return 'Ray’s winded! Boop him on the head!'
     case 'hit':
@@ -127,10 +146,12 @@ export function rayScreen() {
     pauseTitle: 'Server room',
     pauseLine: instructions,
     pauseStats: [
-      ['Charge warning', 'Two snorts'],
+      ['First charge', 'Two snorts'],
+      ['Return charge', 'One snort'],
       ['Winded Ray', 'Land on his head'],
       ['Resume', 'P or Escape'],
     ],
+    wonLine: 'Ray’s down. The servers are up. Enjoy your weekend.',
     lostLine: 'Ray pushed straight to production.',
     hitLabel: 'Head boops',
   }
@@ -150,7 +171,6 @@ export function drawRayHud() {
 const hot = new WeakMap()
 const clamp = (x) => Math.min(1, Math.max(0, x))
 const ease = (x) => clamp(x) ** 2 * (3 - 2 * clamp(x))
-const bossScale = 1.4
 
 // Only flush warm skin tones. Preserve the gold ring, horns, teeth and tailoring.
 function flush(img, key) {
@@ -228,6 +248,7 @@ function steam(age, x, y, angle, length) {
 
 function poseFor(b) {
   switch (b.stage) {
+    case 'turn':
     case 'windup':
       return ['bull-windup', 225]
     case 'charge':
@@ -235,11 +256,11 @@ function poseFor(b) {
     case 'skid':
       return ['bull-skid', 238]
     case 'cool':
-      return ['bull-' + breath(b.age), 253, 14]
+      return ['bull-' + breath(b.age), windedHeight, hoofInset]
     case 'hit':
-      return ['bull-boop', 268, 24]
     case 'defeat':
-      return b.age < boopTime ? ['bull-boop', 268, 24] : ['bull-defeated', 187, 6]
+      if (b.stage === 'defeat' && b.age >= boopTime) return ['bull-defeated', 240, 5]
+      return ['bull-boop', 312, 28]
     default:
       return ['bull', 245]
   }
@@ -257,7 +278,7 @@ export function drawRay() {
       ? ease((b.age - 0.4) / 1.26)
       : b.stage === 'windup'
         ? ease((wind + 0.48) / 1.26)
-        : b.stage === 'charge'
+        : b.stage === 'charge' || b.stage === 'turn' || (b.stage === 'skid' && b.crossingsLeft)
           ? 1
           : b.stage === 'skid'
             ? 1 - ease(b.age / 0.4)
@@ -277,8 +298,8 @@ export function drawRay() {
     c.drawImage(hot.get(img), -w / 2, -h, w, h)
     c.globalAlpha = 1
   }
-  if (b.stage === 'windup') {
-    for (const start of [0.16, 0.72]) {
+  if (pose === 'bull-windup') {
+    for (const start of b.stage === 'turn' ? [0.04] : [0.16, 0.72]) {
       const age = wind - start
       if (age <= 0 || age >= 0.53) continue
       steam(less ? 0.21 : age, -w * 0.235, -h * 0.51, 2.94, 155 * bossScale)
@@ -286,5 +307,5 @@ export function drawRay() {
     }
   }
   c.restore()
-  if (pose === 'bull-defeated') drawQuip(b)
+  if (pose === 'bull-defeated') drawQuip(b, h - inset)
 }

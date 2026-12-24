@@ -21,7 +21,7 @@ import { fxStomp, fxTick } from './effects.js'
 import { signedOff, updateButtons } from './levels.js'
 import { bossStep, bossBounds } from './boss.js'
 import { wipeTick, finishLevel } from './results.js'
-import { moveEnemies, species, contact } from './enemies.js'
+import { moveEnemies, enemyTop, species, contact } from './enemies.js'
 import { updateMotion } from './animation.ts'
 function burst(x, y, n, colors = ['#ffe255', '#ff9665', '#fff'], speed = 315) {
   for (let i = 0; i < (less ? n / 3 : n); i++) {
@@ -320,8 +320,8 @@ function simulate(dt) {
   if (world.mode !== 'play') return
   const head = h.y - (h.ducking ? 105 : 153)
   for (const e of world.foes) {
-    if (e.dead || abs(e.x - h.x) > e.h * 0.32 + 48 || head >= e.y - 8) continue
-    const top = e.y - e.h * 0.83
+    if (e.dead || head >= e.y - 8) continue
+    const top = enemyTop(e, h.x)
     if (h.y < top) continue
     const stomp = h.vy > 0 && old < top + 36
     if (stomp && species[e.kind].stomp) flatten(e)

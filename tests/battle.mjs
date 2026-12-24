@@ -6,7 +6,7 @@ import { Readable } from 'node:stream'
 import { pathToFileURL } from 'node:url'
 import { leaderboard } from '../server/board.js'
 import bosses from '../src/bosses.json' with { type: 'json' }
-import { fullGame } from '../src/boards.js'
+import { fullGame, bossRoute } from '../src/boards.js'
 import { run } from './browser.mjs'
 
 // Answer the game's requests with the real API on a private database, so tests never reach Neon.
@@ -100,7 +100,7 @@ await run(async (page) => {
     // Every board opens before a fight, with nothing to post.
     await p.locator('#bosses .rank').nth(i).tap()
     await p.waitForFunction(() => document.querySelector('#boardStatus').textContent.startsWith('No times yet'))
-    assert.equal(await p.inputValue('#route'), 'boss-' + id)
+    assert.equal(await p.inputValue('#route'), bossRoute(id))
     assert.equal(await p.inputValue('#division'), 'hard')
     assert.equal(await p.isVisible('#shareRun'), false)
     await p.tap('#boardClose')
@@ -128,9 +128,10 @@ await run(async (page) => {
   await p.screenshot({ path: 'test-results/battle-won.png' })
   await p.tap('#postScore')
   await p.waitForSelector('#shareRun')
-  assert.equal(await p.inputValue('#route'), 'boss-bill')
+  const billRoute = bossRoute('bill')
+  assert.equal(await p.inputValue('#route'), billRoute)
   // The win can only be posted to its own boss and difficulty.
-  for (const [menu, other, own] of [['#division', 'easy', 'hard'], ['#route', fullGame, 'boss-bill']]) {
+  for (const [menu, other, own] of [['#division', 'easy', 'hard'], ['#route', fullGame, billRoute]]) {
     await p.selectOption(menu, other)
     assert.equal(await p.isVisible('#shareRun'), false)
     await p.selectOption(menu, own)
@@ -144,7 +145,7 @@ await run(async (page) => {
   assert.equal(await p.isVisible('#board tbody td:last-child'), false)
   await p.screenshot({ path: 'test-results/battle-board.png' })
   assert.deepEqual(await saved(), [
-    { route: 'boss-bill', difficulty: 'hard', nickname: 'Boss Tester', slices: 0, ms: win.ms },
+    { route: billRoute, difficulty: 'hard', nickname: 'Boss Tester', slices: 0, ms: win.ms },
   ])
   await p.selectOption('#route', fullGame)
   await p.waitForFunction(() => document.querySelector('#boardStatus').textContent.startsWith('No times yet'))

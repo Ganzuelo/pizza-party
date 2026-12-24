@@ -1,0 +1,47 @@
+[
+  {
+    "character": "porcupine",
+    "pose": "base",
+    "file": "porcupine.png",
+    "x": 7,
+    "y": 63,
+    "width": 1241,
+    "height": 1146
+  },
+  {
+    "character": "porcupine",
+    "pose": "step",
+    "file": "porcupineReactions.png",
+    "x": 30,
+    "y": 58,
+    "width": 575,
+    "height": 526
+  },
+  {
+    "character": "porcupine",
+    "pose": "warning",
+    "file": "porcupineReactions.png",
+    "x": 656,
+    "y": 36,
+    "width": 574,
+    "height": 547
+  },
+  {
+    "character": "porcupine",
+    "pose": "attack",
+    "file": "porcupineReactions.png",
+    "x": 29,
+    "y": 605,
+    "width": 578,
+    "height": 634
+  },
+  {
+    "character": "porcupine",
+    "pose": "recover",
+    "file": "porcupineReactions.png",
+    "x": 657,
+    "y": 697,
+    "width": 573,
+    "height": 539
+  }
+]

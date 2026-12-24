@@ -1,0 +1,22 @@
+{
+  "model": "assets/manager.png",
+  "sheets": [
+    {
+      "file": "assets/managerPatrol.png",
+      "references": [
+        "assets/manager.png"
+      ],
+      "prompt": "Alternate full-body gameplay poses for Pizza Party, a 2D side-scrolling game. A single sprite sheet with FOUR drawings of the SAME referenced character, exact identity preservation. 2x2 evenly spaced cells, row-major order. Real transparent alpha throughout. Big gutters between cells so nothing touches or overlaps another cell, with a small transparent margin around the entire canvas. Every drawing is fully visible including feet, hands, tips, and accessories. Maintain the reference's three-quarter camera angle, left-facing direction, glossy stylized 3D cartoon render, palette and lighting. Keep relative head-to-body proportions, stable vertical size, center of torso, and underfoot baseline consistent across all poses. No baked shadows, background, floor, labels, lines, arrows or extra objects. Do not simply mirror the character or lift the entire character into the air. Distinct leg articulation at game sprite size. All four bodies face LEFT (screen left).\nInput image is the approved Manager model and style reference. The Manager is the exact plump purple pigeon in a black suit, white shirt, black tie, rectangular glasses and purple clipboard with the three colored tabs, slick crest, blue-green breast highlights, orange bird feet, graphic tail feathers. Keep clipboard against his chest in the same hand and his other wing free. Top left: long walking stride, near foot reaching forward left with ground contact and far foot trailing right on its toes. Top right: passing pose, far supporting leg planted almost below center of torso, near orange foot tucks up under the suit. Bottom left: opposing stride, the FAR leg steps forward to the left and the near leg extends visibly behind to the right, orange toes push off. Bottom right: feet both planted, torso still left, visibly twist head and pupils to look back over his shoulder to the RIGHT, glasses remain on beak, stern suspicious expression. No acting pose beyond the walk and glance requested."
+    },
+    {
+      "file": "assets/managerPatrolAlternate.png",
+      "references": [
+        "assets/manager.png",
+        "assets/managerPatrol.png"
+      ],
+      "prompt": "Two new isolated ground-walking sprite frames in a left-and-right layout on a real transparent canvas, with generous margins. Use character master reference 1 and established sprite-atlas style/size reference 2. Draw the exact same Manager pigeon left facing three-quarter view. He is plump purple, with his original slick tall crest, rectangular dark glasses, small beak, black suit, white shirt, slim black tie, orange avian feet, layered purple tail, his usual lecturing finger raised on viewer-left and purple clipboard solidly under his viewer-right wing. Match the existing render exactly. Both frames have the same posture and head, and each figure fully in its own cell. The key difference is in the two orange feet. In the LEFT cell, the viewer-left shoe/foot is grounded flat and drives the stride, the viewer-right foot is lifted back behind him, angled upward with the trailing heel off the ground; clearly show its orange toes around halfway up the other lower leg. In the RIGHT cell, the LEFT-side orange foot is again the one planted, flat and clearly visible straight under the belly with the knee almost straight, while the RIGHT-side orange foot is bent and lifted tucked under the body, at least one full foot-height higher above the ground, with the pant leg attached. Different positions from the reference atlas where the LEFT SIDE foot is tucked under the belly. Indisputably distinct readable silhouettes even at gameplay scale. Do not mirror the body or the head. Same total grounding height as the reference sheet. No props outside his hand, no floor shadow, no text, no border, exactly two full-body figures."
+    }
+  ],
+  "method": "Built-in ImageGen",
+  "frameCrops": "src/characters.json"
+}

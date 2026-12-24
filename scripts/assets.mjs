@@ -53,7 +53,7 @@ for (const [id, h] of Object.entries(heroes)) {
 }
 for (const [id, v] of Object.entries(villains)) {
   if (
-    !['patrol', 'copy', 'grow', 'swoop', 'stationary'].includes(v.movement) ||
+    !['patrol', 'copy', 'grow', 'swoop', 'stationary', 'quills'].includes(v.movement) ||
     !v.lines?.length ||
     !v.height ||
     typeof v.stomp !== 'boolean' ||
@@ -71,6 +71,11 @@ for (const [id, v] of Object.entries(villains)) {
     continue
   }
   if (!v.frames[v.portrait]) throw Error('Missing portrait pose for ' + id)
+  const patrol = v.motion?.patrol
+  if (patrol && (!patrol.poses?.length || !v.frames[patrol.turnPose] ||
+      !Number.isFinite(patrol.stride) || patrol.stride <= 0 ||
+      !Number.isFinite(patrol.turnSeconds) || patrol.turnSeconds <= 0))
+    throw Error('Invalid patrol animation for ' + id)
   for (const track of Object.values(v.motion ?? {})) {
     for (const pose of track.poses ?? []) {
       if (!v.frames[pose]) throw Error(id + ' needs a ' + pose + ' frame')

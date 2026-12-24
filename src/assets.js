@@ -1,4 +1,4 @@
-import { rooms, world, art, characters, $ } from './context.js'
+import { rooms, world, art, characters, less, $ } from './context.js'
 import { layer } from './drawing.js'
 import { clearInput, start, setup, state } from './session.js'
 import { audio } from './audio.js'
@@ -38,7 +38,12 @@ function roomKeys(i) {
       'squash1',
       'squash2',
       'squash3',
-      ...world.foes.filter((e) => e.room === i).map((e) => e.kind),
+      ...world.foes.filter((e) => e.room === i).flatMap(({ kind }) => {
+        const { patrol, reactions } = characters.villains[kind].motion ?? {}
+        if (reactions) return [kind, ...reactions.poses.map((pose) => kind + '-' + pose)]
+        if (less || !patrol) return [kind]
+        return [kind, ...patrol.poses.concat(patrol.turnPose).map((pose) => kind + '-' + pose)]
+      }),
     ]),
   ]
 }

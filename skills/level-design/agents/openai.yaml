@@ -1,0 +1,4 @@
+interface:
+  display_name: "Pizza Party Level Design"
+  short_description: "Design and check Pizza Party backgrounds and obstacles"
+  default_prompt: "Use $level-design to plan a Pizza Party level and review its scenery, joins, and obstacles at gameplay scale."

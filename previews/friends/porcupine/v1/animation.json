@@ -1,0 +1,38 @@
+{
+  "porcupine": {
+    "reactions": {
+      "poses": [
+        "step",
+        "warning",
+        "attack",
+        "recover"
+      ],
+      "durationMs": [
+        150,
+        280,
+        100,
+        250
+      ],
+      "loop": false,
+      "anchor": "ground",
+      "anchorPixels": {
+        "step": [
+          288,
+          517
+        ],
+        "warning": [
+          287,
+          537
+        ],
+        "attack": [
+          289,
+          623
+        ],
+        "recover": [
+          287,
+          529
+        ]
+      }
+    }
+  }
+}

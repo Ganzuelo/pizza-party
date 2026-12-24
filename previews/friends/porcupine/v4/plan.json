@@ -1,0 +1,71 @@
+{
+  "role": "armored",
+  "id": "porcupine",
+  "identity": "Personal Space, a stationary office porcupine with chestnut-brown fur, a lighter tan muzzle, a round dark nose, small round ears, half-lidded amber eyes, no distinct hair beyond a short brown forelock, cream-and-espresso banded quills, matte charcoal office vest, ivory rolled-sleeve shirt, muted teal tie, clipped teal ID badge, dark trousers and black loafers. Sits in a compact lavender cubicle with a mint swivel chair and short maple desk. The far paw holds a mustard-yellow coffee mug and the near paw rests on the near thigh.",
+  "transparent_background": true,
+  "model": {
+    "file": "porcupine.png",
+    "references": [
+      "manager.png",
+      "scope.png",
+      "villains.png",
+      "office.png"
+    ],
+    "prompt": "Use case: stylized-concept. Asset type: single Pizza Party office-platformer enemy model, a full seated idle sprite together with its small cubicle.\nReferences 1 and 2 establish the expressive sculpted cartoon 3D shading of the existing game sprites. Reference 3 establishes the animal-office villain proportions, expressive eyelids, matte toy materials, warm gold rim light and soft cool fill. Reference 4 establishes the lavender and mint office-cubicle furniture palette only. Create a new character, with no elements from the other characters or the room background.\nPersonal Space, a stationary office porcupine with chestnut-brown fur, a lighter tan muzzle, a round dark nose, small round ears, half-lidded amber eyes, no distinct hair beyond a short brown forelock, cream-and-espresso banded quills, matte charcoal office vest, ivory rolled-sleeve shirt, muted teal tie, clipped teal ID badge, dark trousers and black loafers. Sits in a compact lavender cubicle with a mint swivel chair and short maple desk. The near paw holds a mustard-yellow coffee mug and the far paw rests on the desktop.\nPose: one compact adult office porcupine seated on the visible swivel chair, left-facing at a three-quarter platformer angle. Both black loafer tips and the chair base are visible at the floor line under the open front of the desk. He gives an annoyed sideways glance over his mug. Keep the broad armor of long, individually readable cream-and-espresso banded porcupine quills clearly visible in a swept-back, low bundle tapering to the right; the quills originate at the back of his head, shoulders and back. They are in their relaxed idle position, not upright yet. Use distinctly longer, banded, tapering porcupine quills rather than short hedgehog bristles.\nCubicle: two short perpendicular lavender fabric partitions form a clear corner around the office chair and a small maple work surface on the left. Leave the front and right foreground open to show the seated body and quill silhouette. Place the rear partition low enough that the face and quills break the top silhouette. Furniture is understated and compact so the porcupine takes visual priority. No additional appliances or clutter.\nSquare composition, one self-contained readable cutout centered with a modest margin. Genuine transparent alpha outside the object and through open gaps. Show the entire character, desk, divider, chair, and quill tips. No floor tile or rendered floor shadow, scenery, typography, logos, character labels, layout panels, additional poses, attack effects or detached objects.",
+    "generation": "Built-in imagegen using the listed Pizza Party reference PNGs.",
+    "observedPose": "Far paw holds the mug, near paw rests on the near thigh."
+  },
+  "sheets": [
+    {
+      "file": "porcupineRaised.png",
+      "references": [
+        "porcupine.png",
+        "../v3/porcupineRaised.png"
+      ],
+      "order": [
+        "flare",
+        "hold"
+      ],
+      "prompt": "Use case: precise-object-edit. Reference 1 is the approved idle model and shows the natural backward quill flow. Reference 2 is the exact edit target: the approved raised-pose pair, with an open snarl and raised fist on the left and a clenched-teeth hold on the right. Edit ONLY the banded quills in both sprites. Preserve the two poses, expressions, sculpted 3D material, light, sizing, crop, camera, floor baseline, and exact cubicle, desk, outfit, shoes, chair and mug. Both characters still face screen-left, nose and mug at image-left and chair back at image-right.\nREDRAW THE RAISED QUILLS TO CURVE TOWARD SCREEN-RIGHT, AWAY FROM THE NOSE. Each long quill grows upward or upward-right from the rear scalp and shoulders, then its shaft bends smoothly back in a natural convex arc so the pointed tip lands farther to the right than its root. The first tallest quills should rise steeply before their upper thirds arc clearly to the right. In screen space the tip direction looks like a sweep toward 1 or 2 o’clock. Lower quills sweep toward 2 or 3 o’clock and naturally follow the back over the chair. Keep the space on the nose-facing side of the upper crest open: no long spike tip may point to screen-left. Do not flip the image, the body or the cubicle. The result reads as a natural backward-swept, asymmetrical porcupine crest and not as a straight radial fan.\nPreserve the exaggerated full-raised height relative to the head and desk, long slim taper, deep air gaps and sharp cream-and-espresso banded tips. The left flare pose is the tallest and widest, its tips whipping to the right. The right hold pose stays fully raised with a slightly tighter group of equally purposeful rearward curves. The material should read as individual smooth quills, with consistent tapered shafts and a gentle root-to-tip curve, rather than rigid horns. Keep all roots attached to his back.\nExactly two complete sprites in one wide horizontal row on real transparent alpha. Reserve generous clear space on the top, right side of each pose, center gutter, and below all shoes and wheels. Keep each cutout within the central 80% of its half. Do not draw or add shadow on a floor, scenery, text, watermarks or effects.",
+      "generation": "Built-in ImageGen, using the approved idle sprite and prior raised-pose pair.",
+      "reused": {
+        "poses": [
+          "brace",
+          "settle"
+        ],
+        "source": "../v2/porcupineReactions.png"
+      }
+    }
+  ],
+  "displayName": "Personal Space",
+  "status": "registered-in-gallery",
+  "behavior": "Stationary cubicle mob. He braces briefly and snaps his long banded quills high, with the tips curving rearward to screen-right. The fan stays raised while Max is near or overhead and settles once Max clears him.",
+  "approvedModel": {
+    "file": "porcupine.png",
+    "sha256": "70b70f28f869aeea606eeb66bd689735b8058a33e3063dd7e6591c2c5a11957d",
+    "approval": "I like it! Now lets see his reaction when our hero is near and he needs to extend his quills"
+  },
+  "revision": 4,
+  "preview": {
+    "atlas": "porcupineReactions.png",
+    "frameData": "crops.json",
+    "groundAnchors": "anchors.json",
+    "scale": "preview-scale.json",
+    "jumpOver": "jump-over.mp4",
+    "loopingPreview": "jump-over.gif",
+    "proof": "proof.png",
+    "inGame": false
+  },
+  "approvedReactionAtlas": {
+    "file": "porcupineReactions.png",
+    "sha256": "9a5aada91b468a346afa26fe8a1efa845cec2c32aaa977ca51680da3ca5ec0a9"
+  },
+  "inventory": {
+    "rosterId": "porcupine",
+    "gallery": "characters.html",
+    "sources": [
+      "assets/porcupine.png",
+      "assets/porcupineReactions.png"
+    ]
+  }
+}

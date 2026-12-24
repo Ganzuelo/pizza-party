@@ -101,9 +101,9 @@ export function drawDizzy(age, w, h) {
 }
 
 export const quip = ['Oh, sure. When I go down,', 'nobody calls IT.']
-export function drawQuip(b) {
+export function drawQuip(b, height) {
   const x = b.x + b.dir * 28
-  const y = ground - 395
+  const y = ground - height - 150
   c.save()
   c.translate(x, y)
   c.beginPath()

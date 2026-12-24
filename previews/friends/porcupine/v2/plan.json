@@ -1,0 +1,83 @@
+{
+  "role": "armored",
+  "id": "porcupine",
+  "identity": "Personal Space, a stationary office porcupine with chestnut-brown fur, a lighter tan muzzle, a round dark nose, small round ears, half-lidded amber eyes, no distinct hair beyond a short brown forelock, cream-and-espresso banded quills, matte charcoal office vest, ivory rolled-sleeve shirt, muted teal tie, clipped teal ID badge, dark trousers and black loafers. Sits in a compact lavender cubicle with a mint swivel chair and short maple desk. The far paw holds a mustard-yellow coffee mug and the near paw rests on the near thigh.",
+  "transparent_background": true,
+  "model": {
+    "file": "porcupine.png",
+    "references": [
+      "manager.png",
+      "scope.png",
+      "villains.png",
+      "office.png"
+    ],
+    "prompt": "Use case: stylized-concept. Asset type: single Pizza Party office-platformer enemy model, a full seated idle sprite together with its small cubicle.\nReferences 1 and 2 establish the expressive sculpted cartoon 3D shading of the existing game sprites. Reference 3 establishes the animal-office villain proportions, expressive eyelids, matte toy materials, warm gold rim light and soft cool fill. Reference 4 establishes the lavender and mint office-cubicle furniture palette only. Create a new character, with no elements from the other characters or the room background.\nPersonal Space, a stationary office porcupine with chestnut-brown fur, a lighter tan muzzle, a round dark nose, small round ears, half-lidded amber eyes, no distinct hair beyond a short brown forelock, cream-and-espresso banded quills, matte charcoal office vest, ivory rolled-sleeve shirt, muted teal tie, clipped teal ID badge, dark trousers and black loafers. Sits in a compact lavender cubicle with a mint swivel chair and short maple desk. The near paw holds a mustard-yellow coffee mug and the far paw rests on the desktop.\nPose: one compact adult office porcupine seated on the visible swivel chair, left-facing at a three-quarter platformer angle. Both black loafer tips and the chair base are visible at the floor line under the open front of the desk. He gives an annoyed sideways glance over his mug. Keep the broad armor of long, individually readable cream-and-espresso banded porcupine quills clearly visible in a swept-back, low bundle tapering to the right; the quills originate at the back of his head, shoulders and back. They are in their relaxed idle position, not upright yet. Use distinctly longer, banded, tapering porcupine quills rather than short hedgehog bristles.\nCubicle: two short perpendicular lavender fabric partitions form a clear corner around the office chair and a small maple work surface on the left. Leave the front and right foreground open to show the seated body and quill silhouette. Place the rear partition low enough that the face and quills break the top silhouette. Furniture is understated and compact so the porcupine takes visual priority. No additional appliances or clutter.\nSquare composition, one self-contained readable cutout centered with a modest margin. Genuine transparent alpha outside the object and through open gaps. Show the entire character, desk, divider, chair, and quill tips. No floor tile or rendered floor shadow, scenery, typography, logos, character labels, layout panels, additional poses, attack effects or detached objects.",
+    "generation": "Built-in imagegen using the listed Pizza Party reference PNGs.",
+    "observedPose": "Far paw holds the mug, near paw rests on the near thigh."
+  },
+  "sheets": [
+    {
+      "file": "porcupineReactions.png",
+      "references": [
+        "porcupine.png"
+      ],
+      "order": [
+        "brace",
+        "flare",
+        "hold",
+        "settle"
+      ],
+      "prompt": "Use case: identity-preserve. Create ONE production sprite atlas for the same stationary seated porcupine in the approved transparent reference. Four full copies with only his expression, upper-body gesture and quills changing. Copy the exact lavender cubicle, maple desk, mint swivel chair and the same floor coordinates in every cell. Keep character design, warm sculpted 3D style, left-facing three-quarter view, lens, camera, outfit, colors, accessories and scale identical. His far paw continues to grip his yellow mug at image-left in every pose.\nHe is a fixed proximity hazard who suddenly gets angry when someone steps into his personal space. The wheels, hips on the chair, desk and both black loafers remain planted at the exact same horizontal positions, facing left. His reactions are theatrical and aggressive with readable angry eyes and teeth, while he stays firmly seated. Punch the silhouette through motion of the shoulders, neck, and existing banded porcupine quills. Keep the facial features and teeth of a grumpy cartoon porcupine.\nTOP LEFT, BRACE: A compact anticipation crouch while seated. Chin tucks, shoulders hunch, brows cut sharply into a hostile leftward glare, lip curls to expose clenched teeth. Near paw closes into a tight fist on the thigh. His existing quills flex as a group but remain mostly swept low and backward, coiling for release.\nTOP RIGHT, FLARE: The sudden explosive release while seated. Chest lifts and he thrusts his head forward a little toward image-left, with a distinctly open angry snarl and visible teeth, brows angled aggressively. His long tapered natural cream-and-espresso banded quills fan sharply UP above the back of his head and shoulders. Tall center quills are straight and near vertical, with tips reaching far higher than in the first cell. The near paw clenches near his chest and the far paw pulls the mug back slightly. Hips, chair and shoes stay pinned. Make this the strongest silhouette and clearest angry pose.\nBOTTOM LEFT, HOLD: He settles back down into the same seat but continues glaring toward image-left with a horizontal clenched-teeth snarl. Near fist pressed back on the thigh. Quills remain fully erect in a rigid saw-toothed fan, a little tighter than the flare. They stay visibly high above his head. Pose and mouth differ clearly from the flare.\nBOTTOM RIGHT, SETTLE: Shoulder tension releases; the near paw relaxes on the thigh and he lowers his chin toward his coffee, still grumpy. His quills swivel back to about halfway between the raised shape and the swept-back idle, moving toward the reference pose.\nSquare 2 by 2 atlas, all four full cubicles identical in width and position inside their cells, grounded against the same cell-relative baseline. Set the cubicles low enough in all cells to leave generous fixed headroom above the quill flare. Clear gutters and margins at least 5% of the canvas. No text, lighting effects, speed lines, scenery, character outside of the cubicle, extra sprites, split panels, extra props, or visible action symbols. True transparent alpha outside each cutout and through natural gaps.",
+      "generation": "Built-in imagegen using the exact approved idle PNG."
+    }
+  ],
+  "displayName": "Personal Space",
+  "status": "reaction-preview-ready",
+  "behavior": "Stationary cubicle mob. The porcupine braces as the hero comes close, snaps his quills straight up and holds the threat until the hero clears his space. He folds his quills back and returns to his coffee.",
+  "approvedModel": {
+    "file": "porcupine.png",
+    "sha256": "70b70f28f869aeea606eeb66bd689735b8058a33e3063dd7e6591c2c5a11957d",
+    "approval": "I like it! Now lets see his reaction when our hero is near and he needs to extend his quills"
+  },
+  "revision": 2,
+  "preview": {
+    "file": "proximity.gif",
+    "hero": "Max Capacity",
+    "artSources": [
+      "assets/office.png",
+      "assets/poses.png"
+    ],
+    "trigger": "Max approaches on foot and backs away after the porcupine flares.",
+    "proof": "proof.png",
+    "cropData": "crops.json",
+    "groundAnchors": "anchors.json",
+    "inGame": false,
+    "scale": {
+      "units": "drawn pixels on the game canvas before display scaling",
+      "proposedDrawHeight": {
+        "base": 218,
+        "brace": 202.65,
+        "flare": 265.26,
+        "hold": 256.8,
+        "settle": 219.15
+      },
+      "referenceDrawHeight": {
+        "max": 218,
+        "turtle": 178,
+        "bull": 245
+      },
+      "comparison": "scale-lineup.png"
+    },
+    "jumpOver": {
+      "file": "jump-over.gif",
+      "video": "jump-over.mp4",
+      "artSources": [
+        "assets/office.png",
+        "assets/poses.png",
+        "assets/hero.png"
+      ],
+      "motion": "Max uses the existing rise, fall, and landing poses on an arc based on the held-jump speed and gravity. The seated porcupine braces on approach, flares during the jump, holds while Max is overhead, and settles when Max is clear.",
+      "inGame": false
+    }
+  }
+}

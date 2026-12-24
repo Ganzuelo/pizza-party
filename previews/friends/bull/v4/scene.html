@@ -1,0 +1,94 @@
+<!doctype html><meta charset=utf-8><title>Ray Factor · Boop</title>
+<style>body{margin:0}canvas{display:block;width:100%;border-radius:12px}</style>
+<canvas width="1200" height="900" aria-label="Three yellow birds circle above Ray’s horns as his eyes spin"></canvas>
+<script>
+const c=document.querySelector('canvas').getContext('2d')
+c.scale(1.5,1.5)
+const room=new Image(),ray=new Image()
+room.src='ROOM_DATA'
+ray.src='RAY_DATA'
+const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+function dot(x,y,w,h,color){
+ c.beginPath();c.ellipse(x,y,w,h,0,0,2*Math.PI);c.fillStyle=color;c.fill()
+}
+function shape(path,fill){
+ c.fillStyle=fill;c.strokeStyle='#793e20';c.lineWidth=1.3
+ const p=new Path2D(path);c.fill(p);c.stroke(p)
+}
+function bird(a,t,i){
+ const z=Math.sin(a),s=1+.16*z, flap=Math.sin(25*t+i*2)
+ c.save()
+ c.translate(400+130*Math.cos(a),83+26*z+3*Math.sin(9*t+i))
+ c.scale(s,s)
+ c.rotate(.19*Math.sin(2*a))
+ c.scale(-z<0?-1:1,1)
+ const turn=.72+.28*Math.abs(z)
+ c.scale(turn,1)
+ c.lineCap='round'
+ for(let j=0;j<2;j++){
+  c.beginPath();c.moveTo(-36,-2+j*8);c.lineTo(-47-j*10,1+j*8)
+  c.lineWidth=2.4;c.strokeStyle='#fff9c4ae';c.stroke()
+ }
+ function wing(k){
+  c.save();c.translate(-3,1);c.rotate(k*(.45+flap*.82))
+  shape('M3 1 Q-4 -13 -24 -10 Q-24 -4 -19 -3 Q-20 2 -15 3 Q-11 10 1 6Z',k<0?'#ffae20':'#fff276')
+  c.restore()
+ }
+ wing(-1)
+ shape('M-12 0L-28 -9L-25 -1L-29 4L-12 8Z','#ffc12a')
+ const g=c.createRadialGradient(7,-12,1,3,-6,22)
+ g.addColorStop(0,'#fffcb9');g.addColorStop(.6,'#ffe539');g.addColorStop(1,'#f99713')
+ shape('M-18 1 Q-15 -8 -7 -9 C-2 -27 23 -20 19 -2 C18 18 -14 21 -18 1Z',g)
+ dot(5,7,10,6,'#fff3a0')
+ shape('M17 -6 L28 -2 L17 2Z','#ff8a15')
+ dot(10,-8,3.2,4.2,'#2d192a');dot(11,-10,1.2,1.4,'white')
+ dot(8,-1,4,2,'#ff9b33')
+ wing(1)
+ c.restore()
+}
+function dizzyEye(path,x,y,r,angle){
+ c.save()
+ c.clip(new Path2D(path))
+ const white=c.createRadialGradient(x,y-8,3,x,y,r+10)
+ white.addColorStop(0,'#fffef6')
+ white.addColorStop(.64,'#f4e2d8')
+ white.addColorStop(1,'#b08172')
+ c.fillStyle=white
+ c.fillRect(x-35,y-35,70,70)
+ c.translate(x,y)
+ c.rotate(angle)
+ c.lineCap='round'
+ c.lineWidth=r*.235
+ c.strokeStyle='#402429'
+ c.beginPath()
+ for(let n=0;n<=120;n++){
+  const theta=n*.095, radius=r*n/120
+  c.lineTo(radius*Math.cos(theta),radius*Math.sin(theta))
+ }
+ c.stroke()
+ c.restore()
+}
+function draw(t){
+ c.drawImage(room,75,90,1120,840,0,0,800,600)
+ c.fillStyle='#10153352';c.fillRect(0,0,800,600)
+ c.save();c.translate(395,547);c.scale(1,.1)
+ const shade=c.createRadialGradient(0,0,0,0,0,195)
+ shade.addColorStop(0,'#1a0e29aa');shade.addColorStop(1,'#18122d00')
+ dot(0,0,195,195,shade);c.restore()
+ const angles=[0,1,2].map(i=>t*3.1+i*2*Math.PI/3+.42)
+ angles.forEach((a,i)=>{if(Math.sin(a)<0)bird(a,t,i)})
+ c.save()
+ c.translate(220,112)
+ c.scale(.525,.525)
+ c.drawImage(ray,0,0)
+ dizzyEye('M274 221 C276 201 292 186 306 189 C326 190 324 216 311 228 C294 244 271 240 274 221Z',298,213,19,4.8*t)
+ dizzyEye('M345 231 C346 209 368 195 384 205 C405 215 405 245 388 256 C370 267 342 253 345 231Z',372,232,23,-4.8*t)
+ c.restore()
+ angles.forEach((a,i)=>{if(Math.sin(a)>=0)bird(a,t,i)})
+}
+Promise.all([room.decode(),ray.decode()]).then(()=>{
+ function frame(ms){draw(reduced.matches?0:ms/1000);if(!reduced.matches)requestAnimationFrame(frame)}
+ reduced.onchange=()=>{if(!reduced.matches)frame(0)}
+ frame(0)
+})
+</script>

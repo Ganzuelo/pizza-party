@@ -1,0 +1,2 @@
+# Friday deploy
+A single locked side view shared by all heroes. After hours, a cold production server room frames Ray's hot temper. Overhead aqua light from upper left, navy racks and a frosted rear access door, sparse mint status lamps. Camera at waist height, horizon near 58%, continuous raised tile floor from 74% down with feet at 82%. Clear lane for a jump over Ray and space to land behind his skid. This is a timing study, with no collision or campaign changes.

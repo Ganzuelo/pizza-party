@@ -72,20 +72,52 @@
       "height": 215,
       "stomp": true,
       "squash": 0,
-      "hop": 9,
+      "hop": 0,
       "lines": ["Quick favor?", "Is it in prod yet?", "Quick question!", "Let’s take this offline."],
-      "source": "manager",
-      "movement": "patrol"
+      "movement": "patrol",
+      "portrait": "patrol",
+      "frames": {
+        "patrol": ["manager"],
+        "walk1": ["managerPatrol", 26, 2, 560, 600],
+        "walk2": ["managerPatrol", 630, 6, 554, 600],
+        "walk3": ["managerPatrolAlternate", 54, 9, 804, 869],
+        "walk4": ["managerPatrolAlternate", 940, 9, 804, 869],
+        "lookBack": ["managerPatrol", 630, 656, 556, 600]
+      },
+      "motion": {
+        "patrol": {
+          "poses": ["walk1", "walk2", "walk3", "walk4"],
+          "stride": 88,
+          "turnPose": "lookBack",
+          "turnSeconds": 0.24
+        }
+      }
     },
     "scope": {
       "name": "Scope Creep",
       "height": 162,
       "stomp": true,
       "squash": 1,
-      "hop": 24,
+      "hop": 0,
       "lines": ["Just one more thing!", "Just a button!", "While you’re in there…", "Should be easy!"],
-      "source": "scope",
-      "movement": "grow"
+      "movement": "grow",
+      "portrait": "patrol",
+      "frames": {
+        "patrol": ["scope"],
+        "walk1": ["scopePatrol", 33, 2, 568, 583],
+        "walk2": ["scopePatrol", 706, 5, 492, 583],
+        "walk3": ["scopePatrolAlternate", 42, 2, 691, 696],
+        "walk4": ["scopePatrolAlternate", 1444, 2, 698, 696],
+        "lookBack": ["scopePatrol", 690, 645, 524, 583]
+      },
+      "motion": {
+        "patrol": {
+          "poses": ["walk1", "walk2", "walk3", "walk4"],
+          "stride": 72,
+          "turnPose": "lookBack",
+          "turnSeconds": 0.20
+        }
+      }
     },
     "turtle": {
       "name": "Follow-Up Turtle",
@@ -172,6 +204,41 @@
         "stomp": {"loop":false,"groundInsetPx":6,"poses":["impact","flat"],"durationMs":[150,550]},
         "flight": {"loop":true,"frameMs":100,"anchor":"shoulder","poses":["wingsUp","glide","wingsDown","recovery"],"anchorPixels":{"wingsUp":[284,350],"glide":[397,188],"wingsDown":[341,184],"recovery":[370,187],"dazed":[393,205]}},
         "flightEmpty": {"loop":true,"frameMs":100,"anchor":"shoulder","poses":["wingsUpEmpty","glideEmpty","wingsDownEmpty","recoveryEmpty"],"anchorPixels":{"wingsUpEmpty":[284,350],"glideEmpty":[397,188],"wingsDownEmpty":[341,184],"recoveryEmpty":[370,187]},"pickupOffsetFromShoulderPx":[-210,-10],"onPickup":"flight"}
+      }
+    },
+    "porcupine": {
+      "name": "Barb Dwyer",
+      "height": 218,
+      "stomp": false,
+      "hop": 0,
+      "lines": ["A little personal space."],
+      "movement": "quills",
+      "portrait": "base",
+      "frames": {
+        "base": ["porcupine", 7, 63, 1241, 1146],
+        "brace": ["porcupineReactions", 151, 322, 558, 485],
+        "flare": ["porcupineReactions", 1006, 40, 648, 773],
+        "hold": ["porcupineReactions", 147, 954, 627, 717],
+        "settle": ["porcupineReactions", 1011, 1150, 559, 518]
+      },
+      "motion": {
+        "facing": "left",
+        "anchor": "ground",
+        "reactions": {
+          "poses": ["brace", "flare", "hold", "settle"],
+          "durationMs": [100, 150, 960, 240],
+          "loop": false,
+          "anchorPixels": {
+            "base": [620, 1125],
+            "brace": [279, 476],
+            "flare": [284, 759],
+            "hold": [283, 704],
+            "settle": [279, 508]
+          },
+          "holdWhileNearby": "hold",
+          "returnTo": "base",
+          "heights": { "base": 218, "brace": 197.15, "flare": 314.76, "hold": 292.34, "settle": 211.11 }
+        }
       }
     },
     "phil": {

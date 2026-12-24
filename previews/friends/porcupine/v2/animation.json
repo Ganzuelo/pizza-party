@@ -1,0 +1,44 @@
+{
+  "porcupine": {
+    "reactions": {
+      "poses": [
+        "brace",
+        "flare",
+        "hold",
+        "settle"
+      ],
+      "durationMs": [
+        180,
+        180,
+        960,
+        240
+      ],
+      "loop": false,
+      "anchor": "ground",
+      "anchorPixels": {
+        "base": [
+          620,
+          1125
+        ],
+        "brace": [
+          279,
+          476
+        ],
+        "flare": [
+          282,
+          624
+        ],
+        "hold": [
+          281,
+          595
+        ],
+        "settle": [
+          279,
+          508
+        ]
+      },
+      "holdWhileNearby": "hold",
+      "returnTo": "base"
+    }
+  }
+}

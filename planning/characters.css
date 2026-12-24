@@ -5,6 +5,8 @@
   --gold: #ffcc37;
   --paper: #fff7e6;
 }
+/* Always show the scrollbar, so the page never shifts between short and long pose lists. */
+html { overflow-y: scroll }
 body {
   margin: 0;
   color: var(--ink);
@@ -291,4 +293,81 @@ dialog::backdrop { background: #26152dd6 }
 #roster [aria-pressed="true"] small { color: var(--ink) }
 @media (prefers-reduced-motion:reduce) {
   #roster button:hover img { scale: none; transition: none }
+}
+
+/* Grouped roster and character sheet */
+#roster { display: flex; flex-wrap: nowrap; justify-content: stretch; gap: 26px }
+.group { flex: var(--count) 1 0; min-width: 0 }
+.group h2 { font-size: 21px; margin-bottom: 12px }
+.cards { display: grid; grid-template-columns: repeat(var(--count), minmax(0, 1fr)); gap: 12px }
+#roster .cards button { width: auto }
+#roster [data-id="porcupine"], #portrait[data-member="porcupine"] { --color: #c9b2ee }
+#roster [data-id="phil"], #portrait[data-member="phil"] { --color: #8fd6c4 }
+#roster .portrait { aspect-ratio: 1.1 }
+#roster .portrait img, #portrait img {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 7% 5% 0;
+  object-fit: contain;
+  object-position: bottom;
+}
+.identity { font-size: 15px }
+h3 { font-weight: 400; font-size: 25px; margin: 0 }
+#profile { scroll-margin-top: 14px }
+.sheet {
+  display: grid;
+  grid-template-columns: 230px minmax(0, 1fr) minmax(0, 1fr);
+  gap: 28px;
+  margin-top: 34px;
+  padding: 24px;
+  background: #fffdf7;
+  border: 3px solid var(--ink);
+  border-radius: 24px;
+  box-shadow: 0 5px var(--ink);
+}
+#portrait {
+  --color: #ffbe36;
+  aspect-ratio: .86;
+  align-self: start;
+  border: 3px solid var(--ink);
+  border-radius: 18px;
+}
+#portrait[data-member="anita"] { --color: #49d6bd }
+#portrait[data-member="manager"] { --color: #aa99ed }
+#portrait[data-member="scope"] { --color: #ff8e9b }
+#portrait[data-member="turtle"] { --color: #addf74 }
+#portrait[data-member="bull"] { --color: #ff966d }
+#portrait[data-member="gull"] { --color: #77d1ee }
+#portrait[data-member="ceo"] { --color: #ff9964 }
+.sheet p { margin: 0 }
+#story, #facts, #abilities, #tagline { font-family: system-ui, sans-serif; line-height: 1.45; font-size: 16px }
+#tagline { color: #75543f; font-weight: 700; font-size: 15px; margin: 5px 0 12px }
+.sheet #quote { font-size: 20px; color: #c03325; margin: 14px 0 }
+#quote:empty { display: none }
+#facts { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 0; font-size: 15px }
+dt { font-weight: 700 }
+dd { margin: 0 }
+#abilities { list-style: none; padding: 0; margin: 8px 0 0 }
+#abilities li { padding: 9px 0; border-top: 2px dashed #e6d0b2 }
+#abilities li:first-child { border: 0 }
+#abilities strong { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font: 18px/1.2 Lilita, system-ui, sans-serif }
+#abilities p { font-size: 15px; margin-top: 2px }
+.status { font: 700 12px/1 system-ui, sans-serif; border-radius: 20px; padding: 5px 9px }
+.live { background: #c9f0d9; color: #0b5139 }
+.planned { background: #ffe39a; color: #5f3d00 }
+.idea { background: #e8dcf6; color: #53307c }
+@media (max-width: 1080px) {
+  #roster { flex-wrap: wrap; gap: 22px }
+  .group { flex-basis: 100% }
+  .cards { grid-template-columns: repeat(4, minmax(0, 1fr)) }
+  .sheet { grid-template-columns: 200px minmax(0, 1fr) }
+  .moves { grid-column: 1 / -1 }
+  .identity { font-size: 16px }
+}
+@media (max-width: 620px) {
+  .cards { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  #roster .portrait { aspect-ratio: 1.5 }
+  .sheet { grid-template-columns: minmax(0, 1fr); padding: 16px; gap: 18px }
+  #portrait { aspect-ratio: 1.6 }
 }

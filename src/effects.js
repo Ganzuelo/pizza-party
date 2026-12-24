@@ -134,14 +134,31 @@ function fxSprite(img, x, y, h, dir, sx, sy, rot) {
 }
 function fxFoe(e) {
   const img = art[e.kind]
+  const { patrol, reactions } = species[e.kind].motion ?? {}
   if (e.stage === 'warning') {
     oval(e.x, e.y - e.h - 32, 27, 27, '#712342')
     oval(e.x, e.y - e.h - 32, 23, 23, '#ffca40')
     label('!', e.x, e.y - e.h - 32, 39, '#6f2438')
   }
-  if (less) {
+  if (reactions) {
+    let pose = e.stage === 'idle' ? 'base' : e.stage
+    if (less && pose === 'flare') pose = 'hold'
+    if (less && pose === 'settle') pose = 'base'
+    const frame = pose === 'base' ? img : art[e.kind + '-' + pose]
+    const [, , , sourceW, sourceH] = species[e.kind].frames[pose]
+    const [anchorX, anchorY] = reactions.anchorPixels[pose]
+    const scale = reactions.heights[pose] / sourceH
+    shadow(e.x, e.y, 118)
+    c.drawImage(frame, e.x - anchorX * scale, e.y - anchorY * scale, sourceW * scale, sourceH * scale)
+  } else if (less) {
     shadow(e.x, e.y, e.h * 0.52)
     sprite(img, e.x, e.y, e.h, -e.dir)
+  } else if (patrol) {
+    const step = Math.floor((e.patrolDistance / patrol.stride) * patrol.poses.length)
+    const turning = world.t - (e.patrolTurn ?? -Infinity) < patrol.turnSeconds
+    const pose = turning ? patrol.turnPose : patrol.poses[step]
+    shadow(e.x, e.y, e.h * 0.52)
+    sprite(art[e.kind + '-' + pose], e.x, e.y, e.h, -e.dir)
   } else {
     const s = sin(e.phase),
       air = abs(s),
@@ -160,7 +177,7 @@ function fxFoe(e) {
       e.stage === 'dive' ? -e.dir * 0.35 : s * (e.kind === 'scope' ? 0.05 : 0.085),
     )
   }
-  if (e.stage !== 'warning' && e.talk > 0 && e.y - e.h > 205 && !world.hero.hit?.lost) {
+  if ((!reactions || e.stage === 'idle') && e.stage !== 'warning' && e.talk > 0 && e.y - e.h > 205 && !world.hero.hit?.lost) {
     const pop = clamp(Math.min((1.7 - e.talk) / 0.12, e.talk / 0.12), 0, 1)
     c.save()
     c.translate(e.x, e.y - e.h - 26)

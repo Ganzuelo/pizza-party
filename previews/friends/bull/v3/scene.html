@@ -1,0 +1,66 @@
+<!doctype html><meta charset=utf-8><title>Ray Factor · Boop</title>
+<style>body{margin:0}canvas{display:block;width:100%;border-radius:12px}</style>
+<canvas width="1200" height="900" aria-label="Three yellow birds circle the goose egg on Ray’s head"></canvas>
+<script>
+const c=document.querySelector('canvas').getContext('2d')
+c.scale(1.5,1.5)
+const room=new Image(),ray=new Image()
+room.src='ROOM_DATA'
+ray.src='RAY_DATA'
+const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+function dot(x,y,w,h,color){
+ c.beginPath();c.ellipse(x,y,w,h,0,0,2*Math.PI);c.fillStyle=color;c.fill()
+}
+function shape(path,fill){
+ c.fillStyle=fill;c.strokeStyle='#793e20';c.lineWidth=1.3
+ const p=new Path2D(path);c.fill(p);c.stroke(p)
+}
+function bird(a,t,i){
+ const z=Math.sin(a),s=1+.16*z, flap=Math.sin(33*t+i*2)
+ c.save()
+ c.translate(408+154*Math.cos(a),111+39*z+4*Math.sin(9*t+i))
+ c.scale(s,s)
+ c.rotate(.19*Math.sin(2*a))
+ c.scale(-z<0?-1:1,1)
+ const turn=.48+.52*Math.abs(z)
+ c.scale(turn,1)
+ c.lineCap='round'
+ for(let j=0;j<2;j++){
+  c.beginPath();c.moveTo(-36,-2+j*8);c.lineTo(-47-j*10,1+j*8)
+  c.lineWidth=2.4;c.strokeStyle='#fff9c4ae';c.stroke()
+ }
+ function wing(k){
+  c.save();c.translate(-3,1);c.rotate(k*(.45+flap*.82))
+  shape('M3 1 Q-4 -13 -24 -10 Q-24 -4 -19 -3 Q-20 2 -15 3 Q-11 10 1 6Z',k<0?'#ffae20':'#fff276')
+  c.restore()
+ }
+ wing(-1)
+ shape('M-12 0L-28 -9L-25 -1L-29 4L-12 8Z','#ffc12a')
+ const g=c.createRadialGradient(7,-12,1,3,-6,22)
+ g.addColorStop(0,'#fffcb9');g.addColorStop(.6,'#ffe539');g.addColorStop(1,'#f99713')
+ shape('M-18 1 Q-15 -8 -7 -9 C-2 -27 23 -20 19 -2 C18 18 -14 21 -18 1Z',g)
+ dot(5,7,10,6,'#fff3a0')
+ shape('M17 -6 L28 -2 L17 2Z','#ff8a15')
+ dot(10,-8,3.2,4.2,'#2d192a');dot(11,-10,1.2,1.4,'white')
+ dot(8,-1,4,2,'#ff9b33')
+ wing(1)
+ c.restore()
+}
+function draw(t){
+ c.drawImage(room,75,90,1120,840,0,0,800,600)
+ c.fillStyle='#10153352';c.fillRect(0,0,800,600)
+ c.save();c.translate(395,547);c.scale(1,.1)
+ const shade=c.createRadialGradient(0,0,0,0,0,195)
+ shade.addColorStop(0,'#1a0e29aa');shade.addColorStop(1,'#18122d00')
+ dot(0,0,195,195,shade);c.restore()
+ const angles=[0,1,2].map(i=>t*3.9+i*2*Math.PI/3+.42)
+ angles.forEach((a,i)=>{if(Math.sin(a)<0)bird(a,t,i)})
+ c.drawImage(ray,220,48,360,540)
+ angles.forEach((a,i)=>{if(Math.sin(a)>=0)bird(a,t,i)})
+}
+Promise.all([room.decode(),ray.decode()]).then(()=>{
+ function frame(ms){draw(reduced.matches?0:ms/1000);if(!reduced.matches)requestAnimationFrame(frame)}
+ reduced.onchange=()=>frame(0)
+ frame(0)
+})
+</script>

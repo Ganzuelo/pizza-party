@@ -3,7 +3,8 @@ import { PGlite } from '@electric-sql/pglite'
 import { readFile } from 'node:fs/promises'
 import { Readable } from 'node:stream'
 import { leaderboard } from '../server/board.js'
-import { fullGame } from '../src/boards.js'
+import { fullGame, bossRoute } from '../src/boards.js'
+import campaign from '../src/campaign.json' with { type: 'json' }
 
 const db = new PGlite()
 await db.exec(await readFile('server/schema.sql', 'utf8'))
@@ -20,12 +21,14 @@ async function request(body, difficulty = 'normal', expected = 200, route) {
   return data
 }
 const run = { campaignId: fullGame, name: 'Josh', ms: 87001, slices: 21, id: crypto.randomUUID() }
+const maxSlices = campaign.length * 32
 await request(null, 'invalid', 400)
-for (const invalid of [{name:'<b>'}, {ms:0}, {slices:97}, {campaignId:'old'}, {id:'bad'}])
+for (const invalid of [{name:'<b>'}, {ms:0}, {slices:maxSlices + 1}, {campaignId:'old'}, {id:'bad'}])
   await request({...run, ...invalid}, 'normal', 400)
 await request(run)
 assert.equal((await request(run)).length, 1)
 assert.deepEqual(await request(null, 'hard'), [])
+await request({ ...run, slices: maxSlices }, 'hard')
 for (let i = 0; i < 12; i++)
   await request({...run, id: crypto.randomUUID(), ms: run.ms + i, slices: 22})
 const top = await request()
@@ -34,14 +37,23 @@ assert.deepEqual(top.slice(0,2).map(r => r.slices), [22,21])
 assert.equal(top.at(-1).ms, run.ms + 8)
 // Boss wins rank by time alone and never mix with full runs or other difficulties.
 const full = await request()
-const win = { ...run, campaignId: 'boss-bill', slices: 0 }
+const billRoute = bossRoute('bill')
+assert.notEqual(billRoute, 'boss-bill')
+// Old Bill and full-game scores remain stored in the database without appearing on the new boards.
+await db.query(
+  `INSERT INTO pizza_runs (route,difficulty,run_id,nickname,elapsed_ms,slices) VALUES ($1,$2,$3,$4,$5,$6)`,
+  ['boss-bill', 'normal', crypto.randomUUID(), 'OldBill', 12000, 0],
+)
+const win = { ...run, campaignId: billRoute, slices: 0 }
 await request(null, 'normal', 400, 'boss-nobody')
-for (const invalid of [{ campaignId: 'boss-nobody' }, { slices: 1 }])
-  await request({ ...win, id: crypto.randomUUID(), ...invalid }, 'normal', 400, 'boss-bill')
+await request(null, 'normal', 400, 'boss-bill')
+for (const invalid of [{ campaignId: 'boss-nobody' }, { campaignId: 'boss-bill' }, { slices: 1 }])
+  await request({ ...win, id: crypto.randomUUID(), ...invalid }, 'normal', 400, billRoute)
 for (const ms of [30000, 20000, 25000])
-  await request({ ...win, id: crypto.randomUUID(), ms }, 'normal', 200, 'boss-bill')
-assert.deepEqual((await request(null, 'normal', 200, 'boss-bill')).map(r => r.ms), [20000, 25000, 30000])
-assert.deepEqual(await request(null, 'hard', 200, 'boss-bill'), [])
+  await request({ ...win, id: crypto.randomUUID(), ms }, 'normal', 200, billRoute)
+assert.deepEqual((await request(null, 'normal', 200, billRoute)).map(r => r.ms), [20000, 25000, 30000])
+assert.deepEqual(await request(null, 'hard', 200, billRoute), [])
 assert.deepEqual(await request(), full)
+assert.equal((await db.query(`SELECT COUNT(*)::int AS n FROM pizza_runs WHERE route = 'boss-bill'`)).rows[0].n, 1)
 await db.close()
 console.log('Leaderboard SQL, validation, retries and ranking passed')

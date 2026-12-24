@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ray Factor · Friday deploy</title>
+<style>
+body{margin:0;color:var(--foreground,CanvasText);font:14px system-ui;color-scheme:light dark}
+canvas{display:block;width:100%;border-radius:12px}
+nav{display:flex;gap:6px;flex-wrap:wrap;padding-top:10px}
+button{font:inherit;color:inherit;background:var(--secondary,ButtonFace);border:1px solid var(--border,ButtonBorder);border-radius:8px;padding:7px 11px;cursor:pointer}
+button:hover{border-color:currentColor}
+</style>
+<canvas width="1600" height="900" aria-label="Ray Factor turns red, snorts twice and charges. Max jumps over him in the server room."></canvas>
+<nav><button id="toggle">Pause</button><button data-time="0.2">Ready</button><button data-time="1.81">Snort</button><button data-time="2.86">Charge</button><button data-time="3.56">Skid</button></nav>
+<script>
+const sources = /*sprites*/
+const art = {}, hot = {}
+const c = document.querySelector('canvas').getContext('2d')
+const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+const clamp = x => Math.min(1,Math.max(0,x))
+const ease = x => clamp(x)**2*(3-2*clamp(x))
+const floor = 738
+const bossScale = 1.4
+
+// Only flush warm skin tones. Preserve the gold ring, horns, teeth and tailoring.
+function flush(img,key) {
+  const layer = document.createElement('canvas')
+  layer.width = img.width
+  layer.height = img.height
+  const ctx = layer.getContext('2d')
+  ctx.drawImage(img,0,0)
+  const pixels = ctx.getImageData(0,0,img.width,img.height)
+  const p = pixels.data
+  for(let i=0;i<p.length;i+=4){
+    const [r,g,b] = [p[i],p[i+1],p[i+2]]
+    const y = Math.floor(i/4/img.width)/img.height
+    const brow = key==="bull-passing" ? .34 : key==="bull-windup" ? .305 : .25
+    const mask = ease((y-brow+.035)/.095)*ease((226-g)/76)*ease((r-g-12)/38)*ease((b-g+37)/27)*ease((r-55)/55)
+    p[i] = r + mask*(Math.min(255,r*1.24+15)-r)
+    p[i+1] = g*(1-.68*mask)
+    p[i+2] = b*(1-.57*mask)
+  }
+  ctx.putImageData(pixels,0,0)
+  return layer
+}
+function oval(x,y,w,h,color){
+  c.fillStyle=color
+  c.beginPath()
+  c.ellipse(x,y,w,h,0,0,Math.PI*2)
+  c.fill()
+}
+function racks(t){
+  c.drawImage(art.room,0,0,1600,900)
+  c.save()
+  c.scale(1600/1672,900/941)
+  const columns=[128,290,450,610,1149,1309,1468,1628]
+  columns.forEach((x,k)=>{
+    for(let row=0;row<8;row++){
+      const id=k*8+row
+      const wave=Math.sin((reduced.matches?0:t)*(2+id%5)+id*43)
+      oval(x,303+45.1*row,6,6,'rgba(15,35,71,'+(.91*ease(wave+.45))+')')
+    }
+  })
+  c.restore()
+  c.fillStyle='rgba(12,21,54,.23)'
+  c.fillRect(0,0,1600,900)
+}
+function shadow(x,w,opacity){
+  c.save()
+  c.translate(x,floor-3)
+  c.scale(w,15)
+  const g=c.createRadialGradient(0,0,0,0,0,1)
+  g.addColorStop(0,'rgba(12,10,39,'+opacity+')')
+  g.addColorStop(1,'rgba(12,10,39,0)')
+  oval(0,0,1,1,g)
+  c.restore()
+}
+function steam(age,x,y,angle,length){
+  if(age<=0 || age>=.53)return
+  c.save()
+  c.translate(x,y)
+  c.rotate(angle)
+  const reach=length*(1-(1-clamp(age/.46))**3)
+  const radius=bossScale*(5+22*ease(age/.36))
+  c.globalAlpha=.95*ease(age/.055)*(1-ease((age-.24)/.29))
+  const g=c.createLinearGradient(0,0,reach,0)
+  g.addColorStop(0,'rgba(240,253,255,.48)')
+  g.addColorStop(.3,'#d6f6ff')
+  g.addColorStop(1,'#fff')
+  c.fillStyle=g
+  c.beginPath()
+  c.moveTo(0,-2)
+  c.quadraticCurveTo(reach*.58,-3,reach,-radius*.78)
+  c.lineTo(reach,radius*.78)
+  c.quadraticCurveTo(reach*.5,3,0,2)
+  c.fill()
+  for(const [dx,dy,r] of [[0,0,.94],[-.6,-.51,.68],[.52,-.36,.69],[-.43,.49,.67],[1.48,.26,.24]]){
+    oval(reach+dx*radius,dy*radius,r*radius,r*radius,g)
+  }
+  c.restore()
+}
+function draw(time){
+  const reverse=time%8.8>=4.4
+  const t=time%4.4
+  racks(time)
+  c.save()
+  if(reverse){c.translate(1600,0);c.scale(-1,1)}
+  const run=clamp((t-2.2)/1.16)
+  const brake=clamp((t-3.36)/.4)
+  const x=1320-930*run-110*(2*brake-brake*brake)
+  const leap=clamp((t-2.38)/1.04)
+  const lift=4*leap*(1-leap)*363
+  const hero=art[lift>0?'max-air':'max-idle']
+  const hx=570+460*ease(leap)
+  shadow(hx,112-lift*.12,.55-lift*.001)
+  const hw=218*hero.width/hero.height
+  c.drawImage(hero,hx-hw/2,floor-218-lift,hw,218)
+  const stride=Math.floor((t-2.2)/.09)%2
+  const pose=t<.88||t>=3.96?'bull':t<2.2?'bull-windup':t>=3.36?'bull-skid':stride?'bull-passing':'bull-extended'
+  const heat=ease((t-.4)/1.26)*(1-ease((t-3.36)/.82))
+  const img=art[pose]
+  const h=bossScale*(pose==='bull'?245:pose==='bull-windup'?225:pose==='bull-skid'?238:208)
+  const w=h*img.width/img.height
+  const y=floor-h-bossScale*(pose==='bull-extended'?12:pose==='bull-skid'?-9:0)
+  shadow(x,w*.56,.66)
+  c.drawImage(img,x-w/2,y,w,h)
+  c.globalAlpha=heat
+  c.drawImage(hot[pose],x-w/2,y,w,h)
+  c.globalAlpha=1
+  if(pose==='bull-windup'){
+    for(const start of [1.04,1.6]){
+      steam(t-start,x-w*.235,y+h*.49,2.94,155*bossScale)
+      steam(t-start,x-w*.165,y+h*.49,2.43,136*bossScale)
+    }
+  }
+  c.restore()
+}
+const toggle=document.querySelector('#toggle')
+let playing=!reduced.matches, time=playing?0:1.81, last=performance.now()
+function setPlaying(value){
+  playing=value
+  toggle.textContent=value?'Pause':'Play'
+}
+function tick(now){
+  if(playing){
+    time+=Math.min(.08,(now-last)/1000)
+    draw(time)
+  }
+  last=now
+  requestAnimationFrame(tick)
+}
+Promise.all(Object.entries(sources).map(async ([key,data])=>{
+  const img=new Image()
+  img.src='data:image/webp;base64,'+data
+  await img.decode()
+  art[key]=img
+  if(key.startsWith('bull'))hot[key]=flush(img,key)
+})).then(()=>{
+  toggle.onclick=()=>setPlaying(!playing)
+  document.querySelectorAll('[data-time]').forEach(button=>button.onclick=()=>{
+    setPlaying(false)
+    time=Number(button.dataset.time)
+    draw(time)
+  })
+  reduced.onchange=()=>{if(reduced.matches){setPlaying(false);draw(time=1.81)}}
+  setPlaying(playing)
+  draw(time)
+  requestAnimationFrame(tick)
+})
+</script></html>

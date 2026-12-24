@@ -4,20 +4,22 @@ import { tell } from './session.js'
 import { hurt } from './physics.js'
 const species = characters.villains
 function makeEnemy(x, range, kind, p, speed, room) {
+  const { height, motion, movement } = species[kind]
   return {
     room,
     x,
-    y: species[kind].movement === 'swoop' ? 300 : p ? p.y : ground,
+    y: movement === 'swoop' ? 300 : p ? p.y : ground,
     range,
     kind,
     p,
     origin: x,
     dir: -1,
-    h: species[kind].height,
+    h: height,
     speed,
     dead: false,
     squashedAt: null,
     phase: x * 0.21,
+    patrolDistance: motion?.patrol ? x % motion.patrol.stride : 0,
     stage: 'idle',
     age: 0,
   }
@@ -49,21 +51,65 @@ function swoop(e, dt) {
     }
   }
 }
+function raiseQuills(e, dt, reactions) {
+  if (e.room !== world.level) return
+  const nearby = abs(world.hero.x - e.x) < (e.stage === 'idle' ? 365 : 410)
+  const [brace, flare, , settle] = reactions.durationMs
+  const warning = profiles[world.difficulty].warning
+  e.age += dt
+  let next = e.stage
+  if (e.stage === 'idle' && nearby) next = 'brace'
+  else if (e.stage === 'brace' && e.age >= (brace * warning) / 1000) {
+    next = 'flare'
+    note(412, 0.16, 0.1, 0, 'triangle', 740)
+  } else if (e.stage === 'flare' && e.age >= flare / 1000) next = 'hold'
+  else if (e.stage === 'hold' && !nearby) next = 'settle'
+  else if (e.stage === 'settle' && e.age >= settle / 1000) next = 'idle'
+  if (next !== e.stage) {
+    e.stage = next
+    e.age = 0
+  }
+}
+// The upper quills occupy a narrower, rearward area than the cubicle body.
+function enemyTop(e, x) {
+  const dx = x - e.x
+  if (species[e.kind].movement === 'quills') {
+    if (dx >= -70 && dx <= 109) {
+      if (e.stage === 'flare') return e.y - 291
+      if (e.stage === 'hold') return e.y - 272
+    }
+    return abs(dx) <= 108 ? e.y - 183 : Infinity
+  }
+  return abs(dx) <= e.h * 0.32 + 48 ? e.y - e.h * 0.83 : Infinity
+}
 function moveEnemies(dt) {
   for (const e of world.foes) {
     if (e.dead) continue
+    const { movement, motion } = species[e.kind]
+    if (movement === 'quills') {
+      raiseQuills(e, dt, motion.reactions)
+      continue
+    }
+    if (movement === 'stationary') continue
     e.phase += dt * 8.8
-    if (species[e.kind].movement === 'swoop') {
+    if (movement === 'swoop') {
       if (e.room === world.level) swoop(e, dt)
       continue
     }
+    const patrol = motion?.patrol
+    const previousX = e.x
+    const previousDir = e.dir
     e.x += e.dir * e.speed * dt
     if (abs(e.x - e.origin) >= e.range) {
       e.dir = e.x > e.origin ? -1 : 1
       e.x = clamp(e.x, e.origin - e.range, e.origin + e.range)
     }
-    if (species[e.kind].movement === 'grow') e.h = Math.min(232, 162 + world.slices * 2)
-    if (species[e.kind].movement === 'copy') {
+    if (patrol) {
+      e.patrolDistance = (e.patrolDistance + abs(e.x - previousX)) % patrol.stride
+      if (e.dir !== previousDir) e.patrolTurn = world.t
+    }
+    if (movement === 'grow') e.h = Math.min(232, 162 + world.slices * 2)
+    if (movement === 'copy') {
       if (
         world.hero.buffer &&
         world.hero.coyote &&
@@ -100,4 +146,4 @@ function contact(e) {
   }
 }
 
-export { species, makeEnemy, moveEnemies, contact }
+export { species, makeEnemy, moveEnemies, enemyTop, contact }

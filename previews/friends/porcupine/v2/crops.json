@@ -1,0 +1,42 @@
+{
+  "role": "armored",
+  "id": "porcupine",
+  "frames": {
+    "base": [
+      "porcupine",
+      7,
+      63,
+      1241,
+      1146
+    ],
+    "brace": [
+      "porcupineReactions",
+      44,
+      148,
+      558,
+      479
+    ],
+    "flare": [
+      "porcupineReactions",
+      648,
+      0,
+      565,
+      627
+    ],
+    "hold": [
+      "porcupineReactions",
+      41,
+      634,
+      563,
+      607
+    ],
+    "settle": [
+      "porcupineReactions",
+      652,
+      721,
+      559,
+      518
+    ]
+  },
+  "warnings": []
+}

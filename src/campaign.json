@@ -18,6 +18,16 @@
     "result": "You approved your own request. Legal needs a second you."
   },
   {
+    "id": "quiet-floor",
+    "name": "Quiet Floor",
+    "theme": "office",
+    "tint": "#634b9033",
+    "tempo": 0.232,
+    "chords": [1, 3, 2, 0],
+    "tip": ["Barb Dwyer", "Hold jump to clear the quills"],
+    "result": "You made it through without a quick chat."
+  },
+  {
     "id": "kitchen",
     "name": "Total Compensation",
     "theme": "kitchen",
