@@ -3,6 +3,7 @@ import {
   roomAt,
   $,
   art,
+  characters,
   rooms,
   recordKey,
   storage,
@@ -129,12 +130,14 @@ function openResults() {
     next = hasNext(world.level) ? rooms[world.level + 1].name : 'Sly Deck'
   const rating = ratings.find(([v]) => !r.of || r.got / r.of >= v)
   r.open = true
+  $('#results .tab').textContent = characters.heroes[world.player1].name
   $('#results .fileName').textContent = 'Level ' + (world.level + 1) + ' · ' + rooms[world.level].name
   $('#results .photo img').src = art.badge.src
   $('#clearLine').textContent = rooms[world.level].result
   $('#clearBest').textContent = r.record
-    ? r.old ? 'New best! Was ' + r.old.toFixed(1) + ' s' : 'First run · ' + r.time.toFixed(1) + ' s'
-    : r.old.toFixed(1) + ' s'
+    ? r.old ? 'New best! Was ' + r.old.toFixed(1) + ' s' : 'First run'
+    : 'Best ' + r.old.toFixed(1) + ' s'
+  $('#clearBest').classList.toggle('record', r.record)
   $('#clearRun').textContent = world.slices + ' this run'
   $('#rating').innerHTML = '<b>' + rating[1] + '</b> ' + rating[2]
   $('#next').textContent = 'Next: ' + next

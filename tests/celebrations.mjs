@@ -56,6 +56,7 @@ await run(async (page) => {
     await inMode('play')
     await p.keyboard.press('Escape')
     await inMode('paused')
+    assert.equal(await p.textContent('#veil .tab'), 'Break request')
     assert.match(await p.getAttribute('#veil .photo img', 'src'), new RegExp(id + '-badge-'))
     await p.click('#again')
     await inMode('play')
@@ -104,6 +105,8 @@ await run(async (page) => {
     assert.equal(end.x, clear.center)
     assert.equal(clear.elapsed, 0)
 
+    const heroName = id === 'max' ? 'Max Capacity' : 'Anita Raise'
+    assert.equal(await p.textContent('#results .tab'), heroName)
     assert.match(await p.getAttribute('#results .photo img', 'src'), new RegExp(id + '-badge-'))
     await p.click('#clearHome')
     await inMode('ready')
@@ -135,6 +138,7 @@ await run(async (page) => {
     })
     assert.equal(victory.hits, 3)
     assert.equal(victory.mode, 'won')
+    assert.equal(await p.textContent('#veil .tab'), heroName)
     assert.match(await p.getAttribute('#veil .photo img', 'src'), new RegExp(id + '-badge-'))
     assert.equal(victory.time, victory.finalTime)
     const expected = ['bossCheer']

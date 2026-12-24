@@ -170,50 +170,61 @@ dialog button:focus-visible{outline:3px solid #804060}
 #help i svg{width:18px;height:18px}
 #help .jump{color:#392342;background:#ffcb41}
 /* Personnel files. One em on the folder is one percent of the game width. */
-#veil,#results{position:absolute;inset:0;display:flex;overflow:auto;overscroll-behavior:contain;background:#24133588;z-index:5;padding:5.8cqw 0 2.6cqw}
+#veil,#results{position:absolute;inset:0;display:flex;overflow:auto;overscroll-behavior:contain;background:#24133588;z-index:5;padding:4.5cqw 0 2.4cqw}
 :is(#veil,#results),article *{touch-action:pan-y}
-article{margin:auto;position:relative;font-size:1cqw;width:68em;flex:none;padding:1.2em 1.6em 1.6em;background:#efa23c;border:.55em solid #371d37;border-radius:1.8em;box-shadow:inset 0 .6em #ffdb74,0 .7em #a85736,0 1.2em #371d37,0 2em 3em #180e2f77;transform:rotate(-1deg);color:#39203b;animation:file-in .28s ease-out}
+article{margin:auto;position:relative;font-size:1cqw;width:58em;flex:none;padding:1.05em 1.35em 1.35em;background:#efa23c;border:.48em solid #371d37;border-radius:1.65em;box-shadow:inset 0 .52em #ffdb74,0 .6em #a85736,0 1.05em #371d37,0 1.8em 2.8em #180e2f77;transform:rotate(-.8deg);color:#39203b;animation:file-in .28s ease-out}
 @keyframes file-in{from{transform:translateY(4em) rotate(-4deg);opacity:0}}
-.tab{position:absolute;top:-2.24em;left:.85em;border:.275em solid #371d37;border-bottom:0;border-radius:.6em .6em 0 0;background:#ffce62;padding:.5em 1em .325em;font:2em/1 Lilita;letter-spacing:.08em;text-transform:uppercase}
-.paper{background:linear-gradient(95deg,#fffdf1,#ffefce);border:.34em solid #703b3d;box-shadow:.45em .5em #d97a38;border-radius:.65em;padding:2.4em 3em 1em}
-.photo{position:absolute;right:3em;top:-3.5em;background:#fffcdf;border:.4em solid #371d37;box-shadow:0 .6em #40193144;padding:.75em .75em 2em;transform:rotate(8deg)}
-.photo span{display:block;width:15em;height:15em;position:relative;overflow:hidden;background:repeating-conic-gradient(#90decd 0 12deg,#77cebf 12deg 24deg);border:.24em solid #371d37}
-.photo img{display:block;width:100%;height:100%}
-.photo:after{content:'';position:absolute;width:8em;height:2.8em;left:4em;top:-1.6em;background:#ffdf88d9;transform:rotate(-12deg);box-shadow:0 .16em #68303160}
-.fileName{color:#a4403a;text-transform:uppercase;letter-spacing:.06em;font:2em/1 Lilita}
-article header{min-height:12.6em;width:40em}
-article :is(h1,h2){font:6.4em/1 Lilita;letter-spacing:-.03em;margin:.1em 0 0}
-article h1{font-size:4.65em}
-article p{font:1.8em/1.1 Lilita;margin:.4em 0;color:#734360}
-.rows{border-bottom:.23em dashed #c99f7d}
-.rows>div{display:flex;align-items:center;justify-content:space-between;gap:1em;border-top:.23em dashed #c99f7d;padding:.48em 0}
-.rows span{font-size:2.5em}
-.rows strong{font:3.1em/1 Lilita}
-.rows div>small{font:1.85em Lilita;color:#834662}
-#details>div{padding:.28em 0}
-#details span{font:2.1em/1.08 Lilita}
-#details span:last-child{text-align:right}
-#details span:first-child{flex:none}
-.fileActions{display:flex;align-items:center;justify-content:space-between;gap:1em;margin:1.55em 0 .5em}
-.stamp{color:#b3203c;border:.22em solid;border-radius:.39em;padding:.34em .6em;transform:rotate(-4deg);font:1.9em/1.05 Lilita;text-align:center;text-transform:uppercase;box-shadow:inset 0 0 0 .12em #fff3d7,inset 0 0 0 .2em;flex:none}
+.tab{position:absolute;top:-2.14em;left:.85em;border:.26em solid #371d37;border-bottom:0;border-radius:.58em .58em 0 0;background:#ffce62;padding:.42em .95em .26em;font:1.82em/1 Lilita;letter-spacing:.06em;text-transform:uppercase;box-shadow:inset 0 .18em #ffe89e}
+.paper{background:linear-gradient(95deg,#fffdf1,#ffefce);border:.3em solid #703b3d;box-shadow:.4em .44em #d97a38;border-radius:.6em;padding:1.7em 2.05em 1.5em}
+.headRow{display:flex;align-items:flex-start;justify-content:space-between;gap:1.6em;margin-bottom:1.15em}
+article header{flex:1;min-width:0}
+.photo{position:relative;flex:none;margin-top:.04em;background:#fffcdf;border:.32em solid #371d37;box-shadow:0 .42em #40193140;padding:.48em .48em 1.2em;transform:rotate(4.2deg)}
+.photo span{display:block;width:9.2em;height:9.2em;position:relative;overflow:hidden;background:repeating-conic-gradient(#90decd 0 12deg,#77cebf 12deg 24deg);border:.2em solid #371d37}
+.photo img{display:block;width:100%;height:100%;object-fit:cover}
+.photo:after{content:'';position:absolute;width:4.8em;height:1.6em;left:50%;top:-.92em;margin-left:-2.4em;background:#ffdf88d9;transform:rotate(-8deg);box-shadow:0 .12em #68303155}
+.fileName{color:#a4403a;text-transform:uppercase;letter-spacing:.06em;font:1.7em/1.05 Lilita}
+article :is(h1,h2){font:4.45em/.98 Lilita;letter-spacing:-.025em;margin:.14em 0 .18em}
+article h1{font-size:3.95em}
+article p{font:1.55em/1.2 Lilita;margin:0;color:#734360}
+.meta{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);border-top:.22em dashed #c99f7d;border-bottom:.22em dashed #c99f7d;padding:.85em 0;margin-bottom:1.35em}
+.stat{display:flex;flex-direction:column;justify-content:center;padding:0 1.15em}
+.stat:first-child{padding-left:.15em}
+.stat:last-child{padding-right:.15em}
+.stat+.stat{border-left:.2em dashed #d6b292}
+.statLabel{font:1.28em/1 Lilita;letter-spacing:.06em;text-transform:uppercase;color:#8c5268;margin-bottom:.26em}
+.statVal{font:2.65em/1 Lilita;color:#39203b;white-space:nowrap}
+.statSub{font:1.26em/1.15 Lilita;color:#834662;margin-top:.22em;white-space:nowrap}
+.statSub.record{color:#b3203c}
+.statSub:empty{display:none}
+.rows{border-bottom:.22em dashed #c99f7d;margin-bottom:1.25em}
+.rows>div{display:flex;align-items:center;justify-content:space-between;gap:1em;border-top:.22em dashed #c99f7d;padding:.3em 0}
+#details.rows span{font:1.85em/1.1 Lilita}
+#details.rows span:last-child{text-align:right}
+#details.rows span:first-child{flex:none}
+.fileActions{display:flex;align-items:center;justify-content:space-between;gap:.75em}
+.stamp{color:#b3203c;border:.2em solid;border-radius:.36em;padding:.25em .46em;transform:rotate(-3.2deg);font:1.28em/1.05 Lilita;text-align:center;text-transform:uppercase;box-shadow:inset 0 0 0 .1em #fff3d7,inset 0 0 0 .18em;flex:none}
 #rating{opacity:0}
 #rating b{font-weight:400;display:block}
 #rating.on{opacity:1;animation:stamp .22s ease-in}
 @keyframes stamp{from{transform:rotate(-9deg) scale(1.6);opacity:0}}
-@media(orientation:landscape){article:has(#details>div:nth-child(6)){font-size:.89cqw}}
+@media(orientation:landscape){article:has(#details.rows>div:nth-child(6)){font-size:.9cqw}}
 @media(prefers-reduced-motion:reduce){article,#rating.on{animation:none}}
-.fileActions .primary{font-size:2.55em;height:auto;min-height:2.3em;padding:.38em .84em;line-height:1;border-width:.19em}
-.fileActions .primary:after{content:'';border:.36em solid transparent;border-left:.5em solid;margin-right:-.38em}
-.options{display:flex;justify-content:center;gap:2em}
-.options button{background:none;border:none;font-size:1.75em;min-height:2.25em;color:#734360;text-decoration:underline;text-underline-offset:.15em}
+.actionCluster{display:flex;align-items:center;gap:.55em;margin-left:auto;min-width:0}
+.iconBtn{width:3.95em;height:3.95em;border-radius:50%;background:linear-gradient(#fffdf6 5%,#f5dfb8 88%);color:#45203e;border:.23em solid #45203e;box-shadow:inset 0 .16em .06em #fff,inset 0 -.22em .08em #dfb881,0 .2em .08em #402043,0 .32em .4em #180f2b30;flex:none}
+.iconBtn svg{width:54%;height:54%;overflow:visible}
+.iconBtn.trophy{color:#b56213}
+.fileActions .primary{font-size:1.78em;height:2.22em;min-height:2.22em;padding:0 .74em;line-height:1;gap:.42em;border-width:.125em;box-shadow:inset 0 .11em .04em #fff8bb,inset 0 -.16em .05em #f18b21,0 .12em .05em #402043,0 .22em .26em #180f2b38;text-shadow:0 .05em #ffed92;white-space:nowrap}
+.fileActions .primary:after{content:'';border:.31em solid transparent;border-left:.44em solid currentColor;margin-right:-.26em}
 article button:focus-visible{outline-color:#86396c}
 @media(orientation:portrait){
  #veil,#results{position:fixed;background:#23172ed9;padding:10vw 0 5vw}
- article{font-size:min(1.36vw,8px)}
- article p,#details span,.options button{font-size:2.55em}
- .options button,.fileActions .primary{min-height:44px}
- .fileActions .primary{font-size:2.95em;gap:.4em}
- .options{flex-wrap:wrap;gap:0 2em}
+ article{font-size:min(1.6vw,9px)}
+ article p,#details.rows span{font-size:2.15em}
+ .statLabel,.statSub{font-size:1.65em}
+ .statVal{font-size:2.9em}
+ .fileActions{flex-wrap:wrap;row-gap:1.4em}
+ .iconBtn{min-width:44px;min-height:44px}
+ .fileActions .primary{min-height:44px;font-size:2.35em;gap:.38em}
 }
 </style>
 <main data-mode="ready" aria-label="Pizza Party, a platform game">
@@ -237,26 +248,32 @@ article button:focus-visible{outline-color:#86396c}
 <button id="how">How to Play</button>
 </div>
 <div id="results" hidden><article role="dialog" aria-labelledby="clearTitle">
-<div class="tab">Performance review</div><div class="paper">
-<div class="photo"><span><img alt=""></span></div>
-<header><div class="fileName"></div><h2 id="clearTitle">Level clear!</h2>
+<div class="tab"></div><div class="paper">
+<div class="headRow"><header><div class="fileName"></div><h2 id="clearTitle">Level clear!</h2>
 <p id="clearLine"></p></header>
-<div class="rows">
-<div><span>Time</span><strong id="clearTime"></strong></div>
-<div><span>Pizza slices</span><small id="clearRun"></small><strong id="clearSlices"></strong></div>
-<div><span>Best time</span><strong id="clearBest"></strong></div>
+<div class="photo"><span><img alt=""></span></div></div>
+<div class="meta">
+<div class="stat"><span class="statLabel">Time</span><strong class="statVal" id="clearTime"></strong><small class="statSub" id="clearBest"></small></div>
+<div class="stat"><span class="statLabel">Pizza slices</span><strong class="statVal" id="clearSlices"></strong><small class="statSub" id="clearRun"></small></div>
 </div>
 <div class="fileActions"><div class="stamp" id="rating"></div>
-<button class="primary" id="next"></button></div>
-<div class="options"><button id="replay">Replay level</button><button id="clearHome">Title screen</button></div>
+<div class="actionCluster">
+<button class="iconBtn" id="replay" aria-label="Replay level" title="Replay level"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round" d="M3.5 12a8.5 8.5 0 1 0 8.5-8.5 9.2 9.2 0 0 0-6.35 2.58L3.5 8.2"/><path fill="none" stroke="currentColor" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round" d="M3.5 3.3v4.9h4.9"/></svg></button>
+<button class="iconBtn" id="clearHome" aria-label="Title screen" title="Title screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M10 4.5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h4"/><path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M10.5 12h9.8"/><path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M16 7.5 20.5 12 16 16.5"/></svg></button>
+<button class="primary" id="next"></button></div></div>
 </div></article></div>
 <div id="veil" hidden><article role="dialog" aria-labelledby="title">
 <div class="tab"></div><div class="paper">
-<div class="photo"><span><img alt=""></span></div>
-<header><div class="fileName"></div><h1 id="title"></h1>
-<p id="line"></p></header><div id="details" class="rows"></div>
-<div class="fileActions"><div class="stamp"></div><button class="primary" id="again"></button></div>
-<div class="options"><button id="reset">Restart level</button><button id="postScore" hidden>Leaderboard</button><button id="home">Title screen</button></div>
+<div class="headRow"><header><div class="fileName"></div><h1 id="title"></h1>
+<p id="line"></p></header>
+<div class="photo"><span><img alt=""></span></div></div>
+<div id="details" class="rows"></div>
+<div class="fileActions"><div class="stamp"></div>
+<div class="actionCluster">
+<button class="iconBtn trophy" id="postScore" aria-label="Leaderboard" title="Leaderboard" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2h14v2h4v3q0 6-6 7l-3 2v3h4v3H6v-3h4v-3l-3-2Q1 13 1 7V4h4zM5 6H3q0 4 3 5zm14 0-1 5q3-1 3-5z" fill-rule="evenodd"/></svg></button>
+<button class="iconBtn" id="reset" aria-label="Restart level" title="Restart level"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round" d="M3.5 12a8.5 8.5 0 1 0 8.5-8.5 9.2 9.2 0 0 0-6.35 2.58L3.5 8.2"/><path fill="none" stroke="currentColor" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round" d="M3.5 3.3v4.9h4.9"/></svg></button>
+<button class="iconBtn" id="home" aria-label="Title screen" title="Title screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M10 4.5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h4"/><path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M10.5 12h9.8"/><path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M16 7.5 20.5 12 16 16.5"/></svg></button>
+<button class="primary" id="again"></button></div></div>
 </div></article></div>
 <dialog id="board" aria-labelledby="boardTitle">
 <h2 id="boardTitle">Leaderboard</h2>
