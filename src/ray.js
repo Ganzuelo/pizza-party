@@ -10,7 +10,16 @@ const rounds = [
   { speed: 920, open: 2.65 },
   { speed: 1040, open: 2.12 },
 ]
-const instructions = 'Dodge one or two round trips. Boop Ray’s head three times while he’s winded.'
+const difficultyTuning = {
+  easy: { crossings: [1], speed: 1 },
+  normal: { crossings: [2, 3, 4], speed: 1 },
+  hard: { crossings: [2, 3, 4, 5], speed: 1.15 },
+}
+const tuning = () => difficultyTuning[world.difficulty] ?? difficultyTuning.normal
+const instructions = () =>
+  world.difficulty === 'easy'
+    ? 'Dodge Ray’s sprint. Boop his head three times while he’s winded.'
+    : 'Dodge Ray’s charges until he’s winded. Boop his head three times.'
 
 const bossScale = 1.4
 // Match the standing silhouette while keeping both 887px breathing frames on the same hoof line.
@@ -34,7 +43,7 @@ export function enterRay(battle) {
   world.foes = []
   world.loot = []
   world.hero.x = 570
-  $('#status').textContent = instructions
+  $('#status').textContent = instructions()
 }
 
 function phase(b, stage) {
@@ -51,8 +60,8 @@ export function rayStep(dt) {
   switch (b.stage) {
     case 'ready':
       if (b.age >= 0.88) {
-        // Choose once per attack. Each round trip takes two crossings.
-        b.crossingsLeft = Math.random() < 0.5 ? 2 : 4
+        const { crossings } = tuning()
+        b.crossingsLeft = crossings[Math.floor(Math.random() * crossings.length)]
         phase(b, 'windup')
       }
       break
@@ -63,7 +72,7 @@ export function rayStep(dt) {
       if (b.age >= 0.62 * profiles[world.difficulty].warning) phase(b, 'charge')
       break
     case 'charge':
-      b.x += b.dir * round.speed * dt
+      b.x += b.dir * round.speed * tuning().speed * dt
       // The torso is dangerous. Leave room above the horns and behind the tail.
       if (Math.abs(h.x - b.x - b.dir * 25) < 159 && h.y > ground - 226)
         hurt(false, 'Hold jump to clear Ray!')
@@ -83,13 +92,19 @@ export function rayStep(dt) {
       break
     }
     case 'cool': {
-      // Require a downward crossing. Running through him or jumping from below never scores.
-      const headX = b.x + b.dir * (breath(b.age) === 'exhale' ? 170 * windedScale : 0)
-      const headY = crownY(b.age)
-      const landing = !h.on && h.vy > 0 && h.y >= headY && h.y - h.vy * dt <= crownY(b.age - dt)
-      if (landing && Math.abs(h.x - headX) < 100) {
-        burst(headX, headY, 20, ['#ffe471', '#fff4a4'], 220)
-        h.y = headY
+      // Catch downward landings across Ray's head/crown zone on both breathing poses.
+      // Running through him or jumping up from below never scores.
+      const exhale = breath(b.age) === 'exhale'
+      const fwd = (h.x - b.x) * b.dir
+      const headTop = crownY(b.age)
+      const headBottom = ground - 135
+      const oldY = h.y - h.vy * dt
+      const inHeadX = exhale ? fwd >= -105 && fwd <= 190 : fwd >= -120 && fwd <= 155
+      if (!h.on && h.vy > 0 && inHeadX && h.y >= headTop && oldY <= headBottom) {
+        const hitX = b.x + b.dir * (exhale ? 76 : 15)
+        const hitY = Math.min(h.y, ground - 180)
+        burst(hitX, hitY, 20, ['#ffe471', '#fff4a4'], 220)
+        h.y = hitY
         h.vy = -950
         h.vx = b.dir * 470
         h.lock = 0.18
@@ -142,12 +157,13 @@ export function rayTip() {
 }
 
 export function rayScreen() {
+  const easy = world.difficulty === 'easy'
   return {
     pauseTitle: 'Server room',
-    pauseLine: instructions,
+    pauseLine: instructions(),
     pauseStats: [
       ['First charge', 'Two snorts'],
-      ['Return charge', 'One snort'],
+      easy ? ['After a sprint', 'Ray gets winded'] : ['Return charge', 'One snort'],
       ['Winded Ray', 'Land on his head'],
       ['Resume', 'P or Escape'],
     ],
