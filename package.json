@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "assets": "node scripts/assets.mjs",
+    "art-bible": "npm run assets && node scripts/art-bible.mjs",
     "dev": "npm run assets && vite",
     "build": "npm run assets && tsc --noEmit && vite build && node scripts/offline.mjs",
     "preview": "vite preview",

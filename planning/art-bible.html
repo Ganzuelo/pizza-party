@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Art Bible · Pizza Party</title>
+<!--OFL-->
+<style>
+@font-face { font-family: Lilita; src: url(data:font/woff2;base64,/*FONT*/) format("woff2") }
+* { box-sizing: border-box }
+:root {
+  --ink: #321f37;
+  --soft: #75543f;
+  --tomato: #c6362b;
+  --gold: #ffcc37;
+  --paper: #fff7e6;
+  --card: #fffdf7;
+  --line: #e2ccb0;
+  --tray: 0px;
+  color-scheme: light;
+}
+html { scroll-behavior: smooth; scroll-padding-top: 20px }
+body {
+  margin: 0;
+  color: var(--ink);
+  background: var(--paper);
+  font: 16px/1.45 system-ui, sans-serif;
+  display: grid;
+  grid-template-columns: 232px minmax(0, 1fr);
+}
+h1, h2, h3, h4 { font-family: Lilita, system-ui, sans-serif; font-weight: 400; line-height: 1.1; margin: 0; text-wrap: balance }
+p { margin: 0 }
+button, input { font: inherit; color: inherit }
+button { cursor: pointer; touch-action: manipulation }
+:focus-visible { outline: 3px solid #1c78cd; outline-offset: 2px }
+[hidden] { display: none !important }
+
+#side {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  padding: 24px 14px calc(24px + var(--tray)) 24px;
+  border-right: 2px solid var(--line);
+}
+#side h1 { font-size: 30px; color: var(--tomato) }
+#side input {
+  width: 100%;
+  margin: 18px 0 14px;
+  padding: 9px 12px;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  background: #fff;
+}
+#side input::placeholder { color: #75543f }
+#side a { display: block; color: inherit; text-decoration: none; padding: 4px 10px; border-radius: 8px }
+#side a:hover { background: #ffe9b8 }
+#side a.section { font-family: Lilita, system-ui, sans-serif; font-size: 18px; margin-top: 12px }
+#side a:not(.section) { font-size: 15px; padding-left: 20px }
+
+main { padding: 28px clamp(16px, 3vw, 44px) calc(60px + var(--tray)); max-width: 1500px; min-width: 0 }
+.how { max-width: 68ch; color: var(--soft) }
+.how b { color: var(--ink) }
+section > h2 { font-size: 44px; margin: 48px 0 18px }
+section:first-of-type > h2 { margin-top: 26px }
+article { padding: 24px 0 32px; border-top: 2px solid var(--line) }
+article > header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px }
+h3 { font-size: 29px }
+.role { color: var(--soft) }
+.about { max-width: 75ch; margin-top: 8px }
+.about + .about { margin-top: 4px }
+.set { margin-top: 20px }
+.set > header { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-bottom: 10px }
+h4 { font-size: 19px }
+.set > header p { color: var(--soft); font-size: 15px; flex-basis: 100% }
+.all { border: 0; background: none; padding: 4px 0; color: #17609f; font-size: 14px; text-decoration: underline; text-underline-offset: 3px }
+.all:hover { color: var(--ink) }
+
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(156px, 1fr)); gap: 12px }
+.wide .tiles { grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)) }
+.tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: var(--card);
+  border: 2px solid var(--line);
+  border-radius: 14px;
+}
+.tile:hover { border-color: var(--ink) }
+.tile.on { border-color: var(--ink); background: #ffe28a; box-shadow: 0 0 0 2px var(--ink) }
+.pick { flex: 1; display: block; width: 100%; border: 0; background: none; padding: 8px 10px 11px; text-align: center; border-radius: 12px }
+.pick img { display: block; width: 100%; aspect-ratio: 1; object-fit: contain; margin: 6px 0 8px }
+.wide .pick { padding-inline: 8px }
+.wide .pick img { aspect-ratio: 16 / 9; border-radius: 8px }
+.label { display: flex; align-items: center; min-height: 36px; padding-right: 34px; text-align: left; font-size: 15px; line-height: 1.2 }
+.code { display: block; font: 700 13px/1.35 ui-monospace, Consolas, monospace; margin-top: 3px; overflow-wrap: anywhere }
+.tag { display: inline-block; margin-top: 6px; padding: 2px 8px; border-radius: 6px; background: #eadff5; color: #4c2b72; font-size: 12.5px; line-height: 1.4 }
+.zoom {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: var(--soft);
+}
+.zoom:hover { background: #ffe9b8; color: var(--ink) }
+.on .zoom { color: var(--ink) }
+.on .zoom:hover { background: #fff }
+.zoom svg { width: 17px; height: 17px }
+/* Hazards and props come in small groups, so they share rows. */
+.packed { display: flex; flex-wrap: wrap; gap: 0 40px }
+.packed article { flex: 1 1 calc(var(--most) * 188px); min-width: min(100%, 300px) }
+.packed .tiles { grid-template-columns: repeat(auto-fill, minmax(156px, 176px)) }
+#none { font-size: 18px; margin-top: 40px }
+
+#tray {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 10px 14px;
+  padding: 12px 24px;
+  background: var(--ink);
+  color: #fff;
+}
+#count { font-family: Lilita, system-ui, sans-serif; font-size: 20px; white-space: nowrap }
+#picked { flex: 1; min-width: 0; display: flex; gap: 6px; overflow-x: auto; padding: 4px }
+#picked button {
+  flex: none;
+  border: 0;
+  border-radius: 7px;
+  padding: 5px 9px;
+  background: #55405b;
+  color: #fff;
+  font: 600 13px/1.3 ui-monospace, Consolas, monospace;
+}
+#picked button:hover { background: #7b2f3a }
+.action { border: 2px solid transparent; border-radius: 10px; padding: 9px 16px; white-space: nowrap; background: #fff; color: var(--ink); font-weight: 600 }
+.action:hover { background: #ffe9b8 }
+.action.main { background: var(--gold) }
+.action.main:hover { background: #ffdc67 }
+#clear { background: none; color: #fff; padding-inline: 6px; text-decoration: underline; text-underline-offset: 3px }
+#tray :focus-visible { outline-color: #8fd0ff }
+
+dialog { width: min(900px, 94vw); max-height: 94vh; padding: 22px; border: 3px solid var(--ink); border-radius: 18px; background: var(--paper); color: inherit }
+dialog::backdrop { background: #26152dd6 }
+#large { display: block; width: 100%; height: min(56vh, 640px); object-fit: contain; background: #fff; border-radius: 12px }
+#detail { margin: 16px 0 18px; display: grid; gap: 4px }
+#detail .code { font-size: 15px; margin: 0 }
+#detail a { color: #17609f; overflow-wrap: anywhere }
+#detail small { font-size: 14px; color: var(--soft) }
+.row { display: flex; flex-wrap: wrap; gap: 10px }
+dialog .action { border-color: var(--ink) }
+#fallback textarea { width: 100%; height: 45vh; margin: 12px 0; padding: 12px; font: 14px/1.5 ui-monospace, Consolas, monospace }
+
+@media (max-width: 860px) {
+  body { display: block }
+  #side { position: static; height: auto; padding: 20px 16px 6px; border: 0 }
+  #side a.group { display: none }
+  #side nav { display: flex; flex-wrap: wrap; gap: 0 4px }
+  #side a.section { margin: 0; font-size: 17px }
+  .tiles { grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)) }
+  section > h2 { font-size: 36px }
+  #tray { flex-wrap: wrap; padding: 10px 14px }
+  #picked { flex-basis: 100%; order: 1 }
+  .action { padding: 8px 10px; font-size: 14px }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto } }
+</style>
+</head>
+<body>
+<aside id="side">
+  <h1>Pizza Party Art Bible</h1>
+  <input id="search" type="search" placeholder="Search the art" aria-label="Search the art">
+  <nav aria-label="Sections"></nav>
+</aside>
+<main>
+  <p class="how"><b>Click any art to pick it.</b> Then copy the text for your prompt, or save the picks as one image to attach. You can also just say a code, like <b>MAX-DUCK</b>.</p>
+  <div id="book"></div>
+  <p id="none" hidden></p>
+</main>
+<div id="tray" role="region" aria-label="Picked art" hidden>
+  <span id="count" aria-live="polite"></span>
+  <div id="picked"></div>
+  <button id="clear" class="action">Clear</button>
+  <button id="save" class="action">Save as image</button>
+  <button id="copy" class="action main">Copy for prompt</button>
+</div>
+<dialog id="viewer" aria-labelledby="viewed">
+  <img id="large" alt="">
+  <div id="detail"></div>
+  <div class="row">
+    <button id="toggle" class="action main" autofocus></button>
+    <button id="prev" class="action">Previous</button>
+    <button id="next" class="action">Next</button>
+    <button class="action" data-close>Close</button>
+  </div>
+</dialog>
+<dialog id="fallback" aria-label="Prompt text">
+  <p>Your browser blocked copying. Select this text and copy it.</p>
+  <textarea readonly aria-label="Prompt text"></textarea>
+  <button class="action main" data-close>Close</button>
+</dialog>
+<script type="application/json" id="data">/*BOOK*/</script>
+<script>
+const byId = (id) => document.getElementById(id)
+const book = JSON.parse(byId('data').textContent)
+const entries = new Map()
+const picks = new Set()
+
+function make(tag, props = {}, ...children) {
+  const el = Object.assign(document.createElement(tag), props)
+  el.append(...children.filter((child) => child != null))
+  return el
+}
+const sentence = (text) => (/[.!?]$/.test(text) ? text : text + '.')
+
+function makeTile(item, set, group, section) {
+  const pick = make('button', { className: 'pick', onclick: () => toggle(item.code) },
+    make('span', { className: 'label', textContent: item.label }),
+    make('img', { src: item.image, alt: '', loading: 'lazy', decoding: 'async' }),
+    make('span', { className: 'code', textContent: item.code }),
+    item.tag ? make('span', { className: 'tag', textContent: item.tag }) : null)
+  pick.setAttribute('aria-pressed', false)
+  pick.title = item.note
+  const zoom = make('button', { className: 'zoom', onclick: () => view(item.code) })
+  zoom.setAttribute('aria-label', 'Enlarge ' + item.label)
+  zoom.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg>'
+  const tile = make('div', { className: 'tile' }, pick, zoom)
+  const words = [item.code, item.code.replaceAll('-', ' '), item.label, item.note, item.tag, set.title, set.look, group.name, group.role, group.look, section.title]
+  entries.set(item.code, { item, set, group, section, tile, pick, words: words.filter(Boolean).join(' ').toLowerCase() })
+  return tile
+}
+
+for (const section of book) {
+  const el = make('section', { id: section.id }, make('h2', { textContent: section.title }))
+  const nav = document.querySelector('nav')
+  nav.append(make('a', { className: 'section', href: '#' + section.id, textContent: section.title }))
+  const groups = make('div', { className: ['hazards', 'props'].includes(section.id) ? 'packed' : '' })
+  el.append(groups)
+  for (const group of section.groups) {
+    const id = section.id + '-' + group.code.toLowerCase()
+    nav.append(make('a', { className: 'group', href: '#' + id, textContent: group.name }))
+    const article = make('article', { id, className: group.wide ? 'wide' : '' },
+      make('header', {}, make('h3', { textContent: group.name }), group.role ? make('span', { className: 'role', textContent: group.role }) : null),
+      group.story ? make('p', { className: 'about', textContent: group.story }) : null,
+      group.look ? make('p', { className: 'about', textContent: (group.story ? 'Look: ' : '') + sentence(group.look) }) : null)
+    article.style.setProperty('--most', Math.max(...group.sets.map((set) => set.items.length)))
+    for (const set of group.sets) {
+      const codes = set.items.map((item) => item.code)
+      const header = make('header', {},
+        set.title ? make('h4', { textContent: set.title }) : null,
+        codes.length > 1 ? make('button', { className: 'all', textContent: 'Pick all ' + codes.length, onclick: () => pickAll(codes) }) : null,
+        set.note || set.look ? make('p', { textContent: sentence(set.note ?? set.look) }) : null)
+      article.append(make('div', { className: 'set' }, header.childElementCount ? header : null,
+        make('div', { className: 'tiles' }, ...set.items.map((item) => makeTile(item, set, group, section)))))
+    }
+    groups.append(article)
+  }
+  byId('book').append(el)
+}
+
+// Search
+byId('search').oninput = (event) => {
+  const words = event.target.value.toLowerCase().split(/\s+/).filter(Boolean)
+  let found = 0
+  for (const entry of entries.values()) {
+    const match = words.every((word) => entry.words.includes(word))
+    entry.tile.hidden = !match
+    found += match
+  }
+  for (const selector of ['.set', 'article', 'section']) {
+    for (const el of document.querySelectorAll('main ' + selector)) el.hidden = !el.querySelector('.tile:not([hidden])')
+  }
+  for (const link of document.querySelectorAll('nav a')) link.hidden = document.querySelector(link.hash).hidden
+  for (const button of document.querySelectorAll('.all')) button.hidden = words.length > 0
+  byId('none').hidden = found > 0
+  byId('none').textContent = 'No art matches “' + event.target.value.trim() + '”.'
+}
+
+// Picks
+function toggle(code) {
+  if (!picks.delete(code)) picks.add(code)
+  update()
+}
+function pickAll(codes) {
+  for (const code of codes) picks.add(code)
+  update()
+}
+function update() {
+  for (const [code, { tile, pick }] of entries) {
+    tile.classList.toggle('on', picks.has(code))
+    pick.setAttribute('aria-pressed', picks.has(code))
+  }
+  byId('tray').hidden = !picks.size
+  byId('count').textContent = picks.size + ' picked'
+  byId('picked').replaceChildren(...[...picks].map((code) => {
+    const chip = make('button', { textContent: code + ' ×', onclick: () => toggle(code) })
+    chip.setAttribute('aria-label', 'Remove ' + code)
+    return chip
+  }))
+  document.documentElement.style.setProperty('--tray', byId('tray').offsetHeight + 'px')
+  if (viewing) byId('toggle').textContent = picks.has(viewing) ? 'Remove from picks' : 'Pick this'
+}
+byId('clear').onclick = () => {
+  picks.clear()
+  update()
+  byId('search').focus({ preventScroll: true })
+}
+
+function promptText() {
+  const groups = new Map()
+  // Follow the order of the book, so each character is described once.
+  for (const [code, entry] of entries) {
+    if (picks.has(code)) groups.set(entry.group, [...(groups.get(entry.group) ?? []), entry])
+  }
+  const lines = ['Pizza Party art references']
+  for (const [group, members] of groups) {
+    lines.push('', group.name + (group.role ? ' (' + group.role + ')' : ''))
+    // A redesign can replace the usual outfit.
+    const looks = new Set(members.map(({ set }) => (set.look ? set.title + ': ' + set.look : group.look)).filter(Boolean))
+    for (const look of looks) lines.push(sentence(look))
+    if (group.facing) lines.push('Faces ' + group.facing + ' in the source art.')
+    for (const { item } of members) {
+      const status = item.tag ? ' [' + item.tag + ']' : ''
+      const crop = item.crop ? ', crop left ' + item.crop[0] + ', top ' + item.crop[1] + ', width ' + item.crop[2] + ', height ' + item.crop[3] : ''
+      lines.push('- ' + item.code + ': ' + item.label + '. ' + item.note + status, '  File: ' + item.file + crop)
+    }
+  }
+  return lines.join('\n')
+}
+function flash(button, text) {
+  const label = button.dataset.label ??= button.textContent
+  button.textContent = text
+  clearTimeout(button.timer)
+  button.timer = setTimeout(() => (button.textContent = label), 1600)
+}
+byId('copy').onclick = async (event) => {
+  const button = event.currentTarget
+  const text = promptText()
+  try {
+    await navigator.clipboard.writeText(text)
+    flash(button, 'Copied')
+  } catch {
+    const area = document.querySelector('#fallback textarea')
+    area.value = text
+    byId('fallback').showModal()
+    area.select()
+  }
+}
+
+// One labeled image of every pick, for image tools that need a reference to look at.
+byId('save').onclick = async (event) => {
+  const button = event.currentTarget
+  const chosen = [...entries.values()].filter(({ item }) => picks.has(item.code))
+  const columns = Math.ceil(Math.sqrt(chosen.length))
+  const cell = Math.min(720, Math.floor(6000 / columns))
+  const caption = Math.round(cell * 0.09)
+  const canvas = make('canvas', { width: columns * cell, height: Math.ceil(chosen.length / columns) * (cell + caption) })
+  const ctx = canvas.getContext('2d')
+  ctx.fillStyle = '#fff'
+  ctx.fillRect(0, 0, canvas.width, canvas.height)
+  ctx.fillStyle = '#321f37'
+  ctx.textAlign = 'center'
+  ctx.font = '600 ' + Math.round(caption * 0.55) + 'px system-ui, sans-serif'
+  for (const [i, { item }] of chosen.entries()) {
+    const image = make('img', { src: item.image })
+    await image.decode()
+    const x = (i % columns) * cell
+    const y = Math.floor(i / columns) * (cell + caption)
+    const room = cell * 0.92
+    const scale = Math.min(room / image.naturalWidth, room / image.naturalHeight)
+    const [w, h] = [image.naturalWidth * scale, image.naturalHeight * scale]
+    ctx.drawImage(image, x + (cell - w) / 2, y + (cell - h) / 2, w, h)
+    ctx.fillText(item.code, x + cell / 2, y + cell + caption * 0.55, room)
+  }
+  const blob = await new Promise((done) => canvas.toBlob(done, 'image/png'))
+  if (!blob) return flash(button, 'Could not save')
+  const link = make('a', { href: URL.createObjectURL(blob), download: 'pizza-party-references.png' })
+  link.click()
+  setTimeout(() => URL.revokeObjectURL(link.href), 10000)
+  flash(button, 'Saved')
+}
+
+// Large view
+let viewing = null
+function view(code) {
+  viewing = code
+  const { item, group } = entries.get(code)
+  byId('large').src = item.image
+  byId('large').alt = group.name + ', ' + item.label
+  const crop = item.crop ? 'Crop: left ' + item.crop[0] + ', top ' + item.crop[1] + ', width ' + item.crop[2] + ', height ' + item.crop[3] : null
+  byId('detail').replaceChildren(
+    make('h3', { id: 'viewed', textContent: item.label === group.name ? item.label : group.name + ' · ' + item.label }),
+    make('span', { className: 'code', textContent: item.code }),
+    make('p', { textContent: item.note }),
+    make('small', {}, 'Source: ', make('a', { href: item.file, target: '_blank', textContent: item.file })),
+    ...(crop ? [make('small', { textContent: crop })] : []),
+    ...(item.tag ? [make('span', {}, make('span', { className: 'tag', textContent: item.tag }))] : []))
+  update()
+  if (!byId('viewer').open) byId('viewer').showModal()
+}
+function step(offset) {
+  const shown = [...entries.values()].filter(({ tile }) => !tile.hidden).map(({ item }) => item.code)
+  view(shown[(shown.indexOf(viewing) + offset + shown.length) % shown.length])
+}
+byId('toggle').onclick = () => toggle(viewing)
+byId('prev').onclick = () => step(-1)
+byId('next').onclick = () => step(1)
+byId('viewer').onclose = () => (viewing = null)
+byId('viewer').onkeydown = (event) => {
+  if (event.key === 'ArrowLeft') step(-1)
+  if (event.key === 'ArrowRight') step(1)
+}
+for (const dialog of document.querySelectorAll('dialog')) {
+  dialog.onclick = (event) => {
+    if (event.target === dialog || 'close' in event.target.dataset) dialog.close()
+  }
+}
+addEventListener('resize', update)
+</script>
+</body>
+</html>

@@ -1,5 +1,6 @@
 node_modules/
 dist/
+Pizza-Party-Art-Bible.html
 public/*
 !public/pizza-party-logo.png
 !public/pizza-party-og.jpg

@@ -29,6 +29,7 @@ The hosted version fetches the title, then portraits, then the chosen player and
 
 ## Editing the game
 
+- Art Bible: run `npm run art-bible` and open `Pizza-Party-Art-Bible.html` in any browser. It works offline. Pick art to copy it into a prompt or save it as one reference image. Look up a code such as `MAX-DUCK` in the [index](ART_BIBLE.md). Add or describe art in [planning/art-bible.js](planning/art-bible.js), then run the command again. It warns about any PNG in `assets/` that the book leaves out.
 - [Heroes & Villains](characters.html) shows the roster and the CEO. Select a character, then open a pose or play the slideshow. Use the left and right arrows to step through poses and Escape to close.
 - [Characters and animation guide](CHARACTERS.md) covers the roster and how to add new art.
 - [Campaign](src/campaign.json) sets order, music, scenery and text. Add a layout under [levels](src/levels), register its function in [route.js](src/route.js) and add its ID to the campaign. Reuse an existing theme or extend [room loading](src/assets.js) and [rendering](src/render.js) together. The last room ends at the lift. Earlier rooms have exit tape.
