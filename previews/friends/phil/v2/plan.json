@@ -1,0 +1,16 @@
+{
+  "id": "phil",
+  "name": "Phil Phishman",
+  "role": "villain",
+  "description": "Speckled rainbow trout in thick black glasses, black boom headset, blue IT polo, teal Herd lanyard, charcoal trousers and black shoes. Silver terminal-sticker laptop under near fin.",
+  "model": {
+    "pose": "idle",
+    "file": "phil.png",
+    "status": "pending approval",
+    "generator": "built-in ImageGen",
+    "references": [
+      "../v1/phil.png"
+    ],
+    "prompt": "Edit this exact Pizza Party game sprite of Phil Phishman. One transparent full body idle pose, same left facing 3/4 view, stance, lighting, chunky polished stylized 3D rendering and proportions. Keep his olive and pink speckled rainbow trout head, smirking teeth, sly arched brows, half-lidded eyes looking left, fins, tail, charcoal trousers and shoes. Make him unmistakably a scheming IT help desk tech. Most important: oversized THICK glossy jet black rectangular eyeglasses with softly rounded corners and substantial black bridge, clear lenses, eyes and eyebrows still fully legible. Add a compact black call center headset with slim curved boom mic ending beside his smile. Replace pale shirt and tie with a rich cobalt blue short sleeve polo with crisp white embroidered letters IT on chest. Keep the bull logo ID badge on a contrasting teal lanyard. Eliminate shoulder strap, mailbag and all mail entirely. Instead his near fin on viewer right hugs a slim closed silver laptop vertically against his hip under his arm, lid facing us with a single dark terminal prompt >_ sticker. Other fin relaxed. Clear bold details readable at small game scale. No extra objects, no ground or shadow, full silhouette with transparent padding."
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "id": "phil",
+  "name": "Phil Phishman",
+  "role": "villain",
+  "description": "Speckled trout, black glasses, headset, blue IT polo, teal badge, charcoal trousers and black shoes. Near fin holds SEND ALL cannon grip, far fin supports barrel loaded with hooked email.",
+  "model": {
+    "pose": "idle",
+    "file": "phil.png",
+    "status": "approved by Josh",
+    "generator": "built-in ImageGen",
+    "references": [
+      "../v3/phil.png"
+    ],
+    "prompt": "Edit this transparent full-body game sprite of Phil Phishman. ONE character, in a ready idle stance. REMOVE LAPTOP entirely. Give him one hilariously chunky stadium T-shirt air cannon, a corporate swag launcher that shoots phishing emails. BOTH of his pink fins now hold the same launcher low across his waist, near fin on rear handle and far fin cradling underneath front. Short wide cylindrical glossy white tube, oversized round orange muzzle rim at LEFT, blue trim, small compressed air bottle below. Big legible bold blue text \"SEND ALL\" printed on side of tube. Playful office gadget, simple big shapes. Aim to viewer LEFT, slightly up, clear of face. One chunky white email app icon with blue flap lines, bright red ! notification dot and curved metal fishing hook just like reference is loaded partway into the muzzle, sticking visibly out the LEFT end facing us, ready to launch. No loose objects, no blast. Keep exact Phil head, sly leftward glance, grin, black thick rectangular glasses, headset, trout spots and fins, blue polo with white IT letters visible above cannon, teal lanyard, dark trousers and shoes. Same softly sculpted stylized 3D game art, same proportions, lighting, feet braced. Landscape framing with ample clear transparent padding especially left of projectile and right of tail, entire silhouette in frame. Transparent background, no ground."
+  },
+  "sheets": {
+    "phil-fire": "Create a transparent landscape 2:1 game sprite sheet, two separate FULL BODY poses side by side evenly spaced with clear margins. Same Phil, same size and feet baseline, each facing LEFT. LEFT HALF windup: knees slightly bent, leaning forward, squinting with determined grimace, aiming his same white SEND ALL cannon horizontally to left at chest height with hooked email still visibly loaded at orange muzzle. RIGHT HALF recoil: email has fired so barrel is completely EMPTY dark hollow orange-rimmed opening, no hook or projectile anywhere on this pose. His whole upper body rocks backwards to right in exaggerated recoil, eyes wide behind glasses, mouth open, cannon kicks up slightly still pointing left, feet planted. No smoke effects or action lines. Clear transparent gap between figures.",
+    "phil-stomp": "Create a transparent wide landscape game sprite sheet, two separate FULL BODY stomp reactions stacked vertically with a clear gap across the middle. Both face LEFT. TOP half: Phil has been stomped from above, squashed down into a wide painful crouch, buckled knees, head forced down against shoulders, glasses askew, squeezed shut eyes and clenched teeth. His SEND ALL cannon held low pointing left with empty orange muzzle. BOTTOM half: comically completely flattened pancake defeat, only one quarter normal height, extremely wide flat fish face, dazed eyes, crooked thick glasses, tiny flattened body, splayed shoes and tail, his SEND ALL cannon squashed flat horizontally along ground in front of him, empty orange muzzle left. No impact effects, stars or other characters. Full silhouettes with transparent padding.",
+    "phil-letter": "Extract and re-render ONLY the small phishing email projectile from the cannon muzzle as ONE isolated standalone sprite centered on transparent square with padding. Absolutely no character, no launcher. Chunky glossy white rounded rectangular email icon, bold blue V flap lines, vivid red circular notification badge on top right with white exclamation mark. Single thick dark steel J-shaped fishing hook through the envelope, eye above and curved barb below as in reference. Front view, slight playful tilt, clean simple readable silhouette for 48px. No effects."
+  },
+  "approval": {
+    "status": "approved by Josh",
+    "version": "v4",
+    "animation": "phil-fire.gif",
+    "cropMap": "crops.json",
+    "note": "Use both displayWidth and displayHeight for each pose to preserve the approved firing scale.",
+    "sha256": {
+      "crops.json": "c6947327b40a6b305a62b0306c62a41989c28f964e114f09ec3b3ce9ede25cc4",
+      "phil-fire.gif": "4ab0bd981b78a5e81c228e69f5a5a2392a9e932f36a0d80e16d6f4687afc18bc",
+      "phil-fire.png": "57924b5c04757ce9686bada7863015b097014e6938ffb7cec020a0a98d5f1fbe",
+      "phil-letter.png": "d89efa98ad2a20e9a87b396bb1d8a12849846c2b486fb90027897fd30045f5d4",
+      "phil-stomp.gif": "e37abef4fac8f915a4af0679a7def479b688fdb254abd7d27baef5c9528e0ba5",
+      "phil-stomp.png": "583460fe673ec62a8eda02ebaf9fd3cac9d2812d1dba019b686c8d48ee3bd501",
+      "phil.png": "b47c698a42805588b5358f3a58e003bb7cdf35c0c2f3f0cc5db285dff86d605e",
+      "philReactions.png": "0cf285ec14397c0a213da54f08d50d02a2d9f74ca5cade2057fb8949e31d797a",
+      "preview.mjs": "fa779ff52d2bb6cef55bd9925dc48b7f87a51329af1eea2ab46a77dd3c65075f",
+      "proof.png": "24ffdfea0f334afeac40dc7300b0d677cdf3a25c23fca6d527201d5c15336482"
+    }
+  }
+}

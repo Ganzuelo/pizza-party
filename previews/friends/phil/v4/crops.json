@@ -1,0 +1,94 @@
+{
+  "fields": [
+    "sheet",
+    "left",
+    "top",
+    "width",
+    "height",
+    "anchorX",
+    "anchorY",
+    "displayHeight",
+    "displayWidth"
+  ],
+  "frames": {
+    "idle": [
+      "phil",
+      74,
+      0,
+      1402,
+      1024,
+      790,
+      1002,
+      194,
+      266
+    ],
+    "wind-up": [
+      "philReactions",
+      74,
+      142,
+      860,
+      713,
+      526,
+      699,
+      191,
+      264
+    ],
+    "throw": [
+      "philReactions",
+      1089,
+      139,
+      821,
+      716,
+      381,
+      702,
+      197,
+      250
+    ],
+    "impact": [
+      "philReactions",
+      154,
+      1150,
+      645,
+      355,
+      334,
+      339,
+      144,
+      262
+    ],
+    "flat": [
+      "philReactions",
+      1025,
+      1424,
+      952,
+      132,
+      475,
+      112,
+      42,
+      303
+    ],
+    "letter": [
+      "phil-letter",
+      240,
+      70,
+      770,
+      1135,
+      null,
+      null,
+      48,
+      33
+    ]
+  },
+  "timeline": {
+    "windUpMs": 440,
+    "releaseMs": 1040,
+    "recoveryMs": 1360,
+    "loopMs": 2600,
+    "release": [
+      139,
+      92
+    ],
+    "speed": 500,
+    "impactMs": 85,
+    "stompMs": 1350
+  }
+}

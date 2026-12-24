@@ -1,0 +1,16 @@
+{
+  "id": "phil",
+  "name": "Phil Phishman",
+  "role": "villain",
+  "description": "Corporate phishing test admin. Speckled trout with thick black frames, boom headset, IT polo, teal Herd badge, charcoal trousers and black shoes. GOTCHA laptop under near fin, hooked notification email in far fin.",
+  "model": {
+    "pose": "idle",
+    "file": "phil.png",
+    "status": "pending approval",
+    "generator": "built-in ImageGen",
+    "references": [
+      "../v2/phil.png"
+    ],
+    "prompt": "Revise this exact single transparent game sprite. Phil Phishman is the devious corporate IT guy who sends fake phishing tests and is delighted when coworkers click. Visual punchline: this fish is baiting YOU. Preserve his exact head, thick black glasses, sly half lidded eyes looking left, smug grin, black headset, blue IT polo, bull ID badge, spots, fins, feet and stance, chunky sculpted 3D game lighting. Keep the laptop tucked under his arm on viewer RIGHT but change its terminal sticker to a bold die-cut red and white sticker reading \"GOTCHA!\" in chunky capitals at a jaunty angle. IMPORTANT change on viewer LEFT: bend his free fin up and out, holding up his single throwable phishing projectile at chest level out to the left just clear of his snout as if proudly offering a tempting treat. The projectile is a large chunky 3D app icon of an email: bright white rounded rectangular envelope with unmistakable blue V flap lines, a bright red notification bubble with white ! at top right, and one big gleaming dark steel J-shaped fishing hook visibly piercing and curling below the envelope. Strong simple graphic silhouette. Pinch one edge with the pink fin, keep hook easy to see against empty space. Make envelope about a quarter of character height in width. No mailbag or postal stamps. No other objects or text. Whole body centered, all props and tail within frame with generous transparent margin around everything, no ground or shadows."
+  }
+}
