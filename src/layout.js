@@ -82,10 +82,10 @@ export function createLayout(rooms, rules, makeEnemy) {
   const passerby = (from, to, dir) =>
     world.foreground.push({ from: at + from, to: at + to, dir, x: null })
   const pot = (x, phase) => world.pots.push({ x: at + x, phase, heat: 0, warning: false })
-  // Important lines replace a message that is already showing.
-  const flag = (x, line, important = false) => {
+  // Most checkpoints are silent. A line shows at the bottom of the screen, or on Ben's sign.
+  const flag = (x, line = '', sign = false) => {
     world.flags.push(at + x)
-    world.flagLines.push([line, important])
+    world.flagLines.push([line, sign])
   }
   const button = (x, p, time = rules.gate) => {
     const b = { x: at + x, p, time, until: -1 }

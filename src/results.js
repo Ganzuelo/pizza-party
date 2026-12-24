@@ -15,7 +15,7 @@ import {
   c,
   H,
 } from './context.js'
-import { respawn, state, start, setup, tell } from './session.js'
+import { respawn, state, start, setup } from './session.js'
 import { fxReset, fxTick } from './effects.js'
 import { launch, transition } from './assets.js'
 import { audio, jingle, note } from './audio.js'
@@ -57,7 +57,6 @@ function enterLevel(i) {
   world.shake = 0
   fxReset()
   state('play')
-  if (rooms[i].opening) tell(rooms[i].opening, 2.4)
 }
 function restartLevel() {
   if (world.boss?.battle) {

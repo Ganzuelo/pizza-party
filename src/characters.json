@@ -249,7 +249,6 @@
       "stomp": true,
       "hop": 0,
       "lines": ["Quick signature?"],
-      "hitLine": "That email was not from IT.",
       "movement": "throw",
       "portrait": "idle",
       "frames": {

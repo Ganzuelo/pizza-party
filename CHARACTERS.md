@@ -35,6 +35,6 @@ Duplicate a `villains` entry and update its ID, PNG `source`, `height`, `stomp`,
 
 Barb Dwyer (`porcupine`), formerly Personal Space, stays put on Quiet Floor. Her quills rise when a hero approaches and settle after they pass. The gameplay poses use the measured ground anchors and [source scales](previews/friends/porcupine/v4/preview-scale.json) from the [approved art](previews/friends/porcupine/v4/plan.json).
 
-A villain hit drops all pizza collected in the current level and costs a heart. Set `contact` to `steal` to spare the heart when the hero has pizza to lose. Set `hitLine` for a custom message. Omit `squash` unless the enemy has a matching reaction in the original squash sheet. A stompable enemy without that sheet uses its own compressed sprite. Add unique behavior in [enemies.js](src/enemies.js).
+A villain hit drops all pizza collected in the current level and costs a heart. Set `contact` to `steal` to spare the heart when the hero has pizza to lose. Omit `squash` unless the enemy has a matching reaction in the original squash sheet. A stompable enemy without that sheet uses its own compressed sprite. Add unique behavior in [enemies.js](src/enemies.js).
 
 Place the enemy inside a room section with `enemy(1100, 95, 'yourid')`. The first two numbers are the section-relative center and patrol radius. Optional fourth and fifth arguments provide the platform and speed. See the [office layout](src/levels/office.js). Rebuild and check the route on each difficulty.

@@ -25,7 +25,7 @@ export default function officeNano({ section, plat, gap, flag, enemy, item, trai
   })
   section(1300, () => {
     // Over the managers
-    flag(50, 'Sales promised a PDF export by five.')
+    flag(50)
     coffee(plat(310, 504, 340))
     over(plat(820, 360, 376), 74, 105, [-74, 0])
     gap(950, 1200)

@@ -1,7 +1,7 @@
 export default function mailroom({ section, plat, gap, flag, enemy, item, trail, over, coffee }) {
   section(2000, () => {
     // Meet Phil: one letter at a time on open floor
-    flag(250, 'Phil winds up, then throws. Jump the letter!', true)
+    flag(250)
     enemy(1300, 0, 'phil')
     trail(800, 470, 125, [70, 0, 70])
     item(1300, 330)
@@ -9,7 +9,7 @@ export default function mailroom({ section, plat, gap, flag, enemy, item, trail,
   })
   section(2100, () => {
     // Two routes: letters cover the shelves, Gabe covers the floor
-    flag(120, 'Letters up top. Gabe down below.')
+    flag(120)
     over(plat(560, 500, 300), 80, 100, [0, 0])
     const desk = plat(1200, 420, 340)
     enemy(1420, 0, 'phil', desk)
@@ -20,7 +20,7 @@ export default function mailroom({ section, plat, gap, flag, enemy, item, trail,
   })
   section(2200, () => {
     // Phil covers the regulars. The espresso charges through all of them.
-    flag(110, 'Reply all! Grab the espresso or pick them off.', true)
+    flag(110)
     coffee(plat(300, 455, 300))
     enemy(900, 130, 'scope')
     enemy(1290, 130)
@@ -32,7 +32,7 @@ export default function mailroom({ section, plat, gap, flag, enemy, item, trail,
   })
   section(2350, () => {
     // Letters skim the far ledge, so time the landing
-    flag(130, 'Mind the drop. Time your landing!', true)
+    flag(130)
     enemy(420, 110, 'scope')
     gap(800, 1700, 620)
     over(plat(910, 540, 230), 80, 95, [0, 0])
@@ -43,7 +43,7 @@ export default function mailroom({ section, plat, gap, flag, enemy, item, trail,
   })
   section(2200, () => {
     // Crossfire: two Phils, with Gabe between them and boxes that drop overhead
-    flag(120, 'Two Phils. Zero verified senders.', true)
+    flag(120)
     enemy(700, 0, 'phil')
     enemy(1160, 130)
     enemy(1700, 0, 'phil')

@@ -45,7 +45,8 @@ function roomKeys(i) {
     ...new Set([
       ...(panels ? panelKeys(rooms[i]) : [theme + 'Wall', theme + 'Desk', 'elevator']),
       ...(exit?.doors ? ['elevator'] : []),
-      ...(theme === 'commute' ? [] : ['floorTrap', ...pitSignArt]),
+      ...(theme === 'commute' ? [] : ['floorTrap']),
+      ...pitSignArt(theme),
       ...props[theme],
       'coffee',
       'cooler',

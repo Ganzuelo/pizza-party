@@ -222,6 +222,7 @@ await run(async (page) => {
       start()
       const [l, r] = w.gaps[0]
       respawn(l - 300)
+      w.passed = 1
       w.traffic = []
       w.loot = []
       w.slices = 5
@@ -234,9 +235,9 @@ await run(async (page) => {
     const retry = await p.evaluate(() => {
       const { world: w, tick, step } = testGame
       for (let i = 0; i < 70; i++) tick(step)
-      return { hp: w.hero.hp, slices: w.slices, on: w.hero.on, cars: w.cars.length, toast: w.toast }
+      return { hp: w.hero.hp, slices: w.slices, on: w.hero.on, cars: w.cars.length, sign: w.pitSign?.lines.join(' ') }
     })
-    assert.deepEqual(retry, { hp: 2, slices: 5, on: true, cars: 0, toast: 'Mind the open manhole!' })
+    assert.deepEqual(retry, { hp: 2, slices: 5, on: true, cars: 0, sign: 'BUDGET CUTS' })
 
     // The big foreground car is only scenery, and stays home for reduced motion.
     const near = await p.evaluate(() => {

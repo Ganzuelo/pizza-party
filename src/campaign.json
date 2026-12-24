@@ -9,8 +9,6 @@
     "exit": { "right": 544, "y": 552, "height": 128 },
     "tempo": 0.238,
     "chords": [0, 2, 1, 3],
-    "opening": "Jump the traffic! Roofs are safe.",
-    "fall": "Mind the open manhole!",
     "tip": ["Traffic", "Jump over it or run across the roofs"],
     "result": "You made it in on time. Your team works from home today."
   },
@@ -22,8 +20,6 @@
     "exit": { "right": 323, "y": 620, "height": 98 },
     "tempo": 0.238,
     "chords": [0, 2, 1, 3],
-    "opening": "Jump the traffic! Roofs are safe.",
-    "fall": "Mind the open manhole!",
     "tip": ["Traffic", "Jump over it or run across the roofs"],
     "result": "You made it in on time. Your team works from home today."
   },
@@ -35,7 +31,6 @@
     "skin": "nano",
     "panels": ["officeDoors", "officeReception", "officeGarden", "officeLockers", "officeElevators"],
     "exit": { "right": 363, "y": 640, "height": 192, "doors": { "left": 1118, "split": 1232, "right": 1356, "top": 227, "bottom": 649 } },
-    "opening": "Hold jump to reach the coffee!",
     "tempo": 0.245,
     "chords": [0, 1, 2, 3],
     "tip": ["Binders", "Jump over desk gaps"],
@@ -45,7 +40,6 @@
     "id": "office",
     "name": "Return to Office",
     "theme": "office",
-    "opening": "Hold jump to reach the coffee!",
     "tempo": 0.245,
     "chords": [0, 1, 2, 3],
     "tip": ["Binders", "Jump over desk gaps"],

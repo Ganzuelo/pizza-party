@@ -153,7 +153,7 @@ export function checkTraffic() {
       note(180, 0.2, 0.2, 0, 'triangle', 565)
     } else if (!h.immune) {
       dropPizza()
-      hurt(false, car.kind === 'bus' ? 'Hold jump to reach the bus roof.' : 'Beep beep! Jump on the roof.')
+      hurt()
       return
     }
   }

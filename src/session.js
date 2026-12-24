@@ -239,7 +239,6 @@ function start() {
   if (startLevel) enterLevel(startLevel)
   else state('play')
   jingle([392, 523, 659])
-  tell(startLevel ? 'Playtest: ' + rooms[startLevel].name : rooms[0].opening, 2.4)
 }
 function resume() {
   audio()
@@ -251,7 +250,6 @@ function resume() {
     respawn(world.checkpoint)
     world.hero.hp = 3
     state('play')
-    tell('Back from sick leave')
   } else if (world.mode === 'paused') state('play')
   else launch(start)
 }
