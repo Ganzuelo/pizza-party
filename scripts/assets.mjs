@@ -61,7 +61,7 @@ for (const [id, v] of Object.entries(villains)) {
   )
     throw Error('Invalid villain definition for ' + id)
 }
-for (const name of new Set(['suite', ...Object.values(heroes).map((h) => h.title)]))
+for (const name of new Set(['suite', 'serverRoom', ...Object.values(heroes).map((h) => h.title)]))
   await image(name, name, 900)
 for (const [id, v] of Object.entries(villains)) {
   if (v.galleryAnimation)

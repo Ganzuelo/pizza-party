@@ -42,5 +42,24 @@
       "billSpin3",
       "pizza"
     ]
+  },
+  {
+    "id": "ray",
+    "name": "Ray Factor",
+    "title": "Senior Dev Leader",
+    "battleOnly": true,
+    "victory": "Deploy Cancelled",
+    "portrait": "bull",
+    "art": [
+      "serverRoom",
+      "bull",
+      "bull-windup",
+      "bull-extended",
+      "bull-passing",
+      "bull-skid",
+      "bull-impact",
+      "bull-flat",
+      "pizza"
+    ]
   }
 ]
