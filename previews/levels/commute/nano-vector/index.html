@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Commute · Background proof</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      font-family: var(--font-sans, system-ui, sans-serif);
+      color: var(--foreground, CanvasText);
+    }
+    body { margin: 0; }
+    main { max-width: 1280px; margin: 0 auto; }
+    h1 { margin: 0 0 .75rem; font-size: clamp(1.25rem, 4vw, 1.75rem); }
+    .controls, .landmarks {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: .45rem .6rem;
+    }
+    .controls { margin: 0 0 .75rem; }
+    .separator { width: 1px; align-self: stretch; background: var(--border, GrayText); opacity: .45; }
+    button {
+      color: inherit;
+      font: inherit;
+      font-size: .82rem;
+      padding: .38rem .64rem;
+      border: 1px solid var(--border, GrayText);
+      border-radius: .45rem;
+      background: var(--secondary, ButtonFace);
+      cursor: pointer;
+    }
+    button[aria-pressed="true"] { background: var(--foreground, CanvasText); color: var(--background, Canvas); }
+    button:focus-visible, .viewport:focus-visible { outline: 2px solid var(--ring, Highlight); outline-offset: 2px; }
+    figure { margin: 0; }
+    .viewport, .overview { border-radius: .5rem; }
+    .viewport { aspect-ratio: 16 / 9; overflow: auto; }
+    .viewport:not(.native) { overflow-y: hidden; scrollbar-width: none; }
+    .stage { width: 500%; aspect-ratio: 80 / 9; position: relative; overflow: hidden; }
+    .viewport.native .stage { width: 8000px; }
+    .paint, .road-layer, .foreground, .guides { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .paint { display: flex; top: auto; height: 119.777778%; }
+    .paint img { width: 20%; height: 100%; }
+    .overview { overflow: hidden; margin-top: .75rem; }
+    .overview .stage { width: 100%; }
+    .landmarks { margin: .6rem 0; }
+    .original .road-layer, .overview .foreground, .overview .guides, .foreground, .guides { display: none; }
+    .viewport.show-scale .foreground, .viewport.show-guides .guides { display: block; }
+    .actor, .obstacle { position: absolute; left: var(--x); transform: translateX(-50%); }
+    .actor { bottom: calc(100% - var(--feet, 80%)); height: var(--height, 24.222222%); }
+    .obstacle { top: 77.666667%; width: 2.55%; height: 4.666667%; }
+    .guides { pointer-events: none; }
+    figcaption { margin: .55rem 0; opacity: .78; font-size: .82rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>The Commute</h1>
+    <div class="controls" role="group" aria-label="Background proof controls">
+      <button type="button" data-road="original" aria-pressed="false">Original</button>
+      <button type="button" data-road="vector" aria-pressed="true">Vector road</button>
+      <span class="separator" aria-hidden="true"></span>
+      <button type="button" id="scale" aria-pressed="false">Sprites</button>
+      <button type="button" id="guides" aria-pressed="false">Layout guides</button>
+      <button type="button" id="zoom" aria-pressed="false">1:1 pixels</button>
+    </div>
+    <figure>
+      <div class="viewport" id="viewport" tabindex="0" role="region" aria-label="Scrollable gameplay frame"></div>
+      <div class="overview" id="overview" role="img" aria-label="Panorama from the cottage to Herd HQ"></div>
+      <nav class="landmarks" aria-label="Jump to a point on the route">
+        <button type="button" data-center="800">Start</button>
+        <button type="button" data-center="1600">Bus shelter</button>
+        <button type="button" data-center="3200">Shops</button>
+        <button type="button" data-center="4800">Plaza</button>
+        <button type="button" data-center="6400">Skybridge</button>
+        <button type="button" data-center="7200">Herd HQ</button>
+      </nav>
+      <figcaption>Scroll the gameplay frame to inspect the route. The four middle landmarks center the panel joins.</figcaption>
+    </figure>
+  </main>
+
+  <template id="panorama">
+    <div class="stage">
+      <div class="paint" aria-hidden="true">
+        <img src="../../../../assets/commute-nano/commuteStart.png" alt="">
+        <img src="../../../../assets/commute-nano/commuteMiddle.png" alt="">
+        <img src="../../../../assets/commute-nano/commuteShops.png" alt="">
+        <img src="../../../../assets/commute-nano/commutePlaza.png" alt="">
+        <img src="../../../../assets/commute-nano/commuteEnd.png" alt="">
+      </div>
+      <img class="road-layer" src="./road.svg" alt="">
+    </div>
+  </template>
+
+  <template id="layout">
+    <div class="foreground" aria-hidden="true">
+      <img class="obstacle" style="--x:31.0875%" src="../../../../public/art/manhole-34418b2632b5.webp" alt="">
+      <img class="obstacle" style="--x:78.8375%" src="../../../../public/art/manhole-34418b2632b5.webp" alt="">
+      <img class="actor" style="--x:6%" src="../../../../public/art/max-idle-567944449de6.webp" alt="">
+      <img class="actor" style="--x:15.625%; --height:29.333333%; width:5.4375%" src="../../../../public/art/carLavender-3b3428990bac.webp" alt="">
+      <img class="actor" style="--x:49%; --height:36.666667%; width:14.0125%" src="../../../../public/art/schoolBus-d1fd8a5de821.webp" alt="">
+      <img class="actor" style="--x:44.5%; --feet:40%" src="../../../../public/art/anita-air-480dc5cd82a8.webp" alt="">
+    </div>
+    <svg class="guides" viewBox="0 0 8000 900" xmlns="http://www.w3.org/2000/svg" aria-label="Panel cuts, ground, curb, manholes, and exit">
+      <path id="panel-cuts" d="M1600 0v900M3200 0v900M4800 0v900M6400 0v900" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="18 14"/>
+      <path id="curb-guide" d="M0 646h8000" stroke="#8feedb" stroke-width="4" stroke-dasharray="16 12"/>
+      <path id="ground-contact" d="M0 720h2400m174 0h3646m174 0h1606" stroke="#fbe39b" stroke-width="5"/>
+      <g id="manholes" stroke="#ff9b86" stroke-width="6" fill="none">
+        <path d="M2400 700v20h174v-20M6220 700v20h174v-20"/>
+      </g>
+      <g id="exit" stroke="#fbe39b" stroke-width="5" fill="#463941" fill-opacity=".75">
+        <circle cx="7456" cy="552" r="16"/>
+        <path d="M7456 568v52"/>
+      </g>
+      <g font-family="system-ui, sans-serif" font-size="31" font-weight="700" paint-order="stroke" stroke="#262233" stroke-width="7" stroke-linejoin="round">
+        <text x="40" y="628" fill="#8feedb">Curb · y 646</text>
+        <text x="40" y="770" fill="#fbe39b">Ground · y 720</text>
+        <text x="2487" y="770" text-anchor="middle" fill="#ff9b86">Manhole</text>
+        <text x="6307" y="770" text-anchor="middle" fill="#ff9b86">Manhole</text>
+        <text x="7456" y="663" text-anchor="middle" fill="#fbe39b">HQ exit</text>
+      </g>
+    </svg>
+  </template>
+
+  <script>
+    const viewport = document.querySelector('#viewport')
+    const overview = document.querySelector('#overview')
+    const panorama = document.querySelector('#panorama').content
+    viewport.append(panorama.cloneNode(true))
+    overview.append(panorama.cloneNode(true))
+    const stage = viewport.firstElementChild
+    stage.append(document.querySelector('#layout').content.cloneNode(true))
+
+    const roadButtons = document.querySelectorAll('[data-road]')
+    for (const button of roadButtons) {
+      button.addEventListener('click', () => {
+        const original = button.dataset.road === 'original'
+        viewport.classList.toggle('original', original)
+        overview.classList.toggle('original', original)
+        for (const option of roadButtons) option.setAttribute('aria-pressed', option === button)
+      })
+    }
+
+    for (const name of ['scale', 'guides']) {
+      const button = document.querySelector('#' + name)
+      button.addEventListener('click', () => {
+        button.setAttribute('aria-pressed', viewport.classList.toggle('show-' + name))
+      })
+    }
+
+    function centerAt(x) {
+      viewport.scrollLeft = (x / 8000) * stage.offsetWidth - viewport.clientWidth / 2
+    }
+
+    const zoom = document.querySelector('#zoom')
+    zoom.addEventListener('click', () => {
+      const center = 8000 * (viewport.scrollLeft + viewport.clientWidth / 2) / stage.offsetWidth
+      const native = viewport.classList.toggle('native')
+      zoom.setAttribute('aria-pressed', native)
+      centerAt(center)
+      viewport.scrollTop = native ? Math.max(0, 735 - viewport.clientHeight * .85) : 0
+    })
+    for (const landmark of document.querySelectorAll('[data-center]')) {
+      landmark.addEventListener('click', () => centerAt(Number(landmark.dataset.center)))
+    }
+  </script>
+</body>
+</html>

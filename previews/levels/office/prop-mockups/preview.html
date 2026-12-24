@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pizza Party Office Props</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body { margin: 0; color: var(--foreground, CanvasText); font: 15px/1.45 var(--font-sans, system-ui, sans-serif); }
+    section + section { margin-top: 24px; }
+    h2 { font-size: 18px; margin: 0 0 8px; }
+    p { margin: 6px 0 0; color: var(--muted-foreground, GrayText); }
+    .scene { position: relative; overflow: hidden; border-radius: var(--radius, 10px); aspect-ratio: 2 / 1; }
+    .scene img { position: absolute; display: block; user-select: none; pointer-events: none; }
+    .plate { left: -17.7966%; top: -78.8136%; width: 135.5932%; }
+    .prop { transform: translate(-50%, -100%); }
+    .hero, .bucket { top: 73.3898%; }
+    .hero { left: 10%; height: 36.9492%; }
+    .bucket { left: 62%; height: 34.7458%; }
+    .spill { left: 62%; top: 76%; width: 47.46%; height: 13%; opacity: 0.69; transform: translate(-50%, -50%); }
+    .shade {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      background: radial-gradient(ellipse closest-side, #2f20207a, #2f202000);
+    }
+    .hero-shadow { left: 10%; top: 73.3898%; width: 16%; height: 5%; }
+    .bucket-shadow { left: 62%; top: 73.3898%; width: 14%; height: 4.5%; }
+    .controls { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    button {
+      font: inherit;
+      font-weight: 600;
+      color: var(--foreground, CanvasText);
+      background: var(--secondary, ButtonFace);
+      border: 1px solid var(--border, GrayText);
+      border-radius: 6px;
+      padding: 5px 10px;
+      cursor: pointer;
+    }
+    button[aria-pressed="true"] { background: var(--primary, Highlight); color: var(--primary-foreground, HighlightText); }
+    button:focus-visible { outline: 2px solid var(--ring, Highlight); outline-offset: 2px; }
+  </style>
+</head>
+<body>
+  <main>
+    <section aria-labelledby="boxes-heading">
+      <h2 id="boxes-heading">Banker box piles</h2>
+      <div class="scene" id="box-scene" role="img" aria-label="Single box, staggered pile, and tall stack beside Max in the office">
+        <img class="plate" src="../../../../assets/office-nano/officeLockers.png" alt="">
+        <span class="shade hero-shadow"></span>
+        <img class="prop hero" src="max-scale.webp" alt="">
+        <div id="piles"></div>
+      </div>
+      <div class="controls" id="box-layouts" role="group" aria-label="Box arrangements">
+        <button type="button" value="variety" aria-pressed="true">Mixed piles</button>
+        <button type="button" value="row" aria-pressed="false">Low row</button>
+        <button type="button" value="steps" aria-pressed="false">Steps</button>
+        <button type="button" value="wall" aria-pressed="false">Wide stack</button>
+      </div>
+      <p>Four loose boxes share a footprint. The kraft box has a crossed-out Employee Benefits label.</p>
+      <div hidden id="box-art">
+        <img src="../../../../assets/banker-box-benefits.png" alt="">
+        <img src="../../../../assets/banker-box-ivory.png" alt="">
+        <img src="../../../../assets/banker-box-taped.png" alt="">
+        <img src="../../../../assets/banker-box-gray.png" alt="">
+      </div>
+    </section>
+
+    <section aria-labelledby="water-heading">
+      <h2 id="water-heading">Wet floor</h2>
+      <div class="scene" role="img" aria-label="A yellow mop bucket in the middle of a reflective puddle, with the tile visible through the water">
+        <img class="plate" src="../../../../assets/office-nano/officeReception.png" alt="">
+        <img class="spill" src="../../../../assets/water-spill.png" alt="">
+        <span class="shade bucket-shadow"></span>
+        <img class="prop bucket" src="../../../../assets/mop-bucket.png" alt="">
+        <span class="shade hero-shadow"></span>
+        <img class="prop hero" src="max-scale.webp" alt="">
+      </div>
+      <div class="controls" id="spill-widths" role="group" aria-label="Wet floor width">
+        <button type="button" value="32" aria-pressed="false">Short spill</button>
+        <button type="button" value="47.46" aria-pressed="true">Wide spill</button>
+      </div>
+      <p>The floor shows through the spill. The bucket stays centered as the wet area changes width.</p>
+    </section>
+  </main>
+
+  <script>
+    const piles = document.querySelector('#piles')
+    const boxScene = document.querySelector('#box-scene')
+    const boxArt = [...document.querySelectorAll('#box-art img')]
+    const viewWidth = 1180
+    const viewHeight = 590
+    const ground = 433
+    const boxWidth = 158
+    const stackRise = 84
+    // Each column gives the center and the boxes listed from the floor up.
+    const layouts = {
+      variety: [[350, [1]], [560, [2]], [703, [0, 3]], [974, [3, 2, 1]]],
+      row: [[345, [1]], [505, [2]], [665, [0]], [825, [3]]],
+      steps: [[390, [3]], [546, [1, 0]], [702, [2, 3, 1]]],
+      wall: [[435, [2, 1]], [590, [0, 3]], [745, [3, 1, 2]]],
+    }
+    const descriptions = {
+      variety: 'Single box, staggered pile, and tall stack beside Max in the office',
+      row: 'A low row of four banker boxes beside Max, including a benefits box marked SHRED',
+      steps: 'Three columns of banker boxes rising in steps from one to three boxes high',
+      wall: 'A wide pile of banker boxes stacked two and three high',
+    }
+
+    function showBoxes(layout) {
+      const props = document.createDocumentFragment()
+      for (const [center] of layouts[layout]) {
+        const shadow = document.createElement('span')
+        shadow.className = 'shade'
+        shadow.style.cssText = `left:${center / viewWidth * 100}%; top:${ground / viewHeight * 100}%; width:21%; height:5%`
+        props.append(shadow)
+      }
+      for (const [center, stack] of layouts[layout]) {
+        stack.forEach((variant, row) => {
+          const box = boxArt[variant].cloneNode()
+          const x = center + (row % 2 ? 5 : 0)
+          const y = ground - row * stackRise
+          box.className = 'prop'
+          box.style.cssText = `left:${x / viewWidth * 100}%; top:${y / viewHeight * 100}%; width:${boxWidth / viewWidth * 100}%`
+          props.append(box)
+        })
+      }
+      piles.replaceChildren(props)
+      boxScene.setAttribute('aria-label', descriptions[layout])
+    }
+
+    function bindOptions(selector, apply) {
+      const buttons = document.querySelectorAll(`${selector} button`)
+      for (const button of buttons) button.addEventListener('click', () => {
+        apply(button.value)
+        for (const option of buttons) option.setAttribute('aria-pressed', option === button)
+      })
+    }
+
+    bindOptions('#box-layouts', showBoxes)
+    bindOptions('#spill-widths', (width) => {
+      document.querySelector('.spill').style.width = `${width}%`
+    })
+    showBoxes('variety')
+  </script>
+</body>
+</html>
