@@ -89,6 +89,7 @@ for (const [id, v] of Object.entries(villains)) {
 }
 await image('coffee', 'coffee', 384)
 await image('pizza', 'pizza', 204, [106, 12, 1078, 1230])
+await image('schoolBusKid', 'schoolBusKid', 160)
 await image('blinks', 'blinks')
 for (const [id, h] of Object.entries(heroes)) {
   for (const [key, [source, ...rect]] of Object.entries(h.frames))

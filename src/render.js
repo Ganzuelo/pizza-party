@@ -19,6 +19,7 @@ import {
   rand,
 } from './context.js'
 import { grad, label, box, oval, shadow, sprite, pill } from './drawing.js'
+import { drawBusPeek } from './bus-window.js'
 import { species } from './enemies.js'
 import { signedOff } from './levels.js'
 import { drawGhost, drawButton } from './gates.js'
@@ -500,6 +501,7 @@ function render() {
   else {
     desk()
     objects()
+    drawBusPeek()
   }
   if (world.hero.hit?.lost) pizzaSpill(world.hero.hit)
   player()

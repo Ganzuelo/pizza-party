@@ -34,6 +34,7 @@ function roomKeys(i) {
       ...props[theme],
       'coffee',
       'pizza',
+      ...(theme === 'commute' ? ['schoolBusKid'] : []),
       'squash0',
       'squash1',
       'squash2',

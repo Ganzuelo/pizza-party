@@ -15,6 +15,7 @@ import {
   W,
 } from './context.js'
 import { restPose, updateIdle } from './idle.js'
+import { updateBusPeek } from './bus-window.js'
 import { note, music, jingle } from './audio.js'
 import { state, respawn, tell } from './session.js'
 import { fxStomp, fxTick } from './effects.js'
@@ -318,6 +319,7 @@ function simulate(dt) {
   }
   checkRoomHazards(old)
   if (world.mode !== 'play') return
+  updateBusPeek()
   const head = h.y - (h.ducking ? 105 : 153)
   for (const e of world.foes) {
     if (e.dead || head >= e.y - 8) continue
