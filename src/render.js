@@ -34,6 +34,7 @@ import { drawBosses } from './battle.js'
 import { drawBossHud, bossTip, drawBossBg, drawBoss, drawBossOver } from './boss.js'
 import { drawCast } from './cast.js'
 import { sampleClip } from './animation.ts'
+import { drawFloorTrap, traceTrapOpening } from './traps.js'
 function background(shift) {
   const cam = Math.round(world.camera)
   for (const [i, r] of rooms.entries()) {
@@ -43,9 +44,12 @@ function background(shift) {
       const x = panelX(r, cam)
       for (const [n, key] of panelKeys(r).entries())
         if (x + n * W < W && x + n * W > -W) {
-          c.drawImage(art[key], x + n * W, shift, W, H)
+          const img = art[key]
+          // Some panels have spare art above the frame for the camera to rise into.
+          const spare = Math.round((img.height * W) / img.width) - H
+          c.drawImage(img, x + n * W, shift - spare, W, H + spare)
           // The street follows the camera up on high jumps. Continue the sky above it.
-          if (shift) c.drawImage(art[key], 0, 0, W, 1, x + n * W, 0, W, shift + 1)
+          if (shift > spare) c.drawImage(img, 0, 0, img.width, 1, x + n * W, 0, W, shift - spare + 1)
         }
       continue
     }
@@ -107,46 +111,14 @@ function desk() {
     }
     c.restore()
   }
+  const room = rooms[world.level]
   for (const [l, r] of world.gaps) {
     if (l > world.camera + W + 150 || r < world.camera - 150) continue
-    if (rooms[world.level].panels) {
+    if (room.theme === 'commute') {
       // The dark opening covers the middle 174 of the cover's 204 px.
       const w = ((r - l) * 204) / 174
       c.drawImage(art.manhole, (l + r - w) / 2, ground - 21, w, 42)
-      continue
-    }
-    c.fillStyle = grad(694, 206, '#42456e', '#241a3b', '#180e26')
-    c.fillRect(l, 694, r - l, 206)
-    for (const x of [l - 46, r]) {
-      c.fillStyle = '#382642'
-      c.fillRect(x, 694, 46, 80)
-      for (let i = 0; i < 4; i++) {
-        c.fillStyle = '#ffcb36'
-        c.beginPath()
-        c.moveTo(x, 695 + i * 20)
-        c.lineTo(x + 46, 695 + i * 20 + 8)
-        c.lineTo(x + 46, 704 + i * 20 + 8)
-        c.lineTo(x, 704 + i * 20)
-        c.fill()
-      }
-    }
-    if (world.hero.pit?.[0] === l) continue
-    const signs = Math.max(1, Math.round((r - l) / 600))
-    for (let n = 0; n < signs; n++) {
-      const mid = l + ((r - l) * (n + 0.5)) / signs
-      label('BUDGET CUT', mid, 791, 28, '#ff9878')
-      for (let i = 0; i < 3; i++) {
-        c.strokeStyle = 'rgba(255,141,113,' + (0.56 + 0.32 * sin(world.anim * 4 - i)) + ')'
-        c.lineWidth = 6
-        let x = mid,
-          y = 820 + i * 21
-        c.beginPath()
-        c.moveTo(x - 17, y)
-        c.lineTo(x, y + 10)
-        c.lineTo(x + 17, y)
-        c.stroke()
-      }
-    }
+    } else drawFloorTrap(l, r, room.panels)
   }
 }
 function drawSquash(e) {
@@ -248,7 +220,8 @@ function drawPot(p) {
 }
 function drawPlatform(p) {
   if (rooms[p.room].theme === 'office') {
-    c.drawImage(art['book' + (p.id % 2)], p.x, p.y - 2, p.w, p.w * 0.204)
+    const { skin } = rooms[p.room]
+    c.drawImage(art['book' + (p.id % 2) + (skin ? '-' + skin : '')], p.x, p.y - 2, p.w, p.w * 0.204)
     return
   }
   if (p.y > H) return
@@ -349,7 +322,7 @@ function player() {
     const exit = rooms[world.level].exit
     const feet = ground - (exit ? ground - exit.y : 48) * depth
     // Nobody waits inside a painted doorway.
-    if (exit) c.globalAlpha = clamp((1 - t) * 6, 0, 1)
+    if (exit && !exit.doors) c.globalAlpha = clamp((1 - t) * 6, 0, 1)
     const pose = sampleClip('run', 0, (x - world.clear.startX) / 160, less)
     shadow(x, feet, 100 - 20 * depth)
     sprite(t < 1 ? art[pose.name] : art.clearSettle, x, feet - (t < 1 ? pose.lift : 0), 218 - (exit ? 218 - exit.height : 40) * depth, h.dir)
@@ -526,13 +499,20 @@ function render() {
     drawBusPeek()
   }
   if (world.hero.hit?.lost) pizzaSpill(world.hero.hit)
-  const hole = !world.boss && rooms[world.level].panels && world.hero.pit
+  const hole = !world.boss && world.hero.pit
   if (hole) {
-    // Drop behind the manhole's front rim.
+    // Keep the hero behind the front rim as they drop into the opening.
+    const room = rooms[world.level]
+    const [left, right] = hole
     c.save()
     c.beginPath()
-    c.rect(world.camera - 50, -H, W + 100, H + ground - 4)
-    c.ellipse((hole[0] + hole[1]) / 2, ground - 4, (hole[1] - hole[0]) * 0.44, 10, 0, 0, Math.PI * 2)
+    if (room.theme === 'commute') {
+      c.rect(world.camera - 50, -H, W + 100, H + ground - 4)
+      c.ellipse((left + right) / 2, ground - 4, (right - left) * 0.44, 10, 0, 0, Math.PI * 2)
+    } else {
+      c.rect(world.camera - 50, -H, W + 100, H + ground)
+      traceTrapOpening(left, right, room.panels)
+    }
     c.clip()
   }
   player()

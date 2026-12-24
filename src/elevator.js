@@ -1,6 +1,7 @@
 import { c, world, rooms, ground, W, less, clamp, art } from './context.js'
 import { clearDuration } from './animation.ts'
 import { elevatorWidth as width } from './layout.js'
+import { panelKeys } from './panels.js'
 
 const enterTime = 0.62
 const closeTime = 0.42
@@ -35,17 +36,48 @@ export function doorOpening() {
 
 // Paint the cabin behind the player. Only closing doors pass in front of them.
 export function drawElevator() {
-  if (rooms[world.level].exit) return
+  const { exit, stop } = rooms[world.level]
+  if (exit) {
+    if (!exit.doors) return
+    // The cabin fills the painted doorway. Its doors are cut from the panel itself.
+    const { left, right, top, bottom } = exit.doors
+    if (stop - W + left > world.camera + W) return
+    c.drawImage(art.elevator, 67, 240, 523, 808, stop - W + left, top, right - left, bottom - top)
+    if (!world.clear) drawDoors()
+    return
+  }
   const left = center() - width / 2
   if (left > world.camera + W) return
   c.drawImage(art.elevator, left, 0, width, ground)
   if (!world.clear) drawDoors()
 }
 
+function slidePaintedDoors(open) {
+  const room = rooms[world.level]
+  const { left, split, right, top, bottom } = room.exit.doors
+  const panel = art[panelKeys(room).at(-1)]
+  const scale = panel.width / W
+  const spare = panel.height - 900 * scale
+  const h = bottom - top
+  c.save()
+  c.translate(room.stop - W, 0)
+  c.beginPath()
+  c.rect(left, top, right - left, h)
+  c.clip()
+  for (const [x, w, dir] of [[left, split - left, -1], [split, right - split, 1]])
+    c.drawImage(panel, x * scale, spare + top * scale, w * scale, h * scale, x + dir * w * open, top, w, h)
+  c.restore()
+}
+
 export function drawDoors() {
-  if (rooms[world.level].exit) return
+  const { exit } = rooms[world.level]
+  if (exit && !exit.doors) return
   const open = doorOpening()
   if (open === 1) return
+  if (exit) {
+    slidePaintedDoors(open)
+    return
+  }
   c.save()
   c.translate(center(), 0)
   // Inner edges of the gold surround and the top of the sill.

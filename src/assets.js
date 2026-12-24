@@ -32,10 +32,10 @@ function decode(key) {
 function roomKeys(i) {
   const boss = bosses.find((b) => b.id === (i === rooms.length ? 'sly' : i))
   if (boss) return boss.art
-  const { theme, panels } = rooms[i]
+  const { theme, panels, skin, exit } = rooms[i]
   const props = {
     commute: ['manhole', 'carLavender', 'carOrange', 'schoolBus'],
-    office: ['book0', 'book1'],
+    office: skin ? ['book0-' + skin, 'book1-' + skin] : ['book0', 'book1'],
     meeting: ['chair', 'laptop'],
     mailroom: ['mailroomSolid', 'mailroomMoving', 'mailroomFragile'],
     kitchen: ['box', 'pot'],
@@ -43,6 +43,8 @@ function roomKeys(i) {
   return [
     ...new Set([
       ...(panels ? panelKeys(rooms[i]) : [theme + 'Wall', theme + 'Desk', 'elevator']),
+      ...(exit?.doors ? ['elevator'] : []),
+      ...(theme === 'commute' ? [] : ['floorTrap']),
       ...props[theme],
       'coffee',
       'cooler',
