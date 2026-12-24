@@ -86,8 +86,8 @@ await run(async (page) => {
       const { world, ground, step, tick } = testGame
       // Set up the last hit and let the real boss logic resolve it.
       const b = world.boss
-      Object.assign(b, { hits: 2, x: 800, stage: b.id === 'sly' ? 'open' : 'throw', age: b.id === 'sly' ? 0 : 0.49 })
-      if (b.id === 'sly') Object.assign(world.hero, { x: b.x, y: ground - 180, on: false, vy: 200 })
+      Object.assign(b, { hits: 2, x: 800, stage: b.id === 'sly' ? 'open' : 'dizzy', age: 0 })
+      Object.assign(world.hero, { x: b.x, y: ground - (b.id === 'sly' ? 180 : 255), on: false, vy: 200 })
       tick(step)
       const hits = b.hits
       const time = world.t

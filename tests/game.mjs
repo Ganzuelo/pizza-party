@@ -73,11 +73,25 @@ await run(async (page) => {
           }
         } else if (w.boss?.id === 'bill') {
           sawBill = true
-          if (w.boss.stage === 'open') {
-            const d = w.boss.x - w.hero.x
-            if (Math.abs(d) > 45) keys.add(d > 0 ? 'right' : 'left')
-            if (Math.abs(d) < 310 && w.hero.on) press('jump')
-            keys.add('jump')
+          const b = w.boss
+          if (b.stage === 'dizzy') {
+            const d = b.x - w.hero.x
+            if (Math.abs(d) > 25) keys.add(d > 0 ? 'right' : 'left')
+            if (Math.abs(d) < 220 && w.hero.on) press('jump')
+            if (w.hero.y > testGame.ground - 265) keys.add('jump')
+          } else if (b.stage === 'torpedo') {
+            const approaching = (b.x - w.hero.x) * b.dir < 0
+            if (approaching && Math.abs(b.x - w.hero.x) < 320) {
+              if (w.hero.on) press('jump')
+              keys.add('jump')
+            }
+            if (!w.hero.on) keys.add('jump')
+          } else if (b.stage === 'roll' || b.stage === 'windup') {
+            const safe = b.x > 800 ? 320 : 1280
+            const d = safe - w.hero.x
+            if (Math.abs(d) > 35) keys.add(d > 0 ? 'right' : 'left')
+            if (Math.abs(b.x - w.hero.x) < 210 && w.hero.on) press('jump')
+            if (!w.hero.on) keys.add('jump')
           }
         }
         tick(step)

@@ -542,18 +542,8 @@ function drawSlyOver() {
 }
 
 function drawSlyHud() {
-  const b = world.boss
-  pill(603, 24, 394, 70)
-  label('SLY', 674, 62, 37, '#ffe381')
-  for (let i = 0; i < 3; i++)
-    box(
-      732 + i * 79,
-      45,
-      67,
-      28,
-      9,
-      i < 3 - b.hits ? grad(45, 28, '#ffb567', '#ff4563') : '#634564',
-    )
+  pill(701, 24, 198, 70)
+  label('SLY', 800, 62, 37, '#ffe381')
   if (innerWidth >= innerHeight) {
     const msg = slyTip()
     c.font = '31px Lilita'

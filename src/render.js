@@ -413,23 +413,8 @@ function hud() {
     drawBossHud()
     return
   }
-  const len = 365,
-    px = 800 - len / 2
-  pill(px - 21, 36, len + 42, 41)
-  box(px, 50, len, 13, 6, '#1c102b')
   const zone = rooms[roomAt(world.hero.x)]
-  label('Level ' + (world.level + 1) + ': ' + zone.name, 800, 102, 30, '#fff9eb', 'center', 8)
-  const from = world.level ? rooms[world.level].start + 140 : 318,
-    span = world.finishes[world.level] - from
-  let progress = clamp((world.hero.x - from) / span, 0, 1)
-  box(px, 50, Math.max(8, len * progress), 13, 6, '#6ce7c3')
-  for (let x of world.flags)
-    if (x > from && x < from + span) oval(px + ((x - from) / span) * len, 56, 4, 4, '#fffaea')
-  oval(px + len * progress, 56, 11, 11, '#ffcb39')
-  if (world.hero.boost) {
-    box(49, 100, 277, 15, 8, '#382042')
-    box(51, 102, (273 * world.hero.boost) / 4.5, 11, 6, '#ffcd41')
-  }
+  label('Level ' + (world.level + 1) + ': ' + zone.name, 800, 59, 30, '#fff9eb', 'center', 8)
   if (world.toastTime > 0 && world.mode === 'play' && !portrait && !world.hero.pit && world.hero.y > 246) {
     c.font = '32px Lilita'
     const w = c.measureText(world.toast).width + 60

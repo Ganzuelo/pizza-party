@@ -25,6 +25,22 @@
     "title": "Founder & CEO",
     "victory": "Quarter Ended",
     "portrait": "ceo0",
-    "art": ["suite", "ceo0", "ceo1", "ceo2", "ceo3", "pizza"]
+    "art": [
+      "suite",
+      "ceo0",
+      "ceo1",
+      "ceo2",
+      "ceo3",
+      "billPoint",
+      "billSpinUp",
+      "billHeadBoop",
+      "billDizzyLeft",
+      "billDizzyRight",
+      "billSpin0",
+      "billSpin1",
+      "billSpin2",
+      "billSpin3",
+      "pizza"
+    ]
   }
 ]
