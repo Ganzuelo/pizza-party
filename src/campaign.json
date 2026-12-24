@@ -1,8 +1,7 @@
 [
   {
     "id": "commute-nano",
-    "draft": true,
-    "name": "The Commute (Nano)",
+    "name": "The Commute",
     "theme": "commute",
     "skin": "nano",
     "panels": ["commuteStart", "commuteMiddle", "commuteShops", "commutePlaza", "commuteEnd"],
@@ -14,7 +13,8 @@
   },
   {
     "id": "commute",
-    "name": "The Commute",
+    "draft": true,
+    "name": "The Commute (Classic)",
     "theme": "commute",
     "panels": ["commuteStart", "commuteMiddle", "commuteShops", "commutePlaza", "commuteEnd"],
     "exit": { "right": 323, "y": 620, "height": 98 },
@@ -25,8 +25,8 @@
   },
   {
     "id": "office-nano",
-    "draft": true,
-    "name": "Return to Office (Nano)",
+    "name": "Return to Office",
+    "slices": 23,
     "theme": "office",
     "skin": "nano",
     "panels": ["officeDoors", "officeReception", "officeGarden", "officeLockers", "officeElevators"],
@@ -38,7 +38,8 @@
   },
   {
     "id": "office",
-    "name": "Return to Office",
+    "draft": true,
+    "name": "Return to Office (Classic)",
     "theme": "office",
     "tempo": 0.245,
     "chords": [0, 1, 2, 3],

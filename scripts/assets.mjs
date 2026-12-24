@@ -201,8 +201,6 @@ for (const [key, mood] of [
   ['Disapproving', 'disapproving'],
 ])
   await image('turtleSign' + key, 'turtle-sign-' + mood, 640)
-// The hard hat adds 180 px above the same 960 x 912 frame.
-await image('turtleSignSafety', 'turtle-sign-safety', 766)
 for (const key of ['carLavender', 'carOrange']) await image(key, key, 528)
 await image('schoolBus', 'schoolBus', 660)
 await image('officeWall', 'office', 694, [0, 0, 1672, 725])

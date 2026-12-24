@@ -26,7 +26,7 @@ await run(async (page) => {
       (o) => o.type === 'pizza' && o.x >= start && o.x < stop,
     ).length)
   })
-  assert.deepEqual(counts, [32, 32, 32, 32, 32])
+  assert.deepEqual(counts, [32, 23, 32, 32, 32])
   await p.evaluate(() => {
     window.requestAnimationFrame = () => {}
   })

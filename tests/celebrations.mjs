@@ -3,7 +3,7 @@ import { run } from './browser.mjs'
 
 await run(async (page) => {
   for (const [id, boss, reduced] of [['max', 'sly', false], ['anita', 'bill', false], ['anita', 'sly', true]]) {
-    const p = await page({ level: 'office', reducedMotion: reduced ? 'reduce' : 'no-preference' })
+    const p = await page({ level: 'office-nano', reducedMotion: reduced ? 'reduce' : 'no-preference' })
     const inMode = (mode) => p.waitForSelector(`main[data-mode="${mode}"]`)
     const other = id === 'max' ? 'anita' : 'max'
     await p.evaluate(() => {
@@ -81,7 +81,7 @@ await run(async (page) => {
         return sample()
       }
       const frames = [sample(), advance(24), advance(24), advance(31), advance(20)]
-      return { closed, approaching, frames, exit, center: testGame.rooms[world.level].stop - 220, elapsed: world.t - time }
+      return { closed, approaching, frames, exit, center: testGame.rooms[world.level].stop - testGame.rooms[world.level].exit.right, elapsed: world.t - time }
     })
     const [first, second, boarding, closing, end] = clear.frames
     assert.equal(clear.closed, 0)

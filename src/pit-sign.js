@@ -1,4 +1,4 @@
-import { art, c, clamp, H, less, rooms, world } from './context.js'
+import { art, c, clamp, H, less, world } from './context.js'
 import { label } from './drawing.js'
 import { tell } from './session.js'
 
@@ -9,9 +9,7 @@ const signs = [
   { art: 'turtleSignDelighted', lines: ['THAT COUNTS', 'AS YOUR', 'LUNCH BREAK'] },
   { art: 'turtleSignDisapproving', lines: ['THIS WILL GO', 'IN YOUR FILE'] },
 ]
-// He dresses for the street in a hard hat and safety vest, and wears his suit indoors.
-const streetArt = 'turtleSignSafety'
-export const pitSignArt = (theme) => (theme === 'commute' ? [streetArt] : signs.map((sign) => sign.art))
+export const pitSignArt = signs.map((sign) => sign.art)
 
 const duration = 1.95
 const slide = 0.22
@@ -22,17 +20,16 @@ const left = -14
 const top = 421
 
 function raise({ art, lines }) {
-  const street = rooms[world.level].theme === 'commute'
-  world.pitSign = { art: street ? streetArt : art, lines, at: world.t }
+  world.pitSign = { art, lines, at: world.t }
   // The placard replaces the message pill. Screen readers and portrait phones still get the words.
   tell(lines.join(' '), duration)
 }
 export function showPitSign() {
   raise(signs[world.falls++ % signs.length])
 }
-// A warning before the pit. Each word gets its own line.
+// A warning before the pit. He can hardly wait. Each word gets its own line.
 export function showSign(text) {
-  raise({ ...signs[0], lines: text.split(' ') })
+  raise({ art: 'turtleSignDelighted', lines: text.split(' ') })
 }
 export function pitSignUp() {
   const age = world.t - world.pitSign?.at
@@ -43,13 +40,11 @@ export function drawPitSign() {
   const { art: key, lines, at } = world.pitSign
   if (!art[key]) return
   const age = world.t - at
-  // A hat makes the sprite taller. The extra art goes above, so the placard stays put.
-  const hat = (960 * art[key].height) / art[key].width - 912
   const up = less ? 1 : clamp(Math.min(age, duration - age) / slide, 0, 1)
   c.save()
-  c.translate(left, top + (H - top + hat * scale) * (1 - up) ** 2)
+  c.translate(left, top + (H - top) * (1 - up) ** 2)
   c.scale(scale, scale)
-  c.drawImage(art[key], 0, -hat, 960, 912 + hat)
+  c.drawImage(art[key], 0, 0, 960, 912)
   c.font = '100px Lilita, sans-serif'
   const widest = Math.max(...lines.map((line) => c.measureText(line).width))
   const size = Math.min(150, 32000 / lines.length / 100, 71000 / widest)

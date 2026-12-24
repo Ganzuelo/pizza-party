@@ -1,7 +1,7 @@
 // The live entries follow the sections in src/levels. The last column is a proposed prop or line.
 export const outline = {
-  commute: {
-    art: 'commuteEnd',
+  'commute-nano': {
+    art: 'commuteEnd-nano',
     prop: 'carOrange',
     pace: 'Dodge',
     premise:
@@ -29,8 +29,8 @@ export const outline = {
       ],
     ],
   },
-  office: {
-    art: 'officeWall',
+  'office-nano': {
+    art: 'officeReception-nano',
     prop: 'max-run',
     pace: 'Learn',
     premise:
@@ -50,11 +50,6 @@ export const outline = {
         'Voluntold',
         'Pick up coffee and charge through the manager or bounce off the team. This is where Sales promises the PDF export.',
         'Great news. I told them you could do it.',
-      ],
-      [
-        'Career ladder',
-        'Zigzag upward, changing direction on each narrow binder. Recover at the wide shelf, then jump down across the gap.',
-        'The only way up is a lateral move.',
       ],
       [
         'Clock out',

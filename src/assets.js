@@ -46,7 +46,7 @@ function roomKeys(i) {
       ...(panels ? panelKeys(rooms[i]) : [theme + 'Wall', theme + 'Desk', 'elevator']),
       ...(exit?.doors ? ['elevator'] : []),
       ...(theme === 'commute' ? [] : ['floorTrap']),
-      ...pitSignArt(theme),
+      ...pitSignArt,
       ...props[theme],
       'coffee',
       'cooler',

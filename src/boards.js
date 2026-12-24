@@ -5,7 +5,8 @@ import bosses from './bosses.json' with { type: 'json' }
 const boardId = (id) => (id === 'bill' ? 'bill-v2' : id)
 
 const live = campaign.filter((stage) => !stage.draft)
-export const campaignSlices = live.length * 32
+// Levels hold 32 slices unless they say otherwise.
+export const campaignSlices = live.reduce((sum, { slices = 32 }) => sum + slices, 0)
 
 // The leaderboard routes, shared by the game and the API. A boss time never mixes with a full run.
 export const fullGame = [
