@@ -1,6 +1,9 @@
 node_modules/
 dist/
-public/
+public/*
+!public/pizza-party-logo.png
+!public/pizza-party-og.jpg
+!public/favicon.png
 src/generated.json
 test-results/
 

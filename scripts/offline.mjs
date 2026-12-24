@@ -6,6 +6,10 @@ const manifest = JSON.parse(await readFile('src/generated.json', 'utf8'))
 
 async function standalone(entry, output) {
   let html = await read(entry)
+  if (html.includes('href="./favicon.png"')) {
+    const icon = await readFile('dist/favicon.png')
+    html = html.replace('href="./favicon.png"', 'href="data:image/png;base64,' + icon.toString('base64') + '"')
+  }
   const tag = html.match(/<script type="module"[^>]*src="([^"]+)"[^>]*><\/script>/)
   if (!tag) throw new Error('Expected one Vite entry script')
   let js = await read(tag[1])
