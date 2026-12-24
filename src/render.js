@@ -35,6 +35,7 @@ import { drawBossHud, bossTip, drawBossBg, drawBoss, drawBossOver } from './boss
 import { drawCast } from './cast.js'
 import { sampleClip } from './animation.ts'
 import { drawFloorTrap, traceTrapOpening } from './traps.js'
+import { drawPitSign, pitSignUp } from './pit-sign.js'
 function background(shift) {
   const cam = Math.round(world.camera)
   for (const [i, r] of rooms.entries()) {
@@ -410,7 +411,7 @@ function hud() {
   }
   const zone = rooms[roomAt(world.hero.x)]
   label('Level ' + (world.level + 1) + ': ' + zone.name, 800, 59, 30, '#fff9eb', 'center', 8)
-  if (world.toastTime > 0 && world.mode === 'play' && !portrait && !world.hero.pit && world.hero.y > 246) {
+  if (world.toastTime > 0 && !pitSignUp() && world.mode === 'play' && !portrait && !world.hero.pit && world.hero.y > 246) {
     c.font = '32px Lilita'
     const w = c.measureText(world.toast).width + 60
     pill(800 - w / 2, 803, w, 62)
@@ -527,6 +528,7 @@ function render() {
   if (!world.boss) drawForeground()
   if (!world.boss && !world.clear) drawHorns()
   c.restore()
+  drawPitSign()
   if (!world.clear) hud()
   if (aside && innerWidth >= innerHeight) drawAside(aside, shift)
   drawWipe()

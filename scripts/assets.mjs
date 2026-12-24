@@ -190,6 +190,13 @@ for (const [i, [x, y, outline]] of [
 }
 await image('manhole', 'manhole', 84)
 await image('floorTrap', 'floor-trap', 164, [20, 211, 2132, 304])
+for (const [key, mood] of [
+  ['Smug', 'smug'],
+  ['Sympathy', 'fake-sympathy'],
+  ['Delighted', 'delighted'],
+  ['Disapproving', 'disapproving'],
+])
+  await image('turtleSign' + key, 'turtle-sign-' + mood, 640)
 for (const key of ['carLavender', 'carOrange']) await image(key, key, 528)
 await image('schoolBus', 'schoolBus', 660)
 await image('officeWall', 'office', 694, [0, 0, 1672, 725])

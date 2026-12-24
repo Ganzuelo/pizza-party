@@ -67,6 +67,8 @@ function setup() {
       0
   world.safe = 318
   world.spillAt = -Infinity
+  world.falls = 0
+  world.pitSign = null
   world.particles = []
   buildLevel()
 }

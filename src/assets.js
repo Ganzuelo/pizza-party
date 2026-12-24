@@ -5,6 +5,7 @@ import { audio } from './audio.js'
 import bosses from './bosses.json' with { type: 'json' }
 import { fxPrepare } from './effects.js'
 import { panelKeys } from './panels.js'
+import { pitSignArt } from './pit-sign.js'
 import { placeholders } from './placeholders.js'
 import sources from './generated.json'
 const cache = new Map()
@@ -44,7 +45,7 @@ function roomKeys(i) {
     ...new Set([
       ...(panels ? panelKeys(rooms[i]) : [theme + 'Wall', theme + 'Desk', 'elevator']),
       ...(exit?.doors ? ['elevator'] : []),
-      ...(theme === 'commute' ? [] : ['floorTrap']),
+      ...(theme === 'commute' ? [] : ['floorTrap', ...pitSignArt]),
       ...props[theme],
       'coffee',
       'cooler',

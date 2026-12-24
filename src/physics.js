@@ -18,6 +18,7 @@ import { restPose, updateIdle } from './idle.js'
 import { updateBusPeek } from './bus-window.js'
 import { note, music, jingle } from './audio.js'
 import { state, respawn, tell } from './session.js'
+import { showPitSign } from './pit-sign.js'
 import { fxStomp, fxTick } from './effects.js'
 import { signedOff, updateButtons } from './levels.js'
 import { bossStep, bossBounds } from './boss.js'
@@ -55,7 +56,9 @@ function hurt(pit = false, reason = 'That could’ve been an email.') {
   }
   if (pit) {
     respawn(world.safe)
-    tell(rooms[world.level].fall ?? 'Budget cut! Mind the gap.')
+    const { fall } = rooms[world.level]
+    if (fall) tell(fall)
+    else showPitSign()
     return
   }
   burst(h.x, h.y - 112, 11, ['#ff6561', '#fff8df'])
