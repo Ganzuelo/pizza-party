@@ -1,12 +1,18 @@
 # School bus window animation
 
-[Animated gameplay preview](school-bus-window.webp) · [Rabbit passenger sprite](../../../assets/schoolBusKid.png)
+[Animated gameplay preview](school-bus-window-v2.webp) · [Hall monitor sprite](../../../assets/schoolBusKidV2.png)
 
 When Max or Anita runs toward the third passenger window, the glass slides down. A rabbit kid rises into view and leans to follow the hero overhead. The kid ducks and the window closes after 1.25 seconds. This happens once per bus. With reduced motion enabled, the window holds on the open pose without sliding or tilting.
 
 The window interior is at x = 478, y = 57, width = 82, height = 72 in the 1121 × 330 bus as drawn in game. The animation samples the bus’s existing glass and clips it and the passenger to the window frame.
 
-## Image generation
+## Hall monitor revision
+
+The rabbit gives the passing hero an unimpressed look over a school blazer, maroon tie, and hall-monitor badge. The built-in ImageGen tool edited the [original rabbit sprite](../../../assets/schoolBusKid.png). The transparent result was resized from 1121 × 1403 to 307 × 384. The [first animation preview](school-bus-window.webp) shows the original design.
+
+Edit this exact isolated transparent game sprite of a young sandy-cream anthropomorphic rabbit riding the school bus. Keep the same character identity, head size, proportions, one upright and one drooping ear, upturned three-quarter head angle, both paws at the sill, framing, original palette for the fur and ears, and painted dimensional game art. Change the expression and outfit to make the joke dry and satirical: this kid takes their job as school hall monitor alarmingly seriously. Replace the open, delighted smile with a small closed, level mouth. Give them a strong dry, unimpressed look up toward someone moving on the roof, with noticeably half-lidded eyes, pupils aimed UP under those lids, and one noticeably raised eyebrow. Slight lower-eye tiredness and a mild skeptical squint, still visibly a school-aged rabbit. Think of a miniature administrator who already suspects this is a violation. Replace the knit sweater with a neat dark teal school blazer, a small pale shirt collar, a short maroon tie, and an oversized simple gold hall-monitor badge shaped like a shield, all legible even when this character is 65 pixels tall. The eyes and brows are the key storytelling shapes. Keep both paws clear as before. One centered head-and-upper-chest cutout with genuine alpha and room around the silhouette. No window, bus, background, floor, props outside the crop, extra character, lettering, or effects.
+
+## Original image generation
 
 The built-in ImageGen used [the yellow bus](../../../assets/schoolBus.png) for framing and [the lavender car](car-mole-lavender.png) for character style. The passenger was cropped at x = 251, y = 113, width = 769, height = 961 and resized to 384 pixels tall.
 
