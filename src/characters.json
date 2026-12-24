@@ -3,6 +3,7 @@
     "max": {
       "name": "Max Capacity",
       "title": "title",
+      "badge": "maxBadge",
       "lines": [
         ["This is a simulation…"],
         ["Another day in paradise."],
@@ -35,6 +36,7 @@
     "anita": {
       "name": "Anita Raise",
       "title": "anitaTitle",
+      "badge": "anitaBadge",
       "lines": [
         ["I’m acting my wage."],
         ["That sounds like a", "leadership problem."],

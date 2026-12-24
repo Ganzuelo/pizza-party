@@ -4,7 +4,7 @@ The roster lives in [src/characters.json](src/characters.json). IDs are stable l
 
 ## Heroes
 
-1. Duplicate the Max or Anita entry under `heroes` and use a new ID. Update `name`, `title` (a 16:9 PNG stem, reusable), and `lines` (one or more remarks split into short lines).
+1. Duplicate the Max or Anita entry under `heroes` and use a new ID. Update `name`, `title` (a 16:9 PNG stem, reusable), `badge` (a square PNG stem, shown in the photo on the clear, pause and burnout pop-ups), and `lines` (one or more remarks split into short lines).
 2. Provide `hero`, `idle`, `step`, `run`, `air`, `bend`, `duck`, `slip`, `panic`, `flinch`, `recoil`, `blink`, `glance`, `stare` and `talk` frames. Use transparent art, facing right for travel, with feet centered at the bottom. Face the camera for the selection portrait and asides.
 3. Each frame accepts a PNG stem in an array such as `["otterRun"]` or a crop such as `["otterPoses",31,637,523,577]`. Crop values are left, top, width and height in source pixels. Align feet consistently across the poses. The build scales each frame to 384 pixels high.
 4. Omit `lids` for new art unless it has a matching eyelid overlay in `blinks.png`. The fallback uses the open portrait. Existing entries specify overlay x, y, original face crop height and overlay row.

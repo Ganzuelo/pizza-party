@@ -4,7 +4,7 @@ Check the current `CHARACTERS.md`, `scripts/assets.mjs`, `src/characters.json` a
 
 ## Heroes
 
-Add one `heroes[id]` entry. Supply a display name, an existing 16∶9 title stem such as `title` unless a custom title is requested, short office asides in `lines` as arrays of lines, and the reviewed `frames` object from the checker. Crop arrays contain the PNG stem, left, top, width and height in pixels. Compare anchors and head scale across frames before accepting the values. The build resizes each crop to 384 pixels high, and the game draws it bottom-centered at the clip’s height.
+Add one `heroes[id]` entry. Supply a display name, an existing 16∶9 title stem such as `title` unless a custom title is requested, a square `badge` PNG stem for the photo on the clear, pause and burnout pop-ups, short office asides in `lines` as arrays of lines, and the reviewed `frames` object from the checker. Crop arrays contain the PNG stem, left, top, width and height in pixels. Compare anchors and head scale across frames before accepting the values. The build resizes each crop to 384 pixels high, and the game draws it bottom-centered at the clip’s height.
 
 Use the existing animation clips and shared physics. `blink` is the side-facing eyelid pose. `stare` supplies the selection portrait. `shut` is built in `src/cast.js`. Omit `lids` unless the new face actually has a matching overlay in `blinks.png`. Copying Max’s row puts his eyelids on another face. Confirm the new hero appears in the picker, loads the correct frames after switching, and has readable asides. Check both directions, walking, jumping, duck and release, the two pit frames and both impact frames. Extend the pose test's hero list when appropriate.
 

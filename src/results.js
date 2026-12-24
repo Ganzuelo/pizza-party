@@ -130,7 +130,7 @@ function openResults() {
   const rating = ratings.find(([v]) => !r.of || r.got / r.of >= v)
   r.open = true
   $('#results .fileName').textContent = 'Level ' + (world.level + 1) + ' · ' + rooms[world.level].name
-  $('#results .photo img').src = art.clearCheer.src
+  $('#results .photo img').src = art.badge.src
   $('#clearLine').textContent = rooms[world.level].result
   $('#clearBest').textContent = r.record
     ? r.old ? 'New best! Was ' + r.old.toFixed(1) + ' s' : 'First run · ' + r.time.toFixed(1) + ' s'

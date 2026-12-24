@@ -54,6 +54,11 @@ await run(async (page) => {
     assert.equal(picked.mode, 'select')
     assert.equal(picked.starts, 1)
     await inMode('play')
+    await p.keyboard.press('Escape')
+    await inMode('paused')
+    assert.match(await p.getAttribute('#veil .photo img', 'src'), new RegExp(id + '-badge-'))
+    await p.click('#again')
+    await inMode('play')
 
     const clear = await p.evaluate(async () => {
       const { doorOpening } = await import('/src/elevator.js')
@@ -99,7 +104,7 @@ await run(async (page) => {
     assert.equal(end.x, clear.center)
     assert.equal(clear.elapsed, 0)
 
-    assert.match(await p.getAttribute('#results .photo img', 'src'), new RegExp(id + '-clearCheer-'))
+    assert.match(await p.getAttribute('#results .photo img', 'src'), new RegExp(id + '-badge-'))
     await p.click('#clearHome')
     await inMode('ready')
     await p.click('#battle')
@@ -130,7 +135,7 @@ await run(async (page) => {
     })
     assert.equal(victory.hits, 3)
     assert.equal(victory.mode, 'won')
-    assert.match(await p.getAttribute('#veil .photo img', 'src'), new RegExp(id + '-bossCheer-'))
+    assert.match(await p.getAttribute('#veil .photo img', 'src'), new RegExp(id + '-badge-'))
     assert.equal(victory.time, victory.finalTime)
     const expected = ['bossCheer']
     if (!reduced) {

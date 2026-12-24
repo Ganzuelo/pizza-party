@@ -114,7 +114,7 @@ function state(next) {
   $('#veil .fileName').textContent = boss
     ? 'Boss battle · ' + boss.name
     : 'Level ' + (world.level + 1) + ' · ' + rooms[world.level].name
-  $('#veil .photo img').src = (pause ? art.stare : lost ? art.flinch : art.bossCheer).src
+  $('#veil .photo img').src = art.badge.src
   $('#veil .stamp').textContent = pause ? 'Out of office' : lost ? 'Resubmit' : 'Approved'
   $('#title').textContent = pause ? 'On a break' : lost ? 'Burnout!' : victory
   $('#line').textContent = pause

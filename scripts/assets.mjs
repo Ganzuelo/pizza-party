@@ -1,6 +1,6 @@
 import sharp from 'sharp'
 import { createHash } from 'node:crypto'
-import { mkdir, access, readFile, writeFile, unlink } from 'node:fs/promises'
+import { mkdir, access, readdir, readFile, writeFile, unlink } from 'node:fs/promises'
 
 const dir = 'public/art'
 await mkdir(dir, { recursive: true })
@@ -48,7 +48,7 @@ for (const clip of Object.values(clips)) {
   }
 }
 for (const [id, h] of Object.entries(heroes)) {
-  if (!h.name || !h.lines?.length || !h.title) throw Error('Missing hero details for ' + id)
+  if (!h.name || !h.lines?.length || !h.title || !h.badge) throw Error('Missing hero details for ' + id)
   for (const key of required) if (!h.frames[key]) throw Error(id + ' needs a ' + key + ' frame')
 }
 for (const [id, v] of Object.entries(villains)) {
@@ -98,6 +98,7 @@ await image('blinks', 'blinks')
 for (const [id, h] of Object.entries(heroes)) {
   for (const [key, [source, ...rect]] of Object.entries(h.frames))
     await image(id + '-' + key, source, 384, rect.length ? rect : null)
+  await image(id + '-badge', h.badge, 600)
 }
 for (const [i, rect] of [
   [19, 0, 596, 619],
@@ -156,6 +157,20 @@ for (const [key, source] of [
   ['commuteEnd', 'commuteEnd'],
 ])
   await image(key, source)
+// Trial backgrounds for ?level=commute-nano. Each file is named after the panel it replaces.
+// Any size works: it is cropped to 16:9 from the center.
+for (const file of (await readdir('assets/commute-nano').catch(() => [])).sort()) {
+  const [, panel, hero, type] = file.match(/^(commute(?:Start|Middle|Shops|Plaza|End))(Max|Anita)?\.(png|jpe?g|webp)$/) ?? []
+  if (!type) {
+    if (!file.startsWith('.')) console.warn('Skipped assets/commute-nano/' + file + ': no panel has that name')
+    continue
+  }
+  const key = panel + '-nano' + (hero ? '-' + hero.toLowerCase() : '')
+  if (files[key]) throw Error('Two files for ' + key + ' in assets/commute-nano')
+  const data = await readFile('assets/commute-nano/' + file)
+  files[key] = 'art/' + key + '-' + createHash('sha256').update(data).digest('hex').slice(0, 12) + '.webp'
+  await sharp(data).resize(1600, 900, { fit: 'cover' }).webp({ quality: 90 }).toFile('public/' + files[key])
+}
 await image('manhole', 'manhole', 84)
 for (const key of ['carLavender', 'carOrange']) await image(key, key, 528)
 await image('schoolBus', 'schoolBus', 660)

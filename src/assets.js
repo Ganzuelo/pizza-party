@@ -123,7 +123,7 @@ async function loadRoom(i) {
 async function loadHero() {
   const { frames } = characters.heroes[world.player1]
   await Promise.all(
-    Object.keys(frames).map(async (key) => {
+    [...Object.keys(frames), 'badge'].map(async (key) => {
       art[key] = await decode(world.player1 + '-' + key)
     }),
   )
