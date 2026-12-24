@@ -31,6 +31,7 @@ Duplicate a `villains` entry and update its ID, PNG `source`, `height`, `stomp`,
 | copy | Echo a nearby player jump |
 | swoop | Warn, dive and recover |
 | stationary | Stay at its spawn point |
+| throw | Stay put, face the hero, wind up and throw one low letter at a time |
 
 Barb Dwyer (`porcupine`), formerly Personal Space, stays put on Quiet Floor. Her quills rise when a hero approaches and settle after they pass. The gameplay poses use the measured ground anchors and [source scales](previews/friends/porcupine/v4/preview-scale.json) from the [approved art](previews/friends/porcupine/v4/plan.json).
 

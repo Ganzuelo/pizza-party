@@ -21,7 +21,8 @@ async function request(body, difficulty = 'normal', expected = 200, route) {
   return data
 }
 const run = { campaignId: fullGame, name: 'Josh', ms: 87001, slices: 21, id: crypto.randomUUID() }
-const maxSlices = campaign.length * 32
+// Draft levels cannot add slices to a full run.
+const maxSlices = campaign.filter((stage) => !stage.draft).length * 32
 await request(null, 'invalid', 400)
 for (const invalid of [{name:'<b>'}, {ms:0}, {slices:maxSlices + 1}, {campaignId:'old'}, {id:'bad'}])
   await request({...run, ...invalid}, 'normal', 400)

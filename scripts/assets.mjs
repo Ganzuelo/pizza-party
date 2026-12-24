@@ -53,7 +53,7 @@ for (const [id, h] of Object.entries(heroes)) {
 }
 for (const [id, v] of Object.entries(villains)) {
   if (
-    !['patrol', 'copy', 'grow', 'swoop', 'stationary', 'quills'].includes(v.movement) ||
+    !['patrol', 'copy', 'grow', 'swoop', 'stationary', 'quills', 'throw'].includes(v.movement) ||
     !v.lines?.length ||
     !v.height ||
     typeof v.stomp !== 'boolean' ||
@@ -87,8 +87,13 @@ for (const [id, v] of Object.entries(villains)) {
     await image(key, source, rect.length ? Math.min(384, rect[3]) : 384, rect.length ? rect : null)
   }
 }
+await image('elevator', 'elevatorSquare', 1080, [21, 24, 946, 1550])
 await image('coffee', 'coffee', 384)
+await image('cooler', 'waterCoolerHero', 512, [60, 40, 770, 1624])
+await image('coolerBase', 'waterCoolerHeroSpilled', 328, [64, 30, 620, 844])
+await image('coolerSpill', 'waterCoolerHeroSpilled', 210, [750, 330, 962, 550])
 await image('pizza', 'pizza', 204, [106, 12, 1078, 1230])
+await image('schoolBusKid', 'schoolBusKidV2', 160)
 await image('blinks', 'blinks')
 for (const [id, h] of Object.entries(heroes)) {
   for (const [key, [source, ...rect]] of Object.entries(h.frames))
@@ -142,6 +147,18 @@ for (const [key, y] of [
   await image(key + 'Wall', key, null, [0, 0, 2172, y])
   await image(key + 'Desk', key, null, [0, y, 2172, 724 - y])
 }
+for (const [key, source] of [
+  ['commuteStart-max', 'commuteStartMax'],
+  ['commuteStart-anita', 'commuteStartAnita'],
+  ['commuteMiddle', 'commuteMiddle'],
+  ['commuteShops', 'commuteShops'],
+  ['commutePlaza', 'commutePlaza'],
+  ['commuteEnd', 'commuteEnd'],
+])
+  await image(key, source)
+await image('manhole', 'manhole', 84)
+for (const key of ['carLavender', 'carOrange']) await image(key, key, 528)
+await image('schoolBus', 'schoolBus', 660)
 await image('officeWall', 'office', 694, [0, 0, 1672, 725])
 await image('officeDesk', 'office', 206, [172, 725, 1328, 216])
 const manifest = JSON.stringify(files, null, 2)

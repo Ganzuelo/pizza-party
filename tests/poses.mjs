@@ -4,7 +4,7 @@ import { run } from './browser.mjs'
 await run(async (page) => {
   for (const name of ['max', 'anita']) {
     const touch = name === 'anita'
-    const p = await page({ hasTouch: touch, viewport: { width: 1280, height: 720 } })
+    const p = await page({ level: 'office', hasTouch: touch, viewport: { width: 1280, height: 720 } })
     await p.click('#start')
     await p.click('#' + name)
     await p.waitForSelector('main[data-mode="play"]')
@@ -76,7 +76,7 @@ await run(async (page) => {
       w.slices = 11
       const enemy = w.foes.find((e) => e.kind === 'manager')
       enemy.speed = 0
-      Object.assign(w.hero, { x: enemy.x - 98, ...options })
+      Object.assign(w.hero, { x: enemy.x - 98, immune: 0, ...options })
       w.camera = w.hero.x - 500
     }, options)
     await encounter()
@@ -106,11 +106,12 @@ await run(async (page) => {
       const { start, world, ground } = testGame
       start()
       world.slices = 3
-      const left = world.gaps[0][0]
-      Object.assign(world.hero, { x: left + 20, y: ground, vx: 620 })
+      const left = world.gaps.find(([l]) => l > testGame.rooms[world.level].start)[0]
+      Object.assign(world.hero, { x: left + 20, y: ground, vx: 620, immune: 0 })
       world.camera = left - 420
+      return left
     })
-    await edge()
+    const ledge = await edge()
     await advance(6)
     await p.keyboard.down('Space')
     assert.equal((await advance(3)).clip, 'rise')
@@ -124,7 +125,7 @@ await run(async (page) => {
     assert.equal(retry.hp, 2)
     assert.equal(retry.slices, 3)
     assert.equal(retry.on, true)
-    assert.equal(retry.x, 2015)
+    assert.equal(retry.x, ledge - 235)
     await edge()
     await p.evaluate(() => {
       const { hero } = testGame.world

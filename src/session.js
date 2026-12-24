@@ -2,6 +2,7 @@ import bosses from './bosses.json' with { type: 'json' }
 import { captureWin } from './leaderboard.js'
 import {
   world,
+  art,
   storage,
   recordKey,
   ground,
@@ -10,6 +11,7 @@ import {
   held,
   game,
   rooms,
+  startLevel,
   deadline,
   roomAt,
   clamp,
@@ -17,13 +19,15 @@ import {
 } from './context.js'
 import { restPose } from './idle.js'
 import { fxReset } from './effects.js'
-import { resultsReset } from './results.js'
+import { resultsReset, enterLevel } from './results.js'
 import { buildLevel } from './levels.js'
 import { choosePlayer } from './cast.js'
 import { audio, jingle } from './audio.js'
 import { enterBoss, bossScreen } from './boss.js'
 import { showBosses, startBattle } from './battle.js'
 import { launch } from './assets.js'
+import { resetTraffic } from './traffic.js'
+import { resetForeground } from './foreground.js'
 function setup() {
   world.boss = null
   world.best = storage.get(recordKey())
@@ -62,6 +66,7 @@ function setup() {
     world.beat =
       0
   world.safe = 318
+  world.spillAt = -Infinity
   world.particles = []
   buildLevel()
 }
@@ -103,7 +108,14 @@ function state(next) {
   const won = world.mode === 'won',
     pause = world.mode === 'paused',
     lost = world.mode === 'lost'
-  const victory = bosses.find((boss) => boss.id === world.boss?.id)?.victory ?? 'Sprint complete!'
+  const boss = bosses.find((entry) => entry.id === world.boss?.id)
+  const victory = boss?.victory ?? 'Sprint complete!'
+  $('#veil .tab').textContent = pause ? 'Break request' : lost ? 'Incident report' : 'Performance review'
+  $('#veil .fileName').textContent = boss
+    ? 'Boss battle · ' + boss.name
+    : 'Level ' + (world.level + 1) + ' · ' + rooms[world.level].name
+  $('#veil .photo img').src = (pause ? art.stare : lost ? art.flinch : art.bossCheer).src
+  $('#veil .stamp').textContent = pause ? 'Out of office' : lost ? 'Resubmit' : 'Approved'
   $('#title').textContent = pause ? 'On a break' : lost ? 'Burnout!' : victory
   $('#line').textContent = pause
     ? 'Level ' +
@@ -178,9 +190,10 @@ function start() {
   if (!world.ready) return
   audio()
   setup()
-  state('play')
+  if (startLevel) enterLevel(startLevel)
+  else state('play')
   jingle([392, 523, 659])
-  tell('Hold jump to reach the coffee!', 2.4)
+  tell(startLevel ? 'Playtest: ' + rooms[startLevel].name : rooms[0].opening, 2.4)
 }
 function resume() {
   audio()
@@ -225,6 +238,11 @@ function respawn(x) {
   world.level = roomAt(x)
   world.camera = clamp(x - 480, rooms[world.level].start, rooms[world.level].stop - W)
   world.particles = []
+  resetTraffic()
+  resetForeground()
+  for (const e of world.foes) {
+    if (e.letter) e.letter = null
+  }
 }
 
 export { clearInput, start, setup, state, tell, pause, resume, respawn }

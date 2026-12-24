@@ -1,4 +1,6 @@
-# Approved commute cars
+# Previous commute cars
+
+See [the mole-driver revision](cars-v3.md) for the current sprites and wheel animation.
 
 Use these left-facing transparent sprites for the cars the hero jumps over. The earlier convertibles are superseded.
 

@@ -12,28 +12,43 @@ import {
   ground,
   profiles,
   abs,
-  hasNext,
   deadline,
   roomAt,
   $,
   rand,
 } from './context.js'
 import { grad, label, box, oval, shadow, sprite, pill } from './drawing.js'
+import { drawBusPeek } from './bus-window.js'
 import { species } from './enemies.js'
 import { signedOff } from './levels.js'
 import { drawGhost, drawButton } from './gates.js'
-import { drawFinish, drawWipe } from './results.js'
-import { fxFoe, fxHero, fxAir, fxWorld, pizzaSpill } from './effects.js'
+import { boarding, drawElevator, drawDoors } from './elevator.js'
+import { drawWipe } from './results.js'
+import { fxFoe, fxPose, fxLetter, fxHero, fxAir, fxWorld, pizzaSpill } from './effects.js'
 import { gapAt } from './physics.js'
+import { drawTraffic, drawHorns } from './traffic.js'
+import { drawForeground } from './foreground.js'
+import { panelKeys, panelX } from './panels.js'
 import { idleFrame, drawAside } from './idle.js'
 import { drawBosses } from './battle.js'
 import { drawBossHud, bossTip, drawBossBg, drawBoss, drawBossOver } from './boss.js'
 import { drawCast } from './cast.js'
 import { sampleClip } from './animation.ts'
-function background() {
+function background(shift) {
   const cam = Math.round(world.camera)
   for (const [i, r] of rooms.entries()) {
     if (i !== world.level || cam >= r.stop || cam + W <= r.start) continue
+    if (r.panels) {
+      // Full-height panels, street included, pan from the first pixel to the last.
+      const x = panelX(r, cam)
+      for (const [n, key] of panelKeys(r).entries())
+        if (x + n * W < W && x + n * W > -W) {
+          c.drawImage(art[key], x + n * W, shift, W, H)
+          // The street follows the camera up on high jumps. Continue the sky above it.
+          if (shift) c.drawImage(art[key], 0, 0, W, 1, x + n * W, 0, W, shift + 1)
+        }
+      continue
+    }
     const wall = art[r.theme + 'Wall'],
       w = Math.round((wall.width * 694) / wall.height)
     c.save()
@@ -71,7 +86,7 @@ function background() {
 }
 function desk() {
   for (const [idx, r] of rooms.entries()) {
-    if (idx !== world.level || world.camera >= r.stop || world.camera + W <= r.start) continue
+    if (r.panels || idx !== world.level || world.camera >= r.stop || world.camera + W <= r.start) continue
     const a = art[r.theme + 'Desk'],
       w = a.width
     c.save()
@@ -94,6 +109,12 @@ function desk() {
   }
   for (const [l, r] of world.gaps) {
     if (l > world.camera + W + 150 || r < world.camera - 150) continue
+    if (rooms[world.level].panels) {
+      // The dark opening covers the middle 174 of the cover's 204 px.
+      const w = ((r - l) * 204) / 174
+      c.drawImage(art.manhole, (l + r - w) / 2, ground - 21, w, 42)
+      continue
+    }
     c.fillStyle = grad(694, 206, '#42456e', '#241a3b', '#180e26')
     c.fillRect(l, 694, r - l, 206)
     for (const x of [l - 46, r]) {
@@ -128,44 +149,22 @@ function desk() {
     }
   }
 }
-function elevator() {
-  const x = world.end - 165,
-    y = 241
-  box(x - 17, y - 15, 364, 494, 16, grad(y, 500, '#403952', '#291e3e'))
-  box(x - 6, y - 6, 342, 480, 9, grad(y, 460, '#fff6dd', '#ce8460', '#955277'))
-  box(x + 14, y + 14, 302, 453, 5, '#2d2037')
-  let slide = clamp((world.hero.x - world.end + 470) / 320, 0, 1)
-  box(x + 32, y + 28, 266, 429, 3, grad(y, 436, '#fffcd9', '#f7c781', '#c47149'))
-  for (let i = 0; i < 2; i++) {
-    const w = 148 * (1 - slide) + 2
-    box(
-      i ? x + 315 - w : x + 15,
-      y + 17,
-      w,
-      448,
-      2,
-      grad(y, 455, '#94b1c4', '#e5f3fa', '#9abbd4', '#6e758e'),
-    )
-  }
-  box(x + 55, y - 85, 220, 70, 15, '#225253', '#f8dc83', 6)
-  label('LIFT', x + 165, y - 48, 47, '#c4ffbd')
-  box(x - 86, 456, 58, 116, 13, '#493757', '#ffeed2', 3)
-  for (const v of [0, 1]) oval(x - 57, 488 + v * 50, 16, 16, v ? '#acf6aa' : '#a9959b')
-}
 function drawSquash(e) {
   const age = world.t - e.squashedAt
   if (age >= 1.35) return
   const folded = age >= 0.085
+  const posed = species[e.kind].motion?.letter
   const img =
     species[e.kind].squash === undefined
       ? art[e.kind]
       : art['squash' + (2 * species[e.kind].squash + Number(folded))]
   const w = e.h * (folded ? 1.34 : 1.13),
-    h = (w * img.height) / img.width
+    h = posed ? 73 : (w * img.height) / img.width
   c.save()
   c.globalAlpha = clamp((1.35 - age) / 0.36, 0, 1)
   shadow(e.x, e.y, w * 0.56)
-  if (species[e.kind].squash === undefined) {
+  if (posed) fxPose(e, folded ? 'flat' : 'impact')
+  else if (species[e.kind].squash === undefined) {
     c.save()
     c.translate(e.x, e.y)
     c.scale(1, folded ? 0.23 : 0.52)
@@ -266,9 +265,34 @@ function drawPlatform(p) {
   c.shadowColor = '#30123566'
   c.shadowBlur = 7
   c.shadowOffsetY = 6
-  c.drawImage(rooms[p.room].theme === 'meeting' ? art.laptop : art.box, p.x, p.y - 5, p.w, p.w * 0.25)
+  const { theme } = rooms[p.room]
+  const kind = p.fragile ? 'Fragile' : p.travel || p.lift ? 'Moving' : 'Solid'
+  const img = theme === 'mailroom' ? art['mailroom' + kind] : theme === 'meeting' ? art.laptop : art.box
+  c.drawImage(img, p.x, p.y - 5, p.w, p.w * 0.25)
   c.shadowColor = 'transparent'
   c.restore()
+}
+function drawCooler(x, index) {
+  shadow(x, ground, 65)
+  if (index >= world.passed) {
+    sprite(art.cooler, x, ground, 224)
+    return
+  }
+  sprite(art.coolerBase, x, ground, 144)
+  const age = world.t - world.spillAt
+  if (!less && index === world.passed - 1 && age < 0.42) {
+    // Lift the jug clear of the collar, then turn its neck toward the spill.
+    const t = age / 0.42
+    const jug = art.cooler
+    c.save()
+    c.translate(x + 105 * t, ground - 184 - 60 * t + 201 * t * t)
+    c.rotate(-Math.PI * t / 2)
+    c.drawImage(jug, 0, 0, jug.width, jug.height * 0.355, -53, -40, 106, 80)
+    c.restore()
+    return
+  }
+  shadow(x + 105, ground, 54)
+  sprite(art.coolerSpill, x + 131, ground + 8, 94)
 }
 function objects() {
   for (const p of world.platforms) {
@@ -277,26 +301,9 @@ function objects() {
   }
   for (const b of world.buttons) if (abs(b.x - world.camera - W / 2) < W / 2 + 100) drawButton(b)
   for (const [i, x] of world.flags.entries()) {
-    if (x < world.camera - 65 || x > world.camera + W + 65) continue
-    let on = i < world.passed
-    shadow(x, ground, 69)
-    box(x - 29, ground - 17, 58, 19, 8, '#553652')
-    box(x - 6, ground - 232, 12, 225, 6, '#6a4760')
-    oval(x, ground - 235, 13, 13, '#ffbb2b')
-    box(x + 4, ground - 218, 86, 62, 7, on ? '#007567' : '#743e87', '#fff2cc', 4)
-    if (!on) label('SAVE', x + 47, ground - 185, 27)
-    else {
-      c.strokeStyle = '#fff7c2'
-      c.lineWidth = 10
-      c.beginPath()
-      c.moveTo(x + 25, ground - 186)
-      c.lineTo(x + 42, ground - 171)
-      c.lineTo(x + 68, ground - 202)
-      c.stroke()
-    }
+    if (x < world.camera - 205 || x > world.camera + W + 60) continue
+    drawCooler(x, i)
   }
-  if (world.camera + W > world.end - 400) elevator()
-  if (hasNext(world.level)) drawFinish(world.level)
   for (const a of world.chairs) if (abs(a.x - world.camera - W / 2) < W / 2 + 260) drawChair(a)
   for (const p of world.pots) if (abs(p.x - world.camera - W / 2) < W / 2 + 110) drawPot(p)
   for (const o of world.loot) {
@@ -329,11 +336,26 @@ function objects() {
     }
     fxFoe(e)
   }
+  for (const e of world.foes) if (e.letter && e.room === world.level) fxLetter(e)
+  drawTraffic()
 }
 function player() {
   const h = world.hero,
     x = h.x,
     y = h.y
+  const t = boarding()
+  if (t) {
+    const depth = t * t
+    const exit = rooms[world.level].exit
+    const feet = ground - (exit ? ground - exit.y : 48) * depth
+    // Nobody waits inside a painted doorway.
+    if (exit) c.globalAlpha = clamp((1 - t) * 6, 0, 1)
+    const pose = sampleClip('run', 0, (x - world.clear.startX) / 160, less)
+    shadow(x, feet, 100 - 20 * depth)
+    sprite(t < 1 ? art[pose.name] : art.clearSettle, x, feet - (t < 1 ? pose.lift : 0), 218 - (exit ? 218 - exit.height : 40) * depth, h.dir)
+    c.globalAlpha = 1
+    return
+  }
   if (!gapAt(x)) shadow(x, ground, Math.max(53, 119 - (ground - y) * 0.13))
   if (h.support) shadow(x, y, 98)
   const boss = world.boss?.stage === 'defeat' ? world.boss : null
@@ -491,7 +513,7 @@ function render() {
   if ($('#phoneToast').textContent !== message) $('#phoneToast').textContent = message
   if (world.boss) drawBossBg()
   else {
-    background()
+    background(shift)
     fxAir()
   }
   c.save()
@@ -499,18 +521,33 @@ function render() {
   if (world.boss) drawBoss()
   else {
     desk()
+    drawElevator()
     objects()
+    drawBusPeek()
   }
   if (world.hero.hit?.lost) pizzaSpill(world.hero.hit)
+  const hole = !world.boss && rooms[world.level].panels && world.hero.pit
+  if (hole) {
+    // Drop behind the manhole's front rim.
+    c.save()
+    c.beginPath()
+    c.rect(world.camera - 50, -H, W + 100, H + ground - 4)
+    c.ellipse((hole[0] + hole[1]) / 2, ground - 4, (hole[1] - hole[0]) * 0.44, 10, 0, 0, Math.PI * 2)
+    c.clip()
+  }
   player()
+  if (hole) c.restore()
+  if (world.clear) drawDoors()
   if (world.boss) drawBossOver()
   for (const q of world.particles) {
     c.globalAlpha = clamp((q.life / q.max) * 1.8, 0, 1)
     oval(q.x, q.y, q.r, q.r, q.color)
   }
   fxWorld()
+  if (!world.boss) drawForeground()
+  if (!world.boss && !world.clear) drawHorns()
   c.restore()
-  if (!world.clear?.open) hud()
+  if (!world.clear) hud()
   if (aside && innerWidth >= innerHeight) drawAside(aside, shift)
   drawWipe()
 }

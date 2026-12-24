@@ -12,4 +12,6 @@ The source sheet is [obstacles.png](obstacles.png). Crop coordinates are in pixe
 | [Bus shelter](bus-shelter.png) | 70, 155, 1116, 561 | 360 × 181 | Feet on street. Land on the yellow roof at local y = 0, x = 4–356 at this size. |
 | [Open manhole](open-manhole.png) | 174, 1010, 907, 187 | 204 × 42 | Center vertically on street contact line. No platform. Use the dark opening at local x = 15–189 for the gap. |
 
-[Scale mockup](obstacles-preview.png) uses the downtown panel, Max and Gabe’s approved car. Placement is illustrative. Test jump reach during integration.
+[Scale mockup](obstacles-preview-v3.png) uses the downtown panel, Max and the lavender mole-driven car. Placement is illustrative. Test jump reach during integration.
+
+The moving [school bus](school-bus.md) has its own scale comparison and roof measurements.

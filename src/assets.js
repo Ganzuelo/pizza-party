@@ -1,13 +1,20 @@
-import { rooms, world, art, characters, less, $ } from './context.js'
+import { rooms, startLevel, world, art, characters, less, $ } from './context.js'
 import { layer } from './drawing.js'
 import { clearInput, start, setup, state } from './session.js'
 import { audio } from './audio.js'
 import bosses from './bosses.json' with { type: 'json' }
 import { fxPrepare } from './effects.js'
+import { panelKeys } from './panels.js'
+import { placeholders } from './placeholders.js'
 import sources from './generated.json'
 const cache = new Map()
 function decode(key) {
   if (cache.has(key)) return cache.get(key)
+  if (!sources[key] && placeholders[key]) {
+    const stand = Promise.resolve(placeholders[key]())
+    cache.set(key, stand)
+    return stand
+  }
   const img = new Image()
   if (!sources[key]) throw Error('Unknown artwork ' + key)
   img.src = sources[key]
@@ -25,21 +32,31 @@ function decode(key) {
 function roomKeys(i) {
   const boss = bosses.find((b) => b.id === (i === rooms.length ? 'sly' : i))
   if (boss) return boss.art
-  const { theme } = rooms[i]
-  const props = { office: ['book0', 'book1'], meeting: ['chair', 'laptop'], kitchen: ['box', 'pot'] }
+  const { theme, panels } = rooms[i]
+  const props = {
+    commute: ['manhole', 'carLavender', 'carOrange', 'schoolBus'],
+    office: ['book0', 'book1'],
+    meeting: ['chair', 'laptop'],
+    mailroom: ['mailroomSolid', 'mailroomMoving', 'mailroomFragile'],
+    kitchen: ['box', 'pot'],
+  }
   return [
     ...new Set([
-      theme + 'Wall',
-      theme + 'Desk',
+      ...(panels ? panelKeys(rooms[i]) : [theme + 'Wall', theme + 'Desk', 'elevator']),
       ...props[theme],
       'coffee',
+      'cooler',
+      'coolerBase',
+      'coolerSpill',
       'pizza',
+      ...(theme === 'commute' ? ['schoolBusKid'] : []),
       'squash0',
       'squash1',
       'squash2',
       'squash3',
       ...world.foes.filter((e) => e.room === i).flatMap(({ kind }) => {
-        const { patrol, reactions } = characters.villains[kind].motion ?? {}
+        const { patrol, reactions, letter } = characters.villains[kind].motion ?? {}
+        if (letter) return [kind, ...['wind-up', 'throw', 'impact', 'flat', 'letter'].map((pose) => kind + '-' + pose)]
         if (reactions) return [kind, ...reactions.poses.map((pose) => kind + '-' + pose)]
         if (less || !patrol) return [kind]
         return [kind, ...patrol.poses.concat(patrol.turnPose).map((pose) => kind + '-' + pose)]
@@ -139,7 +156,7 @@ function transition(i, commit) {
     commit()
   })
 }
-function launch(next, room = 0) {
+function launch(next, room = startLevel) {
   audio()
   return waitForArt(async () => {
     if (next === start && world.boss) setup()

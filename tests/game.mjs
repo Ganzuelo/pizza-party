@@ -19,14 +19,14 @@ await run(async (page) => {
   await p.click('#max')
   await p.waitForSelector('main[data-mode="play"]')
   await p.waitForTimeout(200)
-  await snap('office')
+  await snap('commute')
   const counts = await p.evaluate(() => {
     const { rooms, world } = testGame
     return rooms.map(({ start, stop }) => world.loot.filter(
       (o) => o.type === 'pizza' && o.x >= start && o.x < stop,
     ).length)
   })
-  assert.deepEqual(counts, [32, 32, 32, 32])
+  assert.deepEqual(counts, [32, 32, 32, 32, 32])
   await p.evaluate(() => {
     window.requestAnimationFrame = () => {}
   })

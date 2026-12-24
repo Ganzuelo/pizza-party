@@ -15,13 +15,16 @@ import {
   W,
 } from './context.js'
 import { restPose, updateIdle } from './idle.js'
+import { updateBusPeek } from './bus-window.js'
 import { note, music, jingle } from './audio.js'
 import { state, respawn, tell } from './session.js'
 import { fxStomp, fxTick } from './effects.js'
 import { signedOff, updateButtons } from './levels.js'
 import { bossStep, bossBounds } from './boss.js'
 import { wipeTick, finishLevel } from './results.js'
-import { moveEnemies, enemyTop, species, contact } from './enemies.js'
+import { moveEnemies, enemyTop, letterHits, species, contact } from './enemies.js'
+import { moveTraffic, checkTraffic, trafficRoofAt } from './traffic.js'
+import { moveForeground } from './foreground.js'
 import { updateMotion } from './animation.ts'
 function burst(x, y, n, colors = ['#ffe255', '#ff9665', '#fff'], speed = 315) {
   for (let i = 0; i < (less ? n / 3 : n); i++) {
@@ -52,7 +55,7 @@ function hurt(pit = false, reason = 'That could’ve been an email.') {
   }
   if (pit) {
     respawn(world.safe)
-    tell('Budget cut! Mind the gap.')
+    tell(rooms[world.level].fall ?? 'Budget cut! Mind the gap.')
     return
   }
   burst(h.x, h.y - 112, 11, ['#ff6561', '#fff8df'])
@@ -185,10 +188,15 @@ function simulate(dt) {
     tell('Unpaid overtime starts now', 3)
   if (!world.boss) moveRoomProps(dt)
   moveEnemies(dt)
+  if (!world.boss) {
+    moveTraffic(dt)
+    moveForeground(dt)
+  }
   // Once the late-jump window closes, keep the fall inside the gap, clear of contacts.
   if (h.pit && !h.coyote) {
     const [left, right] = h.pit
-    h.x += (clamp(h.x, left + 100, right - 100) - h.x) * (1 - Math.exp(-dt * 12))
+    const margin = Math.min(100, (right - left) / 2)
+    h.x += (clamp(h.x, left + margin, right - margin) - h.x) * (1 - Math.exp(-dt * 12))
     h.vy += dt * 4650
     h.y += dt * h.vy
     updateParticles(dt)
@@ -254,6 +262,12 @@ function simulate(dt) {
         }
       }
     }
+    const roof = trafficRoofAt(h.x, old, h.y, lastSupport)
+    if (roof) {
+      h.y = roof.y
+      h.support = roof
+      h.on = true
+    }
     if (old <= ground && h.y >= ground) {
       const pit = world.gaps.find(([l, r]) => h.x > l + 21 && h.x < r - 21)
       if (pit) {
@@ -317,8 +331,17 @@ function simulate(dt) {
     burst(ox, oy, 9)
   }
   checkRoomHazards(old)
+  if (world.mode === 'play') checkTraffic()
   if (world.mode !== 'play') return
+  updateBusPeek()
   const head = h.y - (h.ducking ? 105 : 153)
+  for (const e of world.foes) {
+    if (!letterHits(e, head) || (h.immune && !h.boost)) continue
+    burst(e.letter.x, e.letter.y, 8, ['#fffdf4', '#e3dccb', '#d3202f'], 230)
+    e.letter = null
+    contact(e)
+    if (world.mode !== 'play') return
+  }
   for (const e of world.foes) {
     if (e.dead || head >= e.y - 8) continue
     const top = enemyTop(e, h.x)
@@ -334,6 +357,7 @@ function simulate(dt) {
   }
   if (h.x > world.flags[world.passed] && h.y <= ground) {
     world.checkpoint = world.flags[world.passed++]
+    world.spillAt = world.t
     jingle([523, 784])
     const [line, important] = world.flagLines[world.passed - 1]
     if (world.toastTime <= 0 || important) tell(line, 1.9)

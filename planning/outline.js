@@ -1,5 +1,34 @@
 // The live entries follow the sections in src/levels. The last column is a proposed prop or line.
 export const outline = {
+  commute: {
+    art: 'commuteEnd',
+    prop: 'carOrange',
+    pace: 'Dodge',
+    premise:
+      'Working from home ended at 9 a.m. Max leaves the house, Anita leaves the coffee shop, and everybody else is already driving to a video call.',
+    steps: [
+      [
+        'Pull out',
+        'Walk on a clear road first. Then jump oncoming cars or run across their roofs. A horn and headlights come before each one.',
+        'Hybrid means both days are in the office.',
+      ],
+      [
+        'Roadworks',
+        'Clear an open manhole while the traffic keeps coming. The slices mark the jump.',
+        'Budget approved for the hole. Not the cover.',
+      ],
+      [
+        'School run',
+        'Hold jump to land on the oncoming school bus. Ride or run across its roof, then watch for the fast cars from behind.',
+        'Hold jump to land on the school bus!',
+      ],
+      [
+        'Rush hour',
+        'Traffic both ways and one more manhole. Grab the espresso to charge through the cars. The road is clear for the last scene.',
+        'Welcome back! Parking is $38.',
+      ],
+    ],
+  },
   office: {
     art: 'officeWall',
     prop: 'max-run',

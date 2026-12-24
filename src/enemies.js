@@ -1,4 +1,4 @@
-import { characters, ground, abs, world, profiles, clamp, sin } from './context.js'
+import { characters, ground, abs, world, profiles, clamp, sin, W } from './context.js'
 import { note } from './audio.js'
 import { tell } from './session.js'
 import { hurt } from './physics.js'
@@ -22,6 +22,7 @@ function makeEnemy(x, range, kind, p, speed, room) {
     patrolDistance: motion?.patrol ? x % motion.patrol.stride : 0,
     stage: 'idle',
     age: 0,
+    letter: null,
   }
 }
 function swoop(e, dt) {
@@ -70,6 +71,48 @@ function raiseQuills(e, dt, reactions) {
     e.age = 0
   }
 }
+// Phil stands still, faces the hero and keeps one letter in the air at a time.
+function throwLetter(e, dt, rules) {
+  if (world.boss || e.room !== world.level) {
+    e.letter = null
+    return
+  }
+  const onScreen = (x, edge) => x > world.camera - edge && x < world.camera + W + edge
+  const mail = e.letter
+  if (mail) {
+    mail.x += mail.dir * rules.speed * dt
+    // Dip from his hand to a low, straight path that ducking cannot avoid.
+    mail.age += dt
+    mail.y = e.y - rules.release[1] + (rules.release[1] - rules.flight) * clamp(mail.age / 0.18, 0, 1)
+    if (!onScreen(mail.x, 60)) e.letter = null
+  }
+  if (e.dead) return
+  e.age += dt
+  const away = world.hero.x - e.x
+  const visible = onScreen(e.x, -60)
+  if (e.stage === 'idle' || e.stage === 'cooldown') e.dir = away < 0 ? -1 : 1
+  let next = e.stage
+  if (e.stage === 'idle' && visible && !e.letter && abs(away) < rules.range) {
+    next = 'windup'
+    note(520, 0.2, 0.1, 0, 'triangle', 880)
+  } else if (e.stage === 'windup') {
+    if (!visible) next = 'idle'
+    else if (e.age >= rules.windUp * profiles[world.difficulty].warning) {
+      next = 'throw'
+      e.letter = { x: e.x + e.dir * rules.release[0], y: e.y - rules.release[1], dir: e.dir, age: 0 }
+      note(700, 0.16, 0.12, 0, 'triangle', 240)
+    }
+  } else if (e.stage === 'throw' && e.age >= rules.followThrough) next = 'cooldown'
+  else if (e.stage === 'cooldown' && e.age >= rules.cooldown) next = 'idle'
+  if (next !== e.stage) {
+    e.stage = next
+    e.age = 0
+  }
+}
+function letterHits(e, head) {
+  const h = world.hero
+  return e.letter && abs(e.letter.x - h.x) < 66 && h.y > e.letter.y - 18 && head < e.letter.y + 18
+}
 // The upper quills occupy a narrower, rearward area than the cubicle body.
 function enemyTop(e, x) {
   const dx = x - e.x
@@ -84,8 +127,13 @@ function enemyTop(e, x) {
 }
 function moveEnemies(dt) {
   for (const e of world.foes) {
-    if (e.dead) continue
     const { movement, motion } = species[e.kind]
+    // A letter already in the air outlives a flattened Phil.
+    if (movement === 'throw') {
+      throwLetter(e, dt, motion.letter)
+      continue
+    }
+    if (e.dead) continue
     if (movement === 'quills') {
       raiseQuills(e, dt, motion.reactions)
       continue
@@ -130,12 +178,18 @@ function moveEnemies(dt) {
     }
   }
 }
-function contact(e) {
+// An enemy hit spills this level's pizza.
+function dropPizza() {
   const h = world.hero
-  if (h.immune || h.boost) return
   const lost = Math.max(0, world.slices - world.entry.slices)
   world.slices -= lost
   h.hit = { age: 0, x: h.x, y: h.y, lost }
+  return lost
+}
+function contact(e) {
+  const h = world.hero
+  if (h.immune || h.boost) return
+  const lost = dropPizza()
   if (species[e.kind].contact === 'steal' && lost) {
     h.immune = 1.9
     tell('Consulting fee! Pizza gone.')
@@ -146,4 +200,4 @@ function contact(e) {
   }
 }
 
-export { species, makeEnemy, moveEnemies, enemyTop, contact }
+export { species, makeEnemy, moveEnemies, enemyTop, letterHits, contact, dropPizza }

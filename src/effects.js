@@ -4,10 +4,11 @@ import { species } from './enemies.js'
 // Motion and atmosphere layer. Everything here is visual: it reads the
 // simulation and never changes positions, collisions or timing.
 let fx
-const fxPops = [
-  ['DELEGATED!', 'OUT OF OFFICE', 'RESTRUCTURED!', 'MEETING CANCELLED'],
-  ['DESCOPED!', 'WON’T FIX', 'BACKLOGGED!', 'PHASE TWO'],
-]
+const fxPops = {
+  manager: ['DELEGATED!', 'OUT OF OFFICE', 'RESTRUCTURED!', 'MEETING CANCELLED'],
+  scope: ['DESCOPED!', 'WON’T FIX', 'BACKLOGGED!', 'PHASE TWO'],
+  phil: ['UNSUBSCRIBED!', 'MARKED AS SPAM', 'SENDER BLOCKED', 'REPORTED!'],
+}
 function fxReset() {
   fx = { squash: 0, speed: 0, lean: 0, on: true, vy: 0, sheets: [], pops: [], ghosts: [], paper: 0 }
 }
@@ -65,7 +66,7 @@ function fxStomp(e) {
     y: e.y - e.h * 0.9,
     age: 0,
     kind: e.kind,
-    text: fxPops[Number(e.kind === 'scope')][(world.stomps - 1) % 4],
+    text: (fxPops[e.kind] ?? fxPops.manager)[(world.stomps - 1) % 4],
   })
   fx.speed -= 5
   if (less) return
@@ -73,10 +74,10 @@ function fxStomp(e) {
     fxSheet(
       e.x + rand(-60, 60),
       e.y - e.h * rand(0.3, 0.8),
-      e.kind === 'scope' ? 'note' : i < 10 ? 'feather' : 'page',
+      e.kind === 'scope' ? 'note' : i < 10 && e.kind !== 'phil' ? 'feather' : 'page',
       e.kind === 'scope'
         ? ['#ff4fa0', '#ff4fa0', '#ffd94d', '#ff9a3d'][i % 4]
-        : i < 10
+        : i < 10 && e.kind !== 'phil'
           ? ['#8d88a8', '#6b6788', '#a59fc0'][i % 3]
           : '#fffdf4',
       1.15,
@@ -132,9 +133,26 @@ function fxSprite(img, x, y, h, dir, sx, sy, rot) {
   sprite(img, 0, 0, h, dir)
   c.restore()
 }
+// Poses cut from differently sized sheets share a ground anchor and a drawn height.
+function fxPose(e, pose) {
+  const { frames, portrait, motion } = species[e.kind]
+  const [, , , w, h] = frames[pose]
+  const [x, y] = motion.anchorPixels[pose]
+  const scale = motion.heights[pose] / h
+  c.save()
+  c.translate(e.x, e.y)
+  c.scale(-e.dir, 1)
+  c.drawImage(art[pose === portrait ? e.kind : e.kind + '-' + pose], -x * scale, -y * scale, w * scale, h * scale)
+  c.restore()
+}
+function fxLetter(e) {
+  const { x, y, dir } = e.letter
+  shadow(x, e.y, 38)
+  sprite(art[e.kind + '-letter'], x, y + 24, species[e.kind].motion.letter.height, -dir)
+}
 function fxFoe(e) {
   const img = art[e.kind]
-  const { patrol, reactions } = species[e.kind].motion ?? {}
+  const { patrol, reactions, letter } = species[e.kind].motion ?? {}
   if (e.stage === 'warning') {
     oval(e.x, e.y - e.h - 32, 27, 27, '#712342')
     oval(e.x, e.y - e.h - 32, 23, 23, '#ffca40')
@@ -150,6 +168,9 @@ function fxFoe(e) {
     const scale = reactions.heights[pose] / sourceH
     shadow(e.x, e.y, 118)
     c.drawImage(frame, e.x - anchorX * scale, e.y - anchorY * scale, sourceW * scale, sourceH * scale)
+  } else if (letter) {
+    shadow(e.x, e.y, e.h * 0.52)
+    fxPose(e, { windup: 'wind-up', throw: 'throw' }[e.stage] ?? 'idle')
   } else if (less) {
     shadow(e.x, e.y, e.h * 0.52)
     sprite(img, e.x, e.y, e.h, -e.dir)
@@ -177,7 +198,7 @@ function fxFoe(e) {
       e.stage === 'dive' ? -e.dir * 0.35 : s * (e.kind === 'scope' ? 0.05 : 0.085),
     )
   }
-  if ((!reactions || e.stage === 'idle') && e.stage !== 'warning' && e.talk > 0 && e.y - e.h > 205 && !world.hero.hit?.lost) {
+  if ((!(reactions || letter) || e.stage === 'idle') && e.stage !== 'warning' && e.talk > 0 && e.y - e.h > 205 && !world.hero.hit?.lost) {
     const pop = clamp(Math.min((1.7 - e.talk) / 0.12, e.talk / 0.12), 0, 1)
     c.save()
     c.translate(e.x, e.y - e.h - 26)
@@ -237,8 +258,10 @@ function fxHero(img, x, y, h, dir) {
   fxSprite(img, x, y, h, dir, 1 / sy, sy, fx.lean)
 }
 function fxAir() {
-  if (world.boss || world.camera >= rooms[0].stop) return
-  const edge = rooms[0].stop - world.camera
+  // Sunbeams belong to the first office floor.
+  const room = rooms[world.level]
+  if (world.boss || room.id !== 'office') return
+  const edge = room.stop - world.camera
   c.save()
   c.beginPath()
   c.rect(0, 0, Math.min(W, edge), 694)
@@ -343,4 +366,4 @@ function fxWorld() {
   }
 }
 
-export { fxPrepare, pizzaSpill, fxStomp, fxTick, fxFoe, fxHero, fxAir, fxWorld, fxReset }
+export { fxPrepare, pizzaSpill, fxStomp, fxTick, fxFoe, fxPose, fxLetter, fxHero, fxAir, fxWorld, fxReset }

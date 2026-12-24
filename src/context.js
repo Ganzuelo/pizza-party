@@ -36,7 +36,12 @@ const keys = new Set(),
 const down = (k) => keys.has(k) || [...held.values()].includes(k)
 const less = matchMedia('(prefers-reduced-motion: reduce)').matches
 
-const rooms = createRooms()
+// ?level=<id> starts at that level, drafts included. Those runs keep separate
+// records and never reach the leaderboard.
+const wanted = new URLSearchParams(location.search).get('level')
+const rooms = createRooms(wanted)
+const playtest = rooms.some((r) => r.id === wanted)
+const startLevel = playtest ? rooms.findIndex((r) => r.id === wanted) : 0
 const puzzles = {}
 const roomAt = (x) => rooms.findIndex((r) => x < r.stop)
 const hasNext = (i) => i < rooms.length - 1
@@ -62,7 +67,7 @@ const world = {
 function recordKey(id = 'campaign') {
   // A different route deserves its own full-run record. Preserve individual room times.
   const key = id === 'campaign' ? 'campaign-' + fullGame : id
-  return 'next-v1-' + world.difficulty + '-' + key
+  return (playtest ? 'playtest-' : 'next-v1-') + world.difficulty + '-' + key
 }
 const roster = Object.keys(characters.heroes)
 world.player1 = roster[0]
@@ -73,6 +78,8 @@ try {
 
 export {
   rooms,
+  playtest,
+  startLevel,
   world,
   art,
   characters,

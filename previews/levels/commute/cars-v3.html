@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Commuter traffic</title>
+  <style>
+    html { color-scheme: light dark; }
+    body { margin: 0; font: 14px system-ui; color: var(--foreground, CanvasText); }
+    canvas { display: block; width: 100%; height: auto; border-radius: 12px; }
+    button {
+      margin-top: 8px;
+      padding: 7px 12px;
+      font: inherit;
+      color: inherit;
+      background: var(--secondary, ButtonFace);
+      border: 1px solid var(--border, ButtonBorder);
+      border-radius: 8px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div hidden>
+    <img id="street" src="middle.png" alt="">
+    <img id="lavender" src="car-mole-lavender.png" alt="">
+    <img id="orange" src="car-mole-orange.png" alt="">
+  </div>
+  <canvas width="1600" height="460" role="img" aria-label="Two little old lady moles peer over their steering wheels as their lavender and orange cars roll along the street."></canvas>
+  <button type="button" disabled>Play traffic</button>
+  <script>
+    const canvas = document.querySelector('canvas')
+    const c = canvas.getContext('2d', { alpha: false })
+    const toggle = document.querySelector('button')
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+    const street = document.querySelector('#street')
+    const cars = [
+      { image: document.querySelector('#lavender'), startX: 295, axles: [[199, 478], [768, 478]], radius: 100 },
+      { image: document.querySelector('#orange'), startX: 1025, axles: [[199, 480], [768, 480]], radius: 102 },
+    ]
+    const turn = Math.PI * 2
+    const ground = 340
+    const carHeight = 264
+    const speed = 170
+    let distance = 0
+    let frame = 0
+    let lastTime = null
+
+    function drawHubcap(angle) {
+      // Let the slots roll across the painted metal under a fixed light.
+      for (let i = 0; i < 5; i++) {
+        const a = angle + i * turn / 5
+        const x = Math.cos(a) * 30
+        const y = Math.sin(a) * 30
+        c.fillStyle = '#e5e1e1'
+        c.beginPath()
+        c.ellipse(x, y + 1.6, 6, 9.3, a, 0, turn)
+        c.fill()
+        c.fillStyle = '#56515a'
+        c.beginPath()
+        c.ellipse(x, y, 5.4, 8.5, a, 0, turn)
+        c.fill()
+      }
+    }
+
+    function drawCar(car, x, travel) {
+      const scale = carHeight / car.image.naturalHeight
+      const width = car.image.naturalWidth * scale
+      c.save()
+      c.translate(x + width / 2, ground - 5)
+      c.scale(width * 0.49, 15)
+      const shadow = c.createRadialGradient(0, 0, 0, 0, 0, 1)
+      shadow.addColorStop(0, '#261e2d66')
+      shadow.addColorStop(1, '#261e2d00')
+      c.fillStyle = shadow
+      c.fillRect(-1, -1, 2, 2)
+      c.restore()
+
+      c.save()
+      c.translate(x, ground - carHeight)
+      c.scale(scale, scale)
+      c.drawImage(car.image, 0, 0)
+      const angle = (travel / (scale * car.radius)) % turn
+      for (const [axleX, axleY] of car.axles) {
+        c.save()
+        c.translate(axleX, axleY)
+        drawHubcap(angle)
+        c.restore()
+      }
+      c.restore()
+    }
+
+    function draw() {
+      c.drawImage(street, 0, 430, canvas.width, canvas.height, 0, 0, canvas.width, canvas.height)
+      for (const car of cars) {
+        const span = canvas.width + 490
+        const x = ((car.startX - distance + 450) % span + span) % span - 450
+        drawCar(car, x, -distance)
+      }
+    }
+
+    function tick(now) {
+      if (lastTime !== null) distance += speed * Math.min((now - lastTime) / 1000, 0.05)
+      lastTime = now
+      draw()
+      frame = requestAnimationFrame(tick)
+    }
+
+    function setPlaying(playing) {
+      cancelAnimationFrame(frame)
+      lastTime = null
+      frame = playing ? requestAnimationFrame(tick) : 0
+      toggle.textContent = playing ? 'Pause traffic' : 'Play traffic'
+    }
+
+    Promise.all([street, ...cars.map(({ image }) => image)].map(image => image.decode())).then(() => {
+      draw()
+      toggle.disabled = false
+      toggle.addEventListener('click', () => setPlaying(!frame))
+      reduced.addEventListener('change', () => {
+        if (reduced.matches) setPlaying(false)
+      })
+      setPlaying(!reduced.matches)
+    })
+  </script>
+</body>
+</html>

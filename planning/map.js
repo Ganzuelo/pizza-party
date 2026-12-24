@@ -103,6 +103,14 @@ function drawLayout(room, index) {
     }
   for (const e of layout.foes) if (inside(e.x)) svg += icon(e.kind, e.x, e.y, 29)
   for (const a of layout.chairs) if (inside(a.x)) svg += icon('chair', a.x, 720, 29)
+  for (const z of layout.traffic)
+    if (inside(z.from))
+      z.lanes.forEach((lane, i) => {
+        const x = z.from + ((z.to - z.from) * (i + 1)) / (z.lanes.length + 1)
+        svg += icon(lane === 'bus' ? 'schoolBus' : i % 2 ? 'carOrange' : 'carLavender', x, 720, lane === 'bus' ? 62 : 34)
+        svg += '<text x="' + X(x) + '" y="' + (Y(720) - 36) + '" font-size="14" text-anchor="middle" fill="#ffcb48">' +
+          (lane === 'right' ? '→' : '←') + '</text>'
+      })
   for (const p of layout.pots) if (inside(p.x)) svg += icon('pot', p.x, 720, 24)
   for (const b of layout.buttons)
     if (inside(b.x)) svg += rect(X(b.x) - 6, Y(b.p.y) - 6, 12, 6, '#ff556c', 2)

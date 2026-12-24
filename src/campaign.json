@@ -1,8 +1,22 @@
 [
   {
+    "id": "commute",
+    "name": "The Commute",
+    "theme": "commute",
+    "panels": ["commuteStart", "commuteMiddle", "commuteShops", "commutePlaza", "commuteEnd"],
+    "exit": { "right": 323, "y": 620, "height": 98 },
+    "tempo": 0.238,
+    "chords": [0, 2, 1, 3],
+    "opening": "Jump the traffic! Roofs are safe.",
+    "fall": "Mind the open manhole!",
+    "tip": ["Traffic", "Jump over it or run across the roofs"],
+    "result": "You made it in on time. Your team works from home today."
+  },
+  {
     "id": "office",
     "name": "Return to Office",
     "theme": "office",
+    "opening": "Hold jump to reach the coffee!",
     "tempo": 0.245,
     "chords": [0, 1, 2, 3],
     "tip": ["Binders", "Jump over desk gaps"],
@@ -26,6 +40,16 @@
     "chords": [1, 3, 2, 0],
     "tip": ["Barb Dwyer", "Hold jump to clear the quills"],
     "result": "You made it through without a quick chat."
+  },
+  {
+    "id": "mailroom",
+    "draft": true,
+    "name": "Return to Sender",
+    "theme": "mailroom",
+    "tempo": 0.222,
+    "chords": [1, 0, 2, 3],
+    "tip": ["Phil Phishman", "Jump the letter, then stomp him"],
+    "result": "You clicked the link. IT has assigned you training."
   },
   {
     "id": "kitchen",

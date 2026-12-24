@@ -7,6 +7,7 @@ assert(!fullGame.split('-').includes('ray'))
 assert(routes.includes('boss-ray'))
 
 await run(async (page) => {
+  const chargeSpeeds = {}
   for (const [hero, difficulty] of [
     ['max', 'normal'],
     ['anita', 'hard'],
@@ -53,34 +54,58 @@ await run(async (page) => {
       return hits
     })
     assert.deepEqual(blocked, [0, 0, 0, 0])
-    // Exercise the actual head heights on both poses, including the static reduced-motion pose.
-    for (const [age, height] of [
-      [0.15, 292],
-      [0.55, phone ? 292 : 357],
+    // Exercise the actual head heights on both poses, plus front-of-head and lower-arc landings on both walls.
+    for (const [age, height, fwd, dir, x] of [
+      [0.15, 292, 40, -1, 1320],
+      [0.55, phone ? 292 : 357, 40, -1, 1320],
+      [0.15, 220, 180, -1, 1320],
+      [0.55, 220, 145, -1, 1320],
+      [0.15, 240, 160, 1, 280],
     ]) {
       const hit = await p.evaluate(
-        ([age, height]) => {
+        ([age, height, fwd, dir, x]) => {
           const { world: w, tick, step, ground, startBattle, render } = testGame
-          Object.assign(w.boss, { stage: 'cool', age })
-          Object.assign(w.hero, { x: w.boss.x - 40, y: ground - height - 1, vy: 400, on: false })
+          Object.assign(w.boss, { stage: 'cool', age, dir, x })
+          Object.assign(w.hero, { x: x + dir * fwd, y: ground - height - 1, vy: 400, on: false })
           render()
           tick(step)
           const stage = w.boss.stage
           startBattle('ray')
           return stage
         },
-        [age, height],
+        [age, height, fwd, dir, x],
       )
       assert.equal(hit, 'hit')
     }
+    // Reject ground runs, rising jumps, below-head falls, and jumps well in front of Ray.
+    const rejected = await p.evaluate(() => {
+      const { world: w, tick, step, ground, startBattle } = testGame
+      const results = []
+      for (const patch of [
+        { x: w.boss.x - 40, y: ground, vy: 0, on: true },
+        { x: w.boss.x - 40, y: ground - 240, vy: -500, on: false },
+        { x: w.boss.x - 40, y: ground - 100, vy: 400, on: false },
+        { x: w.boss.x - 240, y: ground - 240, vy: 400, on: false },
+      ]) {
+        Object.assign(w.boss, { stage: 'cool', age: 0.15, dir: -1, x: 1320 })
+        Object.assign(w.hero, patch)
+        tick(step)
+        results.push(w.boss.stage)
+      }
+      startBattle('ray')
+      return results
+    })
+    assert.deepEqual(rejected, ['cool', 'cool', 'cool', 'cool'])
     const play = (idle) =>
       p.evaluate((idle) => {
         const { world: w, keys, press, tick, step, render } = testGame
         const stages = new Set()
         const attacks = []
         let previous
+        let firstChargeSpeed = 0
         const random = Math.random
-        for (let i = 0; i < 10000 && w.mode === 'play'; i++) {
+        const rolls = [0.1, 0.55, 0.9]
+        for (let i = 0; i < 12000 && w.mode === 'play'; i++) {
           const b = w.boss,
             h = w.hero
           if (b.stage !== previous) {
@@ -124,15 +149,20 @@ await run(async (page) => {
             }
             if (!h.on || h.buffer) keys.add('jump')
           }
-          // Force short, long, short attacks without changing the fight state.
-          if (b.stage === 'ready') Math.random = () => (b.hits === 1 ? 0.75 : 0.25)
+          // Drive deterministic crossing counts across the full random range of each difficulty.
+          if (b.stage === 'ready') Math.random = () => rolls[b.hits] ?? 0.5
+          const prevX = b.x
+          const wasCharge = b.stage === 'charge' && b.hits === 0
           try {
             tick(step)
           } finally {
             Math.random = random
           }
+          if (wasCharge && b.stage === 'charge' && !firstChargeSpeed) {
+            firstChargeSpeed = Math.abs(b.x - prevX) / step
+          }
         }
-        return [w.mode, w.hero.hp, w.boss.hits, [...stages], attacks]
+        return [w.mode, w.hero.hp, w.boss.hits, [...stages], attacks, firstChargeSpeed]
       }, idle)
     const loss = await play(true)
     assert.deepEqual(loss.slice(0, 3), ['lost', 0, 0])
@@ -140,11 +170,21 @@ await run(async (page) => {
     await p.click('#again')
     const win = await play(false)
     assert.deepEqual(win.slice(0, 3), ['won', 3, 3])
-    assert.deepEqual(win[4], [
-      [-1, 1],
-      [-1, 1, -1, 1],
-      [-1, 1],
-    ])
+    chargeSpeeds[difficulty] = win[5]
+    const expectedAttacks = {
+      easy: [[-1], [1], [-1]],
+      normal: [
+        [-1, 1],
+        [-1, 1, -1],
+        [1, -1, 1, -1],
+      ],
+      hard: [
+        [-1, 1],
+        [-1, 1, -1, 1],
+        [-1, 1, -1, 1, -1],
+      ],
+    }
+    assert.deepEqual(win[4], expectedAttacks[difficulty])
     assert.equal(await p.textContent('#title'), 'Deploy Cancelled')
     assert.equal(await p.textContent('#line'), 'Ray’s down. The servers are up. Enjoy your weekend.')
     if (difficulty === 'normal') {
@@ -159,4 +199,6 @@ await run(async (page) => {
     }
     await p.close()
   }
+  assert.ok(chargeSpeeds.hard > chargeSpeeds.normal * 1.1)
+  assert.ok(Math.abs(chargeSpeeds.easy - chargeSpeeds.normal) < 1)
 })

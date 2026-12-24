@@ -247,7 +247,8 @@
       "stomp": true,
       "hop": 0,
       "lines": ["Quick signature?"],
-      "movement": "stationary",
+      "hitLine": "That email was not from IT.",
+      "movement": "throw",
       "portrait": "idle",
       "frames": {
         "idle": ["phil", 176, 148, 956, 1028],
@@ -256,6 +257,28 @@
         "impact": ["philPoses", 59, 778, 499, 413],
         "flat": ["philPoses", 638, 986, 566, 204],
         "letter": ["philLetter", 87, 79, 1329, 861]
+      },
+      "motion": {
+        "facing": "left",
+        "anchor": "ground",
+        "anchorPixels": {
+          "idle": [384, 1021],
+          "wind-up": [177, 535],
+          "throw": [349, 526],
+          "impact": [253, 406],
+          "flat": [288, 197]
+        },
+        "heights": { "idle": 190, "wind-up": 193, "throw": 190, "impact": 147, "flat": 73 },
+        "letter": {
+          "windUp": 0.6,
+          "followThrough": 0.32,
+          "cooldown": 1.3,
+          "range": 900,
+          "speed": 500,
+          "height": 48,
+          "release": [121, 115],
+          "flight": 62
+        }
       },
       "galleryAnimation": {
         "source": "philThrow",

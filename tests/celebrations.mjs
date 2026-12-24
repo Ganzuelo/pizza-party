@@ -3,7 +3,7 @@ import { run } from './browser.mjs'
 
 await run(async (page) => {
   for (const [id, boss, reduced] of [['max', 'sly', false], ['anita', 'bill', false], ['anita', 'sly', true]]) {
-    const p = await page({ reducedMotion: reduced ? 'reduce' : 'no-preference' })
+    const p = await page({ level: 'office', reducedMotion: reduced ? 'reduce' : 'no-preference' })
     const inMode = (mode) => p.waitForSelector(`main[data-mode="${mode}"]`)
     const other = id === 'max' ? 'anita' : 'max'
     await p.evaluate(() => {
@@ -55,24 +55,51 @@ await run(async (page) => {
     assert.equal(picked.starts, 1)
     await inMode('play')
 
-    const clear = await p.evaluate(() => {
+    const clear = await p.evaluate(async () => {
+      const { doorOpening } = await import('/src/elevator.js')
       const { world, ground, step, tick, clearStep } = testGame
-      Object.assign(world.hero, { x: world.finishes[0], y: ground, vx: 0, vy: 0 })
+      const exit = world.finishes[world.level]
+      testGame.respawn(exit - 500)
+      const closed = doorOpening()
+      world.hero.x = exit - 260
+      const approaching = doorOpening()
+      world.hero.x = exit
       tick(step)
-      const sample = () => ({ ...drawnHero('main > canvas'), results: world.clear.open })
-      const first = sample()
-      for (let i = 0; i < 24; i++) clearStep(0.02)
-      const second = sample()
-      for (let i = 0; i < 24; i++) clearStep(0.02)
-      return [first, second, sample()]
+      const time = world.t
+      const sample = () => ({
+        pose: drawnHero('main > canvas'), results: world.clear.open,
+        door: doorOpening(), x: world.hero.x,
+      })
+      const advance = (frames) => {
+        for (let i = 0; i < frames; i++) clearStep(0.02)
+        return sample()
+      }
+      const frames = [sample(), advance(24), advance(24), advance(31), advance(20)]
+      return { closed, approaching, frames, exit, center: testGame.rooms[world.level].stop - 220, elapsed: world.t - time }
     })
-    assert.equal(clear[0].results, false)
-    assert.equal(clear[0].frame, 'clearCheer')
-    assert.equal(clear[1].frame, reduced ? 'clearCheer' : 'clearSettle')
-    assert.equal(clear[1].results, reduced)
-    assert.equal(clear[2].results, true)
-    assert.ok(clear.every((pose) => pose.id === id && pose.y === 720))
+    const [first, second, boarding, closing, end] = clear.frames
+    assert.equal(clear.closed, 0)
+    if (!reduced) assert.ok(clear.approaching > 0 && clear.approaching < 1)
+    assert.equal(first.door, 1)
+    assert.equal(first.results, false)
+    assert.deepEqual(first.pose, { id, frame: 'clearCheer', y: 720 })
+    assert.equal(second.results, reduced)
+    if (!reduced) {
+      assert.deepEqual(second.pose, { id, frame: 'clearSettle', y: 720 })
+      assert.ok(boarding.x > clear.exit && boarding.x < clear.center)
+      assert.equal(boarding.door, 1)
+      assert.equal(closing.x, clear.center)
+      assert.ok(closing.door > 0 && closing.door < 1)
+      assert.equal(closing.results, false)
+    } else {
+      assert.equal(second.door, 0)
+    }
+    assert.equal(end.door, 0)
+    assert.equal(end.results, true)
+    assert.equal(end.x, clear.center)
+    assert.equal(clear.elapsed, 0)
 
+    assert.match(await p.getAttribute('#results .photo img', 'src'), new RegExp(id + '-clearCheer-'))
     await p.click('#clearHome')
     await inMode('ready')
     await p.click('#battle')
@@ -103,6 +130,7 @@ await run(async (page) => {
     })
     assert.equal(victory.hits, 3)
     assert.equal(victory.mode, 'won')
+    assert.match(await p.getAttribute('#veil .photo img', 'src'), new RegExp(id + '-bossCheer-'))
     assert.equal(victory.time, victory.finalTime)
     const expected = ['bossCheer']
     if (!reduced) {
