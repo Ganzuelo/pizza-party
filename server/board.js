@@ -1,6 +1,5 @@
-import campaign from '../src/campaign.json' with { type: 'json' }
 import profiles from '../src/difficulty.json' with { type: 'json' }
-import { fullGame, routes } from '../src/boards.js'
+import { campaignSlices, fullGame, routes } from '../src/boards.js'
 
 async function readRun(req) {
   if (req.body !== undefined) return req.body
@@ -41,7 +40,7 @@ export function leaderboard(query) {
             !/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(id) ||
             typeof name !== 'string' || !/^[\p{L}\p{N}][\p{L}\p{N} _.-]{0,15}$/u.test(name) ||
             !Number.isInteger(ms) || ms < 1000 || ms > 2147483647 ||
-            !Number.isInteger(slices) || slices < 0 || slices > (campaignId === fullGame ? campaign.length * 32 : 0))
+            !Number.isInteger(slices) || slices < 0 || slices > (campaignId === fullGame ? campaignSlices : 0))
           return send(400, { error: 'Invalid run' })
         route = campaignId
         await query(`INSERT INTO pizza_runs (route,difficulty,run_id,nickname,elapsed_ms,slices)

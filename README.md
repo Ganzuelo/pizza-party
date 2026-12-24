@@ -15,7 +15,7 @@ npm run dev
 
 Vite serves the game on all network interfaces at port 5186 by default. Use the Network URL it prints. Choose Start, select Easy, Normal or Hard, then pick a character. How to Play on the title screen shows the controls. Move with arrows or A/D, hold Space, Up or W to jump higher. Hold Down, S or the touch down arrow to duck. Ducking brakes movement and lowers your hitbox while grounded. Jump to spring out of the crouch. Crossing the lip of a pit triggers a startled reaction. You can still jump for a split second after walking off the edge. P or Escape pauses, M toggles sound and F requests fullscreen. Touch controls appear on phones.
 
-Each level has 32 slices. A villain hit costs one heart and drops all the pizza collected in that level. Slices from completed levels are safe. Stomps, espresso charges and environmental hazards do not cost pizza. Every eight slices restore one missing heart.
+Each level has 32 slices. A villain hit costs one heart and drops all the pizza collected in that level. Slices from completed levels are safe. Cars in The Commute count as villains from the side. Their roofs are safe to land on and run across, but a landing is not a stomp. Stomps, espresso charges and environmental hazards do not cost pizza. Every eight slices restore one missing heart.
 
 Choose Battle Mode on the title screen to go straight to a boss. Pick a hero and difficulty, then a boss. Every boss is unlocked. Each attempt starts with full hearts and the clock at zero.
 
@@ -32,10 +32,13 @@ The hosted version fetches the title, then portraits, then the chosen player and
 - [Heroes & Villains](characters.html) shows the roster and the CEO. Select a character, then open a pose or play the slideshow. Use the left and right arrows to step through poses and Escape to close.
 - [Characters and animation guide](CHARACTERS.md) covers the roster and how to add new art.
 - [Campaign](src/campaign.json) sets order, music, scenery and text. Add a layout under [levels](src/levels), register its function in [route.js](src/route.js) and add its ID to the campaign. Reuse an existing theme or extend [room loading](src/assets.js) and [rendering](src/render.js) together. The last room ends at the lift. Earlier rooms have exit tape.
+- A level can list full-height 1600×900 `panels` in place of a wall and desk strip. They pan as one street, locked to the ground when the level is as long as its panels, and `name-<hero>` replaces `name` for that hero. `exit` places a doorway painted in the last panel, so that level skips the elevator. `fall` and `opening` set its messages. The Commute uses all of these.
+- [Traffic](src/traffic.js) moves cars wherever a layout calls `traffic(from, to, lanes)`. Every vehicle has a `roof` that carries the hero. [Foreground](src/foreground.js) sends one oversized car past the camera wherever a layout calls `passerby(from, to, dir)`. It is scenery only and is off for reduced motion.
+- Set `"draft": true` on a campaign entry to keep a level out of the live campaign and leaderboard. Add `?level=<id>` to the game URL to start at any level, drafts included. Those runs keep separate records and cannot post a full-run time. [Placeholders](src/placeholders.js) draws stand-in scenery and platforms until artwork with the same key is registered in [assets.mjs](scripts/assets.mjs). Return to Sender is a draft at `?level=mailroom`.
 - [Bosses](src/bosses.json) fills the Battle Mode menu and the boss leaderboards. Add a boss there with its portrait, artwork keys and `victory` title once its fight is finished, then register the function that starts the fight in [battle.js](src/battle.js). Keep the ID stable, because its scores are stored under `boss-` plus the ID.
 - [Difficulty](src/difficulty.json) controls the two sign-off windows, collapse delay, patrol speed, warnings and CEO openings. Normal preserves the original five-second sign-off and 0.6-second box delay. Run and jump physics stay the same on all three settings.
 - [Physics](src/physics.js) advances in 1/120-second steps. [Motion](src/animation.ts) chooses a visual state while [effects](src/effects.js) handles reactions. [Results](src/results.js) handles records, replays and transitions. Full-run records are separate for each route and difficulty. Room times use the room ID and difficulty.
-- [Level map](levels.html) shows the current run and proposed additions. The office leads to the meeting room, Quiet Floor, kitchen and boss fights. The two-minute deadline still allows overtime.
+- [Level map](levels.html) shows the current run and proposed additions. The commute leads to the office, meeting room, Quiet Floor, kitchen and boss fights. The two-minute deadline still allows overtime.
 
 ## Verification
 

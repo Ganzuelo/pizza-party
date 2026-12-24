@@ -8,6 +8,7 @@ import { enterBoss } from '../src/boss.js'
 import { startBattle } from '../src/battle.js'
 import { stepCast } from '../src/cast.js'
 import { clearStep } from '../src/results.js'
+import { home } from '../src/assets.js'
 
 export const testGame = {
   world,
@@ -31,4 +32,5 @@ export const testGame = {
   startBattle,
   stepCast,
   clearStep,
+  home,
 }

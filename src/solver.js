@@ -56,6 +56,8 @@ function solveLevel({
     'gaps',
     'chairs',
     'pots',
+    'traffic',
+    'cars',
     'foes',
     'loot',
     'buttons',
@@ -65,6 +67,7 @@ function solveLevel({
     'coffees',
     'stomps',
     'checkpoint',
+    'spillAt',
     'camera',
     'toast',
     'toastTime',
@@ -79,6 +82,17 @@ function solveLevel({
     keys.clear()
     world.mode = 'play'
     world.boss = world.clear = world.wipe = null
+  }
+  // Only stop at a checkpoint where the hero could stand for half a second. Otherwise the next
+  // search can begin a frame before a hit that nothing avoids.
+  const calm = () => {
+    const s = save(),
+      hp = world.hero.hp
+    keys.clear()
+    for (let i = 0; i < 60; i++) tick(step)
+    const safe = world.mode === 'play' && world.hero.hp === hp
+    load(s)
+    return safe
   }
   start()
   change()
@@ -111,7 +125,7 @@ function solveLevel({
         if (!solverMove(m)) continue
         if (
           world.boss ||
-          (flag ? world.hero.x > goal && world.hero.y === ground : world.level > floor)
+          (flag ? world.hero.x > goal && world.hero.y === ground && calm() : world.level > floor)
         ) {
           found = { path: [...node.path, k], s: world.boss ? null : save() }
           break

@@ -1,6 +1,6 @@
 import bosses from './bosses.json' with { type: 'json' }
 import { fullGame, bossRoute } from './boards.js'
-import { $, world } from './context.js'
+import { $, playtest, world } from './context.js'
 
 const board = $('#board')
 const division = $('#division')
@@ -26,7 +26,7 @@ function runId() {
 
 export function captureWin() {
   const battle = world.boss?.battle
-  run = hosted && world.mode === 'won' ? {
+  run = hosted && !(playtest && !battle) && world.mode === 'won' ? {
     id: runId(), campaignId: battle ? bossRoute(world.boss.id) : fullGame,
     difficulty: world.difficulty, ms: Math.round(world.t * 1000), slices: battle ? 0 : world.slices,
   } : null

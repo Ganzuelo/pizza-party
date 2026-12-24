@@ -13,17 +13,17 @@ import {
   W,
   c,
   H,
-  sin,
 } from './context.js'
-import { respawn, state, start, setup } from './session.js'
+import { respawn, state, start, setup, tell } from './session.js'
 import { fxReset, fxTick } from './effects.js'
 import { launch, transition } from './assets.js'
 import { audio, jingle, note } from './audio.js'
 import { burst, updateParticles } from './physics.js'
+import { moveTraffic } from './traffic.js'
+import { moveForeground } from './foreground.js'
 import { enterBoss } from './boss.js'
 import { openBosses } from './battle.js'
-import { shadow, box, grad, label, oval } from './drawing.js'
-import { clearDuration } from './animation.ts'
+import { boardElevator, exitDuration } from './elevator.js'
 // Levels and the results screen. Each room is its own level with a finish line.
 // Crossing it stops the clock, plays a short celebration and shows the results.
 const ratings = [
@@ -33,14 +33,6 @@ const ratings = [
   [0, 'Needs improvement', 'HR has been cc’d.'],
 ]
 const levelSlices = (i) => world.loot.filter((o) => o.type === 'pizza' && roomAt(o.x) === i).length
-const sliceIcon = () => {
-  const el = $('#sliceIcon'),
-    g = el.getContext('2d'),
-    h = 112,
-    w = (h * art.pizza.width) / art.pizza.height
-  g.clearRect(0, 0, 120, 120)
-  g.drawImage(art.pizza, 60 - w / 2, 4, w, h)
-}
 function resultsReset() {
   world.level = 0
   world.clear = null
@@ -64,6 +56,7 @@ function enterLevel(i) {
   world.shake = 0
   fxReset()
   state('play')
+  if (rooms[i].opening) tell(rooms[i].opening, 2.4)
 }
 function restartLevel() {
   if (world.boss?.battle) {
@@ -108,8 +101,13 @@ function finishLevel() {
     open: false,
     done: false,
     celebration: 0,
+    startX: world.hero.x,
     count: 0,
     tick: 0,
+  }
+  if (world.hero.y < ground) {
+    world.hero.support = null
+    world.hero.on = false
   }
   world.hero.vx = world.hero.boost = world.hero.immune = 0
   world.hero.dir = hasNext(world.level) ? -1 : 1
@@ -131,25 +129,22 @@ function openResults() {
     next = hasNext(world.level) ? rooms[world.level + 1].name : 'Sly Deck'
   const rating = ratings.find(([v]) => !r.of || r.got / r.of >= v)
   r.open = true
-  $('#clearTitle').textContent = 'Level ' + (world.level + 1) + ' complete!'
+  $('#results .fileName').textContent = 'Level ' + (world.level + 1) + ' · ' + rooms[world.level].name
+  $('#results .photo img').src = art.clearCheer.src
   $('#clearLine').textContent = rooms[world.level].result
   $('#clearBest').textContent = r.record
-    ? r.old
-      ? 'New best! Was ' + r.old.toFixed(1) + ' s'
-      : 'First time on record'
-    : 'Best ' + r.old.toFixed(1) + ' s'
+    ? r.old ? 'New best! Was ' + r.old.toFixed(1) + ' s' : 'First run · ' + r.time.toFixed(1) + ' s'
+    : r.old.toFixed(1) + ' s'
   $('#clearRun').textContent = world.slices + ' this run'
   $('#rating').innerHTML = '<b>' + rating[1] + '</b> ' + rating[2]
-  $('#nextName').textContent = 'Up next: ' + next
+  $('#next').textContent = 'Next: ' + next
   $('#rating').classList.remove('on')
-  sliceIcon()
   showCount(0)
   $('#results').hidden = false
 }
 function showCount(f) {
   $('#clearTime').textContent = (world.clear.time * f).toFixed(1) + ' s'
-  $('#clearSlices').innerHTML =
-    Math.round(world.clear.got * f) + ' <small>/ ' + world.clear.of + '</small>'
+  $('#clearSlices').textContent = Math.round(world.clear.got * f) + ' / ' + world.clear.of
 }
 function settleResults() {
   world.clear.done = true
@@ -220,11 +215,14 @@ function clearStep(dt) {
     r.celebration += dt
   }
   updateParticles(dt)
+  moveTraffic(dt, false)
+  moveForeground(dt)
   fxTick(dt)
   world.camera +=
     (clamp(h.x - 480, rooms[world.level].start, rooms[world.level].stop - W) - world.camera) *
     (1 - Math.exp(-dt * 10))
-  if (!r.open && r.celebration >= (less ? 0.3 : clearDuration)) openResults()
+  if (!r.open && r.celebration >= exitDuration) openResults()
+  boardElevator()
   if (r.open && !r.done) {
     r.count += dt
     const f = less ? 1 : clamp((r.count - 0.2) / 0.95, 0, 1)
@@ -249,59 +247,14 @@ function drawWipe() {
   c.arc(world.wipe.x, world.wipe.y, r, 0, Math.PI * 2, true)
   c.fill()
 }
-function drawFinish(i) {
-  const x = world.finishes[i]
-  if (x < world.camera - 250 || x > world.camera + W + 250) return
-  const cut = world.clear && world.level === i,
-    age = cut ? world.clear.age : 0
-  shadow(x, ground, 150)
-  for (const side of [-1, 1]) {
-    const px = x + side * 78
-    box(px - 23, ground - 20, 46, 23, 8, '#553652', '#361b3e', 4)
-    box(px - 9, ground - 330, 18, 315, 6, grad(ground - 330, 315, '#a7709a', '#5d3b5d'), '#361b3e', 4)
-  }
-  // Finish tape. It snaps in the middle and the halves drop.
-  for (const side of [-1, 1]) {
-    c.save()
-    c.translate(x + side * 69, ground - 128)
-    if (cut)
-      c.rotate(
-        -side *
-          Math.min(1.45, age * (less ? 99 : 5)) *
-          (1 + (less ? 0 : 0.12 * sin(age * 12) * Math.exp(-age * 2))),
-      )
-    for (let k = 0; k < 6; k++) {
-      const w = 69 / 6,
-        kx = side > 0 ? -w * (k + 1) : w * k
-      c.fillStyle = k % 2 ? '#fff8e9' : '#ff5b63'
-      c.fillRect(kx, -9, w + 0.6, 18)
-    }
-    c.restore()
-  }
-  box(x - 103, ground - 412, 206, 92, 17, grad(ground - 412, 92, '#523457', '#261631'), '#ffcb38', 6)
-  label('CLOCK OUT', x, ground - 378, 35, '#ffe471')
-  label('LEVEL ' + (i + 1) + ' EXIT', x, ground - 345, 21, '#c4ffbd')
-  // Clock face on top, forever one minute from five.
-  oval(x, ground - 444, 38, 38, '#361b3e')
-  oval(x, ground - 444, 31, 31, '#fff8e9')
-  c.strokeStyle = '#5b3028'
-  c.lineWidth = 5
-  c.lineCap = 'round'
-  c.beginPath()
-  c.moveTo(x - 4, ground - 467)
-  c.lineTo(x, ground - 444)
-  c.lineTo(x + 9, ground - 430)
-  c.stroke()
-}
-
 export {
   clearPress,
   restartLevel,
   clearStep,
   wipeTick,
   finishLevel,
-  drawFinish,
   drawWipe,
   resultsReset,
   leaveLevel,
+  enterLevel,
 }

@@ -11,7 +11,7 @@ export async function run(check) {
   const errors = []
 
   try {
-    const page = async (options = {}, uri = url) => {
+    const page = async ({ level, ...options } = {}, uri = url) => {
       const p = await browser.newPage({ viewport: { width: 1280, height: 720 }, ...options })
       p.setDefaultTimeout(10000)
       p.on('pageerror', (err) => {
@@ -21,7 +21,7 @@ export async function run(check) {
       p.on('console', (msg) => {
         if (msg.type() === 'error') console.error(msg.text().slice(0, 250))
       })
-      await p.goto(uri === url ? uri + '?test' : uri)
+      await p.goto(uri === url ? uri + '?test' + (level ? '&level=' + level : '') : uri)
       if (uri === url) await p.waitForFunction(() => !!window.testGame)
       await p.waitForSelector('#load', { state: 'hidden' })
       return p

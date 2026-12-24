@@ -2,6 +2,8 @@
 // from its left edge, so a section can be moved, resized or added on its own.
 // Physics limits: a full jump rises 379 px and covers about 600 px on the flat.
 
+export const elevatorWidth = 440
+
 export function createLayout(rooms, rules, makeEnemy) {
   const world = { puzzles: {} }
   world.platforms = []
@@ -13,6 +15,9 @@ export function createLayout(rooms, rules, makeEnemy) {
   world.flags = []
   world.buttons = []
   world.flagLines = []
+  world.traffic = []
+  world.cars = []
+  world.foreground = []
   let at = 0,
     room = 0
   world.finishes = []
@@ -69,6 +74,13 @@ export function createLayout(rooms, rules, makeEnemy) {
       dir: -1,
       hit: null,
     })
+  // Traffic keeps coming while the hero is between from and to. 'left' and 'bus'
+  // are oncoming, 'right' comes from behind. every is the pause between vehicles.
+  const traffic = (from, to, lanes, every = 1.3) =>
+    world.traffic.push({ from: at + from, to: at + to, lanes, every, wait: 0.3, turn: 0 })
+  // A big car crosses close to the camera, once, somewhere between from and to. Scenery only.
+  const passerby = (from, to, dir) =>
+    world.foreground.push({ from: at + from, to: at + to, dir, x: null })
   const pot = (x, phase) => world.pots.push({ x: at + x, phase, heat: 0, warning: false })
   // Important lines replace a message that is already showing.
   const flag = (x, line, important = false) => {
@@ -95,12 +107,13 @@ export function createLayout(rooms, rules, makeEnemy) {
     room = index
     definition.start = at
     definition.sections = []
-    definition.place({ section, plat, gap, chair, pot, flag, button, enemy, item, trail, over, coffee })
-    definition.stop = at
+    definition.place({ section, plat, gap, chair, pot, flag, button, enemy, item, trail, over, coffee, traffic, passerby })
     world.finishes.push(at - (index < rooms.length - 1 ? 100 : 35))
+    // Reserve space beyond the timed course for the elevator.
+    at += elevatorWidth
+    definition.stop = at
   }
-  world.end = at
-  rooms.at(-1).stop += 350
+  world.end = at - elevatorWidth
   world.total = world.loot.filter((o) => o.type === 'pizza').length
   return world
 }
