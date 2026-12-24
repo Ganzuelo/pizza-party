@@ -136,6 +136,10 @@ for (const [key, h, rect] of [
   ['box', 126, [623, 896, 625, 156]],
 ])
   await image(key, 'props', h, rect)
+for (const variant of ['Benefits', 'Ivory', 'Taped', 'Gray'])
+  await image('bankerBox' + variant, 'banker-box-' + variant.toLowerCase())
+await image('mopBucket', 'mop-bucket')
+await image('waterSpill', 'water-spill')
 for (const [i, [x, y]] of [
   [483, 397],
   [1090, 456],
