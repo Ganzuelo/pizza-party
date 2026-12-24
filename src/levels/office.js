@@ -24,7 +24,7 @@ export default function office({ section, plat, gap, flag, enemy, item, trail, o
   })
   section(1400, () => {
     // Over the managers
-    flag(50, 'Sales promised a PDF export by five.')
+    flag(50)
     coffee(plat(310, 504, 340))
     over(plat(820, 360, 376), 74, 105, [-74, 0])
     gap(950, 1200)
@@ -37,7 +37,7 @@ export default function office({ section, plat, gap, flag, enemy, item, trail, o
     3050,
     () => {
       // Jump puzzle: zigzag up the binders, then drop over the far side
-      flag(200, 'Filing climb. Zigzag to the top!', true)
+      flag(200)
       // Wide enough that an espresso jump from the second binder still falls short.
       gap(800, 2600)
       over(plat(880, 540, 190), 80, 90, [0])

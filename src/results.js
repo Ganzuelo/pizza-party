@@ -3,6 +3,7 @@ import {
   roomAt,
   $,
   art,
+  characters,
   rooms,
   recordKey,
   storage,
@@ -14,7 +15,7 @@ import {
   c,
   H,
 } from './context.js'
-import { respawn, state, start, setup, tell } from './session.js'
+import { respawn, state, start, setup } from './session.js'
 import { fxReset, fxTick } from './effects.js'
 import { launch, transition } from './assets.js'
 import { audio, jingle, note } from './audio.js'
@@ -56,7 +57,6 @@ function enterLevel(i) {
   world.shake = 0
   fxReset()
   state('play')
-  if (rooms[i].opening) tell(rooms[i].opening, 2.4)
 }
 function restartLevel() {
   if (world.boss?.battle) {
@@ -129,12 +129,14 @@ function openResults() {
     next = hasNext(world.level) ? rooms[world.level + 1].name : 'Sly Deck'
   const rating = ratings.find(([v]) => !r.of || r.got / r.of >= v)
   r.open = true
+  $('#results .tab').textContent = characters.heroes[world.player1].name
   $('#results .fileName').textContent = 'Level ' + (world.level + 1) + ' · ' + rooms[world.level].name
-  $('#results .photo img').src = art.clearCheer.src
+  $('#results .photo img').src = art.badge.src
   $('#clearLine').textContent = rooms[world.level].result
   $('#clearBest').textContent = r.record
-    ? r.old ? 'New best! Was ' + r.old.toFixed(1) + ' s' : 'First run · ' + r.time.toFixed(1) + ' s'
-    : r.old.toFixed(1) + ' s'
+    ? r.old ? 'New best! Was ' + r.old.toFixed(1) + ' s' : 'First run'
+    : 'Best ' + r.old.toFixed(1) + ' s'
+  $('#clearBest').classList.toggle('record', r.record)
   $('#clearRun').textContent = world.slices + ' this run'
   $('#rating').innerHTML = '<b>' + rating[1] + '</b> ' + rating[2]
   $('#next').textContent = 'Next: ' + next

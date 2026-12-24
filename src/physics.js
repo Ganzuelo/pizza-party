@@ -8,7 +8,6 @@ import {
   abs,
   clamp,
   ground,
-  deadline,
   rooms,
   hasNext,
   H,
@@ -18,6 +17,7 @@ import { restPose, updateIdle } from './idle.js'
 import { updateBusPeek } from './bus-window.js'
 import { note, music, jingle } from './audio.js'
 import { state, respawn, tell } from './session.js'
+import { showPitSign, showSign } from './pit-sign.js'
 import { fxStomp, fxTick } from './effects.js'
 import { signedOff, updateButtons } from './levels.js'
 import { bossStep, bossBounds } from './boss.js'
@@ -41,7 +41,8 @@ function burst(x, y, n, colors = ['#ffe255', '#ff9665', '#fff'], speed = 315) {
     })
   }
 }
-function hurt(pit = false, reason = 'That could’ve been an email.') {
+// Boss fights give a reason, which shows with the boss tips. Levels leave it to the animation.
+function hurt(pit = false, reason) {
   const h = world.hero
   if (!pit && h.immune > 0) return
   h.rest = restPose()
@@ -55,7 +56,7 @@ function hurt(pit = false, reason = 'That could’ve been an email.') {
   }
   if (pit) {
     respawn(world.safe)
-    tell(rooms[world.level].fall ?? 'Budget cut! Mind the gap.')
+    showPitSign()
     return
   }
   burst(h.x, h.y - 112, 11, ['#ff6561', '#fff8df'])
@@ -65,7 +66,7 @@ function hurt(pit = false, reason = 'That could’ve been an email.') {
   h.vy = -532
   h.on = false
   h.support = null
-  tell(reason, 1.25)
+  if (reason) tell(reason, 1.25)
 }
 function gapAt(x, edge = 0) {
   return world.gaps.some(([a, b]) => x > a - edge && x < b + edge)
@@ -150,7 +151,7 @@ function checkRoomHazards(old) {
       }
       burst(a.x, ground - 130, 10, ['#ffd347', '#fff9df'], 230)
       note(230, 0.28, 0.19, 0, 'triangle', 912)
-    } else if (!h.immune) hurt(false, 'Runaway chair!')
+    } else if (!h.immune) hurt()
   }
   if (h.immune || h.boost || world.mode !== 'play') return
   for (const p of world.pots) {
@@ -159,7 +160,7 @@ function checkRoomHazards(old) {
       (dist < 98 && h.y > ground - 94) ||
       (p.heat > 0 && dist < 78 && h.y > ground - 94 - p.heat * 217)
     ) {
-      hurt(false, p.heat ? 'Steam burn! Wait for the pause.' : 'Hot pot! Jump over it.')
+      hurt()
       break
     }
   }
@@ -184,8 +185,6 @@ function simulate(dt) {
   music()
   world.shake = Math.max(0, world.shake - dt)
   world.toastTime -= dt
-  if (!world.boss && world.t >= deadline && world.t - dt < deadline)
-    tell('Unpaid overtime starts now', 3)
   if (!world.boss) moveRoomProps(dt)
   moveEnemies(dt)
   if (!world.boss) {
@@ -316,7 +315,6 @@ function simulate(dt) {
       world.coffees++
       h.boost = 4.5
       jingle([440, 554, 659, 880])
-      tell('Double espresso! Charge through!', 1.55)
     } else {
       const pitch = [587, 659, 784, 880, 988, 1175, 1319, 1568][world.slices % 8]
       world.slices++
@@ -325,7 +323,6 @@ function simulate(dt) {
       if (world.slices % 8 === 0 && h.hp < 3) {
         h.hp++
         jingle([659, 880, 1175], 0.07)
-        tell('Whole pizza! +1 heart', 1.4)
       }
     }
     burst(ox, oy, 9)
@@ -359,8 +356,9 @@ function simulate(dt) {
     world.checkpoint = world.flags[world.passed++]
     world.spillAt = world.t
     jingle([523, 784])
-    const [line, important] = world.flagLines[world.passed - 1]
-    if (world.toastTime <= 0 || important) tell(line, 1.9)
+    const [line, sign] = world.flagLines[world.passed - 1]
+    if (sign) showSign(line)
+    else if (line) tell(line, 1.9)
   }
   if (h.x >= world.finishes[world.level] && (hasNext(world.level) ? h.y <= ground : h.y === ground)) {
     finishLevel()

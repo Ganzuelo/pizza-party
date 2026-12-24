@@ -4,7 +4,7 @@ The roster lives in [src/characters.json](src/characters.json). IDs are stable l
 
 ## Heroes
 
-1. Duplicate the Max or Anita entry under `heroes` and use a new ID. Update `name`, `title` (a 16:9 PNG stem, reusable), and `lines` (one or more remarks split into short lines).
+1. Duplicate the Max or Anita entry under `heroes` and use a new ID. Update `name`, `title` (a 16:9 PNG stem, reusable), `badge` (a square PNG stem, shown in the photo on the clear, pause and burnout pop-ups), and `lines` (one or more remarks split into short lines).
 2. Provide `hero`, `idle`, `step`, `run`, `air`, `bend`, `duck`, `slip`, `panic`, `flinch`, `recoil`, `blink`, `glance`, `stare` and `talk` frames. Use transparent art, facing right for travel, with feet centered at the bottom. Face the camera for the selection portrait and asides.
 3. Each frame accepts a PNG stem in an array such as `["otterRun"]` or a crop such as `["otterPoses",31,637,523,577]`. Crop values are left, top, width and height in source pixels. Align feet consistently across the poses. The build scales each frame to 384 pixels high.
 4. Omit `lids` for new art unless it has a matching eyelid overlay in `blinks.png`. The fallback uses the open portrait. Existing entries specify overlay x, y, original face crop height and overlay row.
@@ -35,6 +35,6 @@ Duplicate a `villains` entry and update its ID, PNG `source`, `height`, `stomp`,
 
 Barb Dwyer (`porcupine`), formerly Personal Space, stays put on Quiet Floor. Her quills rise when a hero approaches and settle after they pass. The gameplay poses use the measured ground anchors and [source scales](previews/friends/porcupine/v4/preview-scale.json) from the [approved art](previews/friends/porcupine/v4/plan.json).
 
-A villain hit drops all pizza collected in the current level and costs a heart. Set `contact` to `steal` to spare the heart when the hero has pizza to lose. Set `hitLine` for a custom message. Omit `squash` unless the enemy has a matching reaction in the original squash sheet. A stompable enemy without that sheet uses its own compressed sprite. Add unique behavior in [enemies.js](src/enemies.js).
+A villain hit drops all pizza collected in the current level and costs a heart. Set `contact` to `steal` to spare the heart when the hero has pizza to lose. Omit `squash` unless the enemy has a matching reaction in the original squash sheet. A stompable enemy without that sheet uses its own compressed sprite. Add unique behavior in [enemies.js](src/enemies.js).
 
 Place the enemy inside a room section with `enemy(1100, 95, 'yourid')`. The first two numbers are the section-relative center and patrol radius. Optional fourth and fifth arguments provide the platform and speed. See the [office layout](src/levels/office.js). Rebuild and check the route on each difficulty.

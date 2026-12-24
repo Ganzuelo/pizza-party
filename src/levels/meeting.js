@@ -13,7 +13,7 @@ export default function meeting({
 }) {
   section(2400, () => {
     // Rolling chairs
-    flag(80, 'Jump on rolling chairs!', true)
+    flag(80)
     coffee(plat(220, 439, 332, { lift: 57, phase: 8 }))
     enemy(830, 70, 'scope', plat(690, 313, 311))
     over(plat(1240, 465, 346, { lift: 87, phase: 10 }), 81, 105, [-68])
@@ -29,7 +29,7 @@ export default function meeting({
     3100,
     () => {
       // Jump puzzle: laptops need sign-off and it soon expires
-      flag(150, 'Get sign-off! Stand on the button.', true)
+      flag(150, 'Get sign-off! Stand on the button.')
       gap(900, 2760, 600)
       const first = button(520, plat(380, 430, 280))
       over(plat(980, 560, 200, { gate: first }), 80, 90, [0])
@@ -46,7 +46,7 @@ export default function meeting({
     // Daily stand-up: chain bounces without touching the table
     enemy(170, 75, 'manager', plat(60, 348, 325))
     over(plat(380, 389, 246), 76, 105, [0])
-    flag(430, 'Stand-up ran over. Keep bouncing!')
+    flag(430)
     enemy(870, 28, 'manager', null, 47)
     enemy(1370, 26, 'scope', null, 52)
     enemy(1870, 27, 'manager', null, 49)
@@ -57,7 +57,7 @@ export default function meeting({
   })
   section(2500, () => {
     // Elevator pitch: two lifts in opposite phase
-    flag(200, 'Elevator pitch. Time the lifts!', true)
+    flag(200)
     gap(750, 1620)
     over(plat(860, 430, 240, { lift: 140, rate: 1.8 }), 80, 100, [0])
     over(plat(1270, 430, 240, { lift: 140, rate: 1.8, phase: Math.PI }), 80, 100, [0])
@@ -67,7 +67,7 @@ export default function meeting({
   })
   section(1480, () => {
     // Laptop ride
-    flag(140, 'Approved! Ride the laptops.')
+    flag(140)
     over(plat(110, 311, 320), 82, 103, [-38])
     over(plat(480, 470, 362, { travel: 75, lift: 83, phase: 16 }), 74, 105, [0])
     coffee(plat(950, 401, 300))

@@ -1,7 +1,7 @@
 export default function kitchen({ section, plat, gap, pot, flag, enemy, item, trail, over, coffee }) {
   section(2070, () => {
     // Hot pots
-    flag(70, 'Jump the pots. Watch for steam!', true)
+    flag(70)
     over(plat(195, 471, 315, { fragile: true }), 81, 105, [-68])
     enemy(1040, 82, 'manager', plat(900, 334, 318))
     coffee(plat(1410, 416, 349, { fragile: true }))
@@ -13,7 +13,7 @@ export default function kitchen({ section, plat, gap, pot, flag, enemy, item, tr
   })
   section(2350, () => {
     // Steam alley: hop the row or take the boxes above it
-    flag(150, 'Steam alley. Pick your moment!', true)
+    flag(150)
     pot(650, 0)
     pot(1150, 1.1)
     pot(1650, 2.2)
@@ -25,7 +25,7 @@ export default function kitchen({ section, plat, gap, pot, flag, enemy, item, tr
   })
   section(1410, () => {
     // Loose boxes
-    flag(50, 'Pizza boxes give way!')
+    flag(50)
     plat(160, 483, 355, { travel: 80, fragile: true })
     over(plat(710, 364, 310), 81, 190, [0, -102])
     pot(1065, 1.66)
@@ -37,7 +37,7 @@ export default function kitchen({ section, plat, gap, pot, flag, enemy, item, tr
     3500,
     () => {
       // Jump puzzle: every box collapses, so keep moving
-      flag(250, 'Don’t stop. The boxes won’t hold!', true)
+      flag(250)
       gap(750, 1850)
       gap(2350, 3260, 1960)
       for (const [x, y, w] of [
@@ -56,14 +56,14 @@ export default function kitchen({ section, plat, gap, pot, flag, enemy, item, tr
   section(2290, () => {
     // Last call before the lift
     over(plat(20, 485, 340, { fragile: true }), 74, 105, [-74, 0])
-    flag(130, 'Record profits. Bring your own plate.')
+    flag(130)
     coffee(plat(570, 397, 361, { travel: 48, fragile: true }))
     enemy(1325, 80, 'scope', plat(1160, 468, 354))
     over(plat(1640, 334, 329, { fragile: true }), 81, 105, [-68])
     pot(900, 2.49)
     enemy(230, 131)
     enemy(1780, 221)
-    flag(1420, 'The CEO wants a sprint review.', true)
+    flag(1420)
     trail(1005, 315, 104, [-98, 0, 90])
     item(1170, 631)
     trail(2000, 596, 95, [-73, 0, 35, 35])

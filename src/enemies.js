@@ -1,6 +1,5 @@
 import { characters, ground, abs, world, profiles, clamp, sin, W } from './context.js'
 import { note } from './audio.js'
-import { tell } from './session.js'
 import { hurt } from './physics.js'
 const species = characters.villains
 function makeEnemy(x, range, kind, p, speed, room) {
@@ -192,12 +191,8 @@ function contact(e) {
   const lost = dropPizza()
   if (species[e.kind].contact === 'steal' && lost) {
     h.immune = 1.9
-    tell('Consulting fee! Pizza gone.')
     note(543, 0.3, 0.2, 0, 'triangle', 115)
-  } else {
-    const line = species[e.kind].hitLine ?? (lost ? 'Dropped this level’s pizza!' : undefined)
-    hurt(false, line)
-  }
+  } else hurt()
 }
 
 export { species, makeEnemy, moveEnemies, enemyTop, letterHits, contact, dropPizza }

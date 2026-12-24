@@ -1,6 +1,6 @@
 import sharp from 'sharp'
 import { createHash } from 'node:crypto'
-import { mkdir, access, readFile, writeFile, unlink } from 'node:fs/promises'
+import { mkdir, access, readdir, readFile, writeFile, unlink } from 'node:fs/promises'
 
 const dir = 'public/art'
 await mkdir(dir, { recursive: true })
@@ -48,7 +48,7 @@ for (const clip of Object.values(clips)) {
   }
 }
 for (const [id, h] of Object.entries(heroes)) {
-  if (!h.name || !h.lines?.length || !h.title) throw Error('Missing hero details for ' + id)
+  if (!h.name || !h.lines?.length || !h.title || !h.badge) throw Error('Missing hero details for ' + id)
   for (const key of required) if (!h.frames[key]) throw Error(id + ' needs a ' + key + ' frame')
 }
 for (const [id, v] of Object.entries(villains)) {
@@ -98,6 +98,7 @@ await image('blinks', 'blinks')
 for (const [id, h] of Object.entries(heroes)) {
   for (const [key, [source, ...rect]] of Object.entries(h.frames))
     await image(id + '-' + key, source, 384, rect.length ? rect : null)
+  await image(id + '-badge', h.badge, 600)
 }
 for (const [i, rect] of [
   [19, 0, 596, 619],
@@ -135,6 +136,10 @@ for (const [key, h, rect] of [
   ['box', 126, [623, 896, 625, 156]],
 ])
   await image(key, 'props', h, rect)
+for (const variant of ['Benefits', 'Ivory', 'Taped', 'Gray'])
+  await image('bankerBox' + variant, 'banker-box-' + variant.toLowerCase())
+await image('mopBucket', 'mop-bucket')
+await image('waterSpill', 'water-spill')
 for (const [i, [x, y]] of [
   [483, 397],
   [1090, 456],
@@ -156,7 +161,46 @@ for (const [key, source] of [
   ['commuteEnd', 'commuteEnd'],
 ])
   await image(key, source)
+// Trial backgrounds for draft levels with a skin, made by scripts/backgrounds.mjs. Each file in
+// assets/<level id>/ is named after a panel. Height beyond 16:9 shows above the frame on high jumps.
+for (const { id, skin, panels } of JSON.parse(await readFile('src/campaign.json', 'utf8')).filter((l) => l.skin)) {
+  for (const file of (await readdir('assets/' + id).catch(() => [])).sort()) {
+    const [, name, hero] = file.match(/^([a-z]+[A-Z][a-z]+?)(Max|Anita)?\.(?:png|jpe?g|webp)$/) ?? []
+    if (!panels.includes(name)) {
+      if (!/^(\.|Gemini_)/.test(file)) console.warn('Skipped assets/' + id + '/' + file + ': no panel has that name')
+      continue
+    }
+    const key = name + '-' + skin + (hero ? '-' + hero.toLowerCase() : '')
+    if (files[key]) throw Error('Two files for ' + key + ' in assets/' + id)
+    const data = await readFile('assets/' + id + '/' + file)
+    files[key] = 'art/' + key + '-' + createHash('sha256').update(data).digest('hex').slice(0, 12) + '.webp'
+    const { width, height } = await sharp(data).metadata()
+    await sharp(data)
+      .resize(1600, Math.max(900, Math.round((1600 * height) / width)), { fit: 'cover' })
+      .webp({ quality: 90 })
+      .toFile('public/' + files[key])
+  }
+}
+// The same binders with the painted backdrop cut away.
+for (const [i, [x, y, outline]] of [
+  [483, 397, '2,6 8,2 380,2 383,6 380,11 372,12 372,30 386,30 385,39 381,41 383,42 387,49 372,50 372,69 380,69 383,73 380,77 8,76 2,71'],
+  [1090, 456, '2,5 8,1 373,1 376,5 373,9 367,10 366,30 384,30 383,39 377,41 379,42 382,50 367,51 367,66 373,67 376,71 373,75 8,75 2,70'],
+].entries()) {
+  const key = 'book' + i + '-nano'
+  files[key] = 'art/' + key + '-' + createHash('sha256').update(outline).digest('hex').slice(0, 12) + '.webp'
+  const mask = Buffer.from('<svg width="390" height="79"><polygon points="' + outline + '"/></svg>')
+  await sharp('assets/binders.png').extract({ left: x, top: y, width: 390, height: 79 }).ensureAlpha()
+    .composite([{ input: mask, blend: 'dest-in' }]).webp({ quality: 90, alphaQuality: 97 }).toFile('public/' + files[key])
+}
 await image('manhole', 'manhole', 84)
+await image('floorTrap', 'floor-trap', 164, [20, 211, 2132, 304])
+for (const [key, mood] of [
+  ['Smug', 'smug'],
+  ['Sympathy', 'fake-sympathy'],
+  ['Delighted', 'delighted'],
+  ['Disapproving', 'disapproving'],
+])
+  await image('turtleSign' + key, 'turtle-sign-' + mood, 640)
 for (const key of ['carLavender', 'carOrange']) await image(key, key, 528)
 await image('schoolBus', 'schoolBus', 660)
 await image('officeWall', 'office', 694, [0, 0, 1672, 725])

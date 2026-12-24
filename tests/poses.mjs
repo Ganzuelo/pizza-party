@@ -4,7 +4,7 @@ import { run } from './browser.mjs'
 await run(async (page) => {
   for (const name of ['max', 'anita']) {
     const touch = name === 'anita'
-    const p = await page({ level: 'office', hasTouch: touch, viewport: { width: 1280, height: 720 } })
+    const p = await page({ level: 'office-nano', hasTouch: touch, viewport: { width: 1280, height: 720 } })
     await p.click('#start')
     await p.click('#' + name)
     await p.waitForSelector('main[data-mode="play"]')

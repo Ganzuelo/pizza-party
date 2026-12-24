@@ -72,9 +72,9 @@ await run(async (page) => {
       layout: JSON.stringify([testGame.world.gaps, testGame.world.traffic.map(({ from, to, lanes }) => [from, to, lanes]),
         testGame.world.loot.map(({ x, y, type }) => [x, y, type])]),
     }))
-    assert.equal(starts[id].level, 'commute')
+    assert.equal(starts[id].level, 'commute-nano')
     assert.equal(starts[id].start.length, 1)
-    assert.ok(starts[id].start[0].includes('commuteStart-' + id))
+    assert.ok(starts[id].start[0].includes('commuteStart-nano'))
     await snap(p, 'start-' + id)
 
     const crossed = await boardBus(p, 80)
@@ -86,7 +86,7 @@ await run(async (page) => {
     const tapped = await boardBus(p, 6)
     assert.equal(tapped.landed, false, 'the school bus takes a held jump')
 
-    // Changing heroes from the menu changes the opening scenery.
+    // Changing heroes from the menu keeps the shared opening scenery.
     const other = id === 'max' ? 'anita' : 'max'
     await p.evaluate(() => testGame.home())
     await p.click('#start')
@@ -96,8 +96,14 @@ await run(async (page) => {
     const swapped = await p.evaluate(() =>
       Object.values(testGame.art).map((i) => i.src ?? '').filter((s) => s.includes('commuteStart')))
     assert.equal(swapped.length, 1)
-    assert.ok(swapped[0].includes('commuteStart-' + other))
+    assert.ok(swapped[0].includes('commuteStart-nano'))
     await p.close()
+
+    // The classic street, now a draft, opens on each hero's own scene.
+    const classic = await open(id, { level: 'commute' })
+    assert.ok(await classic.evaluate((id) =>
+      Object.values(testGame.art).some((i) => i.src?.includes('commuteStart-' + id)), id))
+    await classic.close()
   }
   assert.equal(starts.max.layout, starts.anita.layout)
 
@@ -222,6 +228,7 @@ await run(async (page) => {
       start()
       const [l, r] = w.gaps[0]
       respawn(l - 300)
+      w.passed = 1
       w.traffic = []
       w.loot = []
       w.slices = 5
@@ -234,9 +241,9 @@ await run(async (page) => {
     const retry = await p.evaluate(() => {
       const { world: w, tick, step } = testGame
       for (let i = 0; i < 70; i++) tick(step)
-      return { hp: w.hero.hp, slices: w.slices, on: w.hero.on, cars: w.cars.length, toast: w.toast }
+      return { hp: w.hero.hp, slices: w.slices, on: w.hero.on, cars: w.cars.length, sign: w.pitSign?.lines.join(' ') }
     })
-    assert.deepEqual(retry, { hp: 2, slices: 5, on: true, cars: 0, toast: 'Mind the open manhole!' })
+    assert.deepEqual(retry, { hp: 2, slices: 5, on: true, cars: 0, sign: 'BUDGET CUTS' })
 
     // The big foreground car is only scenery, and stays home for reduced motion.
     const near = await p.evaluate(() => {
@@ -293,7 +300,7 @@ await run(async (page) => {
         return { mode: w.mode, right: testGame.rooms[0].stop - w.hero.x }
       }, [frames, name])
       assert.equal(x.mode, 'clear')
-      if (name === 'done') assert.equal(x.right, 323)
+      if (name === 'done') assert.equal(x.right, 544)
       await snap(p, name + (reduced ? '-reduced' : ''))
     }
     await p.close()

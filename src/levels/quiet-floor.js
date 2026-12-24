@@ -1,12 +1,12 @@
 export default function quietFloor({ section, plat, gap, flag, enemy, item, trail, over, coffee }) {
   section(1750, () => {
-    flag(250, 'Barb’s quills go up. Hold jump to clear them!', true)
+    flag(250)
     enemy(900, 0, 'porcupine')
     trail(900, 308, 110, [148, 35, 0, 35, 148])
     for (const x of [430, 1380, 1580]) item(x, 631)
   })
   section(1850, () => {
-    flag(130, 'Take the binders over the cubicles.')
+    flag(130)
     over(plat(340, 465, 320), 83, 138, [0, 0])
     over(plat(820, 355, 320), 80, 86, [0, 0, 0])
     over(plat(1290, 508, 245), 78, 107, [0, 0])
@@ -14,7 +14,7 @@ export default function quietFloor({ section, plat, gap, flag, enemy, item, trai
     item(1660, 631)
   })
   section(2760, () => {
-    flag(145, 'Land between jumps. Mind the gap!', true)
+    flag(145)
     enemy(680, 0, 'porcupine')
     enemy(1770, 0, 'porcupine')
     trail(680, 308, 178, [107, 0, 107])
@@ -23,7 +23,7 @@ export default function quietFloor({ section, plat, gap, flag, enemy, item, trai
     trail(1770, 308, 178, [107, 0, 107])
   })
   section(1750, () => {
-    flag(125, 'Quiet hours have been extended indefinitely.')
+    flag(125)
     const ride = plat(345, 485, 335, { travel: 55 })
     coffee(ride)
     over(ride, 80, 200, [0, 0])

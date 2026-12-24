@@ -5,6 +5,7 @@ import { audio } from './audio.js'
 import bosses from './bosses.json' with { type: 'json' }
 import { fxPrepare } from './effects.js'
 import { panelKeys } from './panels.js'
+import { pitSignArt } from './pit-sign.js'
 import { placeholders } from './placeholders.js'
 import sources from './generated.json'
 const cache = new Map()
@@ -32,10 +33,10 @@ function decode(key) {
 function roomKeys(i) {
   const boss = bosses.find((b) => b.id === (i === rooms.length ? 'sly' : i))
   if (boss) return boss.art
-  const { theme, panels } = rooms[i]
+  const { theme, panels, skin, exit } = rooms[i]
   const props = {
     commute: ['manhole', 'carLavender', 'carOrange', 'schoolBus'],
-    office: ['book0', 'book1'],
+    office: skin ? ['book0-' + skin, 'book1-' + skin] : ['book0', 'book1'],
     meeting: ['chair', 'laptop'],
     mailroom: ['mailroomSolid', 'mailroomMoving', 'mailroomFragile'],
     kitchen: ['box', 'pot'],
@@ -43,6 +44,9 @@ function roomKeys(i) {
   return [
     ...new Set([
       ...(panels ? panelKeys(rooms[i]) : [theme + 'Wall', theme + 'Desk', 'elevator']),
+      ...(exit?.doors ? ['elevator'] : []),
+      ...(theme === 'commute' ? [] : ['floorTrap']),
+      ...pitSignArt,
       ...props[theme],
       'coffee',
       'cooler',
@@ -123,7 +127,7 @@ async function loadRoom(i) {
 async function loadHero() {
   const { frames } = characters.heroes[world.player1]
   await Promise.all(
-    Object.keys(frames).map(async (key) => {
+    [...Object.keys(frames), 'badge'].map(async (key) => {
       art[key] = await decode(world.player1 + '-' + key)
     }),
   )

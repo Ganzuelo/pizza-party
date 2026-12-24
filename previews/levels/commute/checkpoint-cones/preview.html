@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Traffic cone checkpoint</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body { margin: 0; color: var(--foreground, CanvasText); font: 15px/1.45 var(--font-sans, system-ui, sans-serif); }
+    main { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    figure { margin: 0; }
+    figcaption { font-weight: 650; margin-bottom: 6px; }
+    .scene { position: relative; overflow: hidden; border-radius: var(--radius, 10px); aspect-ratio: 725 / 400; }
+    .scene img { display: block; position: absolute; }
+    .street { width: 220.6897%; left: -55.1724%; top: -100%; }
+    .hero, .cone { bottom: 20%; transform: translateX(-50%); }
+    .hero { left: 30%; height: 54.5%; }
+    .cone { left: 64%; }
+    .upright .cone { height: 30.5%; }
+    .tipped .cone { width: 17.2414%; transform: translateX(-11%); }
+    .shadow {
+      position: absolute;
+      top: 80%;
+      left: 64%;
+      width: 15%;
+      height: 6.5%;
+      transform: translate(-50%, -50%);
+      background: radial-gradient(ellipse closest-side, #2f21256e, #2f212500);
+    }
+    .hero-shadow { left: 30%; width: 27%; height: 8%; }
+    .tipped .cone-shadow { left: 70%; width: 23%; }
+    @media (max-width: 500px) { main { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <main aria-label="Traffic cone checkpoint states">
+    <figure>
+      <figcaption>Upright</figcaption>
+      <div class="scene upright">
+        <img class="street" src="../../../../assets/commuteMiddle.png" alt="">
+        <span class="shadow hero-shadow"></span>
+        <span class="shadow cone-shadow"></span>
+        <img class="hero" src="../../office/prop-mockups/max-scale.webp" alt="Max for scale">
+        <img class="cone" src="cone-upright.png" alt="An upright orange traffic cone with two white bands">
+      </div>
+    </figure>
+    <figure>
+      <figcaption>Knocked over</figcaption>
+      <div class="scene tipped">
+        <img class="street" src="../../../../assets/commuteMiddle.png" alt="">
+        <span class="shadow hero-shadow"></span>
+        <span class="shadow cone-shadow"></span>
+        <img class="hero" src="../../office/prop-mockups/max-scale.webp" alt="Max for scale">
+        <img class="cone" src="cone-tipped.png" alt="The same traffic cone on its side with its tip pointing right">
+      </div>
+    </figure>
+  </main>
+</body>
+</html>

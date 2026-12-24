@@ -3,6 +3,7 @@ import { captureWin } from './leaderboard.js'
 import {
   world,
   art,
+  characters,
   storage,
   recordKey,
   ground,
@@ -28,6 +29,10 @@ import { showBosses, startBattle } from './battle.js'
 import { launch } from './assets.js'
 import { resetTraffic } from './traffic.js'
 import { resetForeground } from './foreground.js'
+const replayIcon =
+  '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round" d="M3.5 12a8.5 8.5 0 1 0 8.5-8.5 9.2 9.2 0 0 0-6.35 2.58L3.5 8.2"/><path fill="none" stroke="currentColor" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round" d="M3.5 3.3v4.9h4.9"/></svg>'
+const bossesIcon =
+  '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg>'
 function setup() {
   world.boss = null
   world.best = storage.get(recordKey())
@@ -67,6 +72,8 @@ function setup() {
       0
   world.safe = 318
   world.spillAt = -Infinity
+  world.falls = 0
+  world.pitSign = null
   world.particles = []
   buildLevel()
 }
@@ -110,11 +117,12 @@ function state(next) {
     lost = world.mode === 'lost'
   const boss = bosses.find((entry) => entry.id === world.boss?.id)
   const victory = boss?.victory ?? 'Sprint complete!'
-  $('#veil .tab').textContent = pause ? 'Break request' : lost ? 'Incident report' : 'Performance review'
+  const heroName = characters.heroes[world.player1].name
+  $('#veil .tab').textContent = pause ? 'Break request' : lost ? 'Incident report' : heroName
   $('#veil .fileName').textContent = boss
     ? 'Boss battle · ' + boss.name
     : 'Level ' + (world.level + 1) + ' · ' + rooms[world.level].name
-  $('#veil .photo img').src = (pause ? art.stare : lost ? art.flinch : art.bossCheer).src
+  $('#veil .photo img').src = art.badge.src
   $('#veil .stamp').textContent = pause ? 'Out of office' : lost ? 'Resubmit' : 'Approved'
   $('#title').textContent = pause ? 'On a break' : lost ? 'Burnout!' : victory
   $('#line').textContent = pause
@@ -131,6 +139,7 @@ function state(next) {
         ? 'You shipped it. The CEO rang the opening bell.'
         : 'Overtime approved. Payment in crusts.'
   const tip = rooms[world.level].tip
+  const info = world.boss ? bossScreen() : null
   let stats = pause
     ? [
         ['Move', 'Arrows or A / D'],
@@ -146,15 +155,8 @@ function state(next) {
         ['Enemies flattened', world.stomps],
         ['Double espressos', world.coffees],
         ['Time', world.t.toFixed(1) + ' s'],
-        ...(won
-          ? [
-              ['Best time', world.best.toFixed(1) + ' s'],
-              ['Pay rise', world.slices === world.total ? '1.51%' : '1.5%'],
-            ]
-          : []),
       ]
   if (world.boss) {
-    const info = bossScreen()
     if (pause) {
       $('#title').textContent = info.pauseTitle
       $('#line').textContent = info.pauseLine
@@ -162,28 +164,72 @@ function state(next) {
     } else {
       if (lost) $('#line').textContent = info.lostLine
       if (won && info.wonLine) $('#line').textContent = info.wonLine
-      // Match the leaderboard, which ranks boss wins to the millisecond.
-      if (world.boss.battle)
-        stats = [
-          ['Time', world.t.toFixed(3) + ' s'],
-          [info.hitLabel, world.boss.hits + ' / 3'],
-        ]
-      else stats.splice(2, 1, [info.hitLabel, world.boss.hits + ' / 3'])
+      if (!won) {
+        if (world.boss.battle)
+          stats = [
+            ['Time', world.t.toFixed(3) + ' s'],
+            [info.hitLabel, world.boss.hits + ' / 3'],
+          ]
+        else stats.splice(2, 1, [info.hitLabel, world.boss.hits + ' / 3'])
+      }
     }
   }
-  $('#details').innerHTML = stats
-    .map(([a, b]) => '<div><span>' + a + '</span><span>' + b + '</span></div>')
-    .join('')
+  const details = $('#details')
+  if (won) {
+    details.className = 'meta'
+    const diff = world.difficulty[0].toUpperCase() + world.difficulty.slice(1)
+    const cols = world.boss?.battle
+      ? [
+          ['Time', world.t.toFixed(3) + ' s', diff, false],
+          [info.hitLabel, world.boss.hits + ' / 3', '', false],
+        ]
+      : [
+          [
+            'Time',
+            world.t.toFixed(1) + ' s',
+            world.best && world.best < world.t ? 'Best ' + world.best.toFixed(1) + ' s' : 'New best!',
+            !world.best || world.best >= world.t,
+          ],
+          ['Slices', world.slices + ' / ' + world.total, world.stomps + ' flattened', false],
+          [
+            'Pay rise',
+            world.slices === world.total ? '1.51%' : '1.5%',
+            world.boss ? info.hitLabel.replace(/ hits$/i, '') + ' · ' + world.boss.hits + ' / 3' : '',
+            false,
+          ],
+        ]
+    details.innerHTML = cols
+      .map(
+        ([label, val, sub, rec]) =>
+          '<div class="stat"><span class="statLabel">' +
+          label +
+          '</span><strong class="statVal">' +
+          val +
+          '</strong><small class="statSub' +
+          (rec ? ' record' : '') +
+          '">' +
+          sub +
+          '</small></div>',
+      )
+      .join('')
+  } else {
+    details.className = 'rows'
+    details.innerHTML = stats
+      .map(([a, b]) => '<div><span>' + a + '</span><span>' + b + '</span></div>')
+      .join('')
+  }
   $('#again').textContent = pause ? 'Resume' : lost ? 'Retry from checkpoint' : 'Play again'
   if (lost && world.boss) $('#again').textContent = 'Retry boss'
   else if (lost && !world.checkpoint) $('#again').textContent = 'Try again'
   else if (won && world.boss?.battle) $('#again').textContent = 'Fight again'
-  $('#reset').textContent = world.boss?.battle
+  const reset = $('#reset')
+  reset.title = reset.ariaLabel = world.boss?.battle
     ? 'Choose a boss'
     : world.boss
       ? 'Restart game'
       : 'Restart level'
-  $('#reset').hidden = !world.boss?.battle && (won || (lost && !world.checkpoint))
+  reset.innerHTML = world.boss?.battle ? bossesIcon : replayIcon
+  reset.hidden = !world.boss?.battle && (won || (lost && !world.checkpoint))
   $('#again').focus({ preventScroll: true })
 }
 function start() {
@@ -193,7 +239,6 @@ function start() {
   if (startLevel) enterLevel(startLevel)
   else state('play')
   jingle([392, 523, 659])
-  tell(startLevel ? 'Playtest: ' + rooms[startLevel].name : rooms[0].opening, 2.4)
 }
 function resume() {
   audio()
@@ -205,7 +250,6 @@ function resume() {
     respawn(world.checkpoint)
     world.hero.hp = 3
     state('play')
-    tell('Back from sick leave')
   } else if (world.mode === 'paused') state('play')
   else launch(start)
 }
